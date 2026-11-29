@@ -756,61 +756,89 @@ def update_leave_request_status(db: Session, leave_request_id: int, status: str)
 
 def update_attendance_status(
     db: Session,
-    student_id: int,
+    student_id: Optional[int],
     date_str: str,
     time_str: str,
     status: str,
     subject_id: Optional[int] = None,
-    institution_id: Optional[int] = None
+    institution_id: Optional[int] = None,
+    record_id: Optional[int] = None,
+    remarks: Optional[str] = None,
 ):
-    query = db.query(models.AttendanceModel).filter(
-        models.AttendanceModel.id == str(student_id),
-        models.AttendanceModel.date == date_str,
-        models.AttendanceModel.time == time_str
+    from .period_utils import resolve_period_name, generate_session_key
+
+    existing = None
+    if record_id is not None:
+        rec_q = db.query(models.AttendanceModel).filter(
+            models.AttendanceModel.record_id == record_id
+        )
+        if institution_id is not None:
+            rec_q = rec_q.filter(models.AttendanceModel.institution_id == institution_id)
+        existing = rec_q.first()
+        if not existing:
+            raise ValueError("Attendance record not found")
+    else:
+        if student_id is None:
+            raise ValueError("student_id or record_id is required")
+        base_q = db.query(models.AttendanceModel).filter(
+            models.AttendanceModel.id == str(student_id),
+            models.AttendanceModel.date == date_str,
+        )
+        if institution_id is not None:
+            base_q = base_q.filter(models.AttendanceModel.institution_id == institution_id)
+        if subject_id is not None:
+            base_q = base_q.filter(models.AttendanceModel.subject_id == subject_id)
+        else:
+            base_q = base_q.filter(models.AttendanceModel.subject_id == None)
+
+        candidates = base_q.all()
+        existing = next((c for c in candidates if (c.time or "") == time_str), None)
+        if not existing and candidates:
+            target_period = resolve_period_name(time_str)
+            existing = next(
+                (c for c in candidates if resolve_period_name(c.time or "") == target_period),
+                None,
+            )
+
+    if existing:
+        existing.attendance = status
+        existing.verification_method = "MANUAL_STAFF"
+        if remarks is not None:
+            existing.fallback_reason = remarks
+        db.commit()
+        db.refresh(existing)
+        return existing
+
+    if student_id is None:
+        raise ValueError("Student not found")
+
+    student_q = db.query(models.StudentModel).filter(
+        models.StudentModel.id == student_id
     )
     if institution_id is not None:
-        query = query.filter(models.AttendanceModel.institution_id == institution_id)
-    if subject_id is not None:
-        query = query.filter(models.AttendanceModel.subject_id == subject_id)
-    else:
-        query = query.filter(models.AttendanceModel.subject_id == None)
+        student_q = student_q.filter(models.StudentModel.institution_id == institution_id)
+    student = student_q.first()
+    if not student:
+        raise ValueError("Student not found")
 
-    existing = query.first()
-
-    if status == "Absent":
-        if existing:
-            db.delete(existing)
-            db.commit()
-        return None
-    else:
-        if existing:
-            existing.attendance = status
-            db.commit()
-            db.refresh(existing)
-            return existing
-        else:
-            student = db.query(models.StudentModel).filter(
-                models.StudentModel.id == student_id
-            )
-            if institution_id is not None:
-                student = student.filter(models.StudentModel.institution_id == institution_id)
-            student = student.first()
-            if not student:
-                raise ValueError("Student not found")
-
-            db_attendance = models.AttendanceModel(
-                id=str(student_id),
-                roll=student.roll,
-                name=student.name,
-                department=student.dep,
-                time=time_str,
-                date=date_str,
-                attendance=status,
-                subject_id=subject_id,
-                institution_id=institution_id
-            )
-            db.add(db_attendance)
-            db.commit()
-            db.refresh(db_attendance)
-            return db_attendance
+    p_name = resolve_period_name(time_str)
+    s_key = generate_session_key(institution_id, str(student_id), date_str, p_name, subject_id)
+    db_attendance = models.AttendanceModel(
+        id=str(student_id),
+        roll=student.roll,
+        name=student.name,
+        department=student.dep,
+        time=time_str,
+        date=date_str,
+        attendance=status,
+        subject_id=subject_id,
+        institution_id=institution_id,
+        verification_method="MANUAL_STAFF",
+        fallback_reason=remarks,
+        session_key=s_key,
+    )
+    db.add(db_attendance)
+    db.commit()
+    db.refresh(db_attendance)
+    return db_attendance
 

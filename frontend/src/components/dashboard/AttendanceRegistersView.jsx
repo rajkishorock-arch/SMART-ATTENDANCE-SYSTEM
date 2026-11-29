@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { Download, Search, BookOpen, Calendar, ChevronLeft, ChevronRight, ShieldCheck, RefreshCw } from 'lucide-react';
+import { Download, Search, BookOpen, Calendar, ChevronLeft, ChevronRight, ShieldCheck, RefreshCw, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
 import {
@@ -110,10 +110,13 @@ export default function AttendanceRegistersView({
   shiftDate,
   getPeriodSlotLabel,
   onRefresh,
+  onUpdateLogStatus,
 }) {
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
   const [periodFilter, setPeriodFilter] = useState('');
+  const [updatingStatus, setUpdatingStatus] = useState('');
+  const [statusFeedback, setStatusFeedback] = useState(null);
 
   const resolvedDetailLog =
     selectedAuditLog ||
@@ -161,14 +164,35 @@ export default function AttendanceRegistersView({
 
   const openLogDetail = (log) => {
     if (playCyberSound) playCyberSound('click');
+    setStatusFeedback(null);
     setSelectedAuditLog(log);
   };
 
   const closeDetail = () => {
+    setStatusFeedback(null);
     if (onCloseSubView) {
       onCloseSubView();
     } else {
       setSelectedAuditLog(null);
+    }
+  };
+
+  const handleStatusChange = async (nextStatus) => {
+    if (!resolvedDetailLog || !onUpdateLogStatus || updatingStatus) return;
+    setUpdatingStatus(nextStatus);
+    setStatusFeedback(null);
+    const result = await onUpdateLogStatus(resolvedDetailLog, nextStatus);
+    setUpdatingStatus('');
+    if (result?.ok) {
+      setStatusFeedback({
+        type: 'success',
+        text: `Attendance updated to ${result.status || nextStatus}.`,
+      });
+    } else {
+      setStatusFeedback({
+        type: 'error',
+        text: result?.error || 'Could not update attendance status.',
+      });
     }
   };
 
@@ -266,6 +290,97 @@ export default function AttendanceRegistersView({
               </div>
             )}
           </div>
+
+          {/* Correct Attendance Status Control (Admin / Teacher) */}
+          {(userRole === 'admin' || userRole === 'teacher') && onUpdateLogStatus && (
+            <div className="golden-os-form-section" style={{ gap: '10px' }}>
+              <div className="golden-os-form-section-title">
+                <span>Change Attendance Status</span>
+              </div>
+
+              {statusFeedback && (
+                <div
+                  role="status"
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '10px',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: statusFeedback.type === 'error' ? '#fef2f2' : '#ecfdf5',
+                    border: `1px solid ${statusFeedback.type === 'error' ? '#fecaca' : '#a7f3d0'}`,
+                    color: statusFeedback.type === 'error' ? '#dc2626' : '#047857',
+                  }}
+                >
+                  {statusFeedback.text}
+                </div>
+              )}
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+                {[
+                  {
+                    status: 'Present',
+                    label: 'Mark Present',
+                    Icon: CheckCircle2,
+                    activeBg: 'linear-gradient(135deg, #059669, #047857)',
+                    activeBorder: '#047857',
+                    idleBg: '#ecfdf5',
+                    idleColor: '#047857',
+                    idleBorder: '#a7f3d0',
+                  },
+                  {
+                    status: 'Late',
+                    label: 'Mark Late',
+                    Icon: Clock,
+                    activeBg: 'linear-gradient(135deg, #d97706, #b45309)',
+                    activeBorder: '#b45309',
+                    idleBg: '#fffbeb',
+                    idleColor: '#b45309',
+                    idleBorder: '#fde68a',
+                  },
+                  {
+                    status: 'Absent',
+                    label: 'Mark Absent',
+                    Icon: XCircle,
+                    activeBg: 'linear-gradient(135deg, #dc2626, #b91c1c)',
+                    activeBorder: '#b91c1c',
+                    idleBg: '#fef2f2',
+                    idleColor: '#dc2626',
+                    idleBorder: '#fecaca',
+                  },
+                ].map(({ status: targetStatus, label, Icon: StatusIcon, activeBg, activeBorder, idleBg, idleColor, idleBorder }) => {
+                  const isCurrent = statusLower === targetStatus.toLowerCase();
+                  const isBusy = updatingStatus === targetStatus;
+                  return (
+                    <button
+                      key={targetStatus}
+                      type="button"
+                      disabled={Boolean(updatingStatus) || isCurrent}
+                      onClick={() => handleStatusChange(targetStatus)}
+                      style={{
+                        padding: '10px 8px',
+                        borderRadius: '11px',
+                        fontSize: '0.78rem',
+                        fontWeight: 800,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '6px',
+                        cursor: Boolean(updatingStatus) || isCurrent ? 'default' : 'pointer',
+                        background: isCurrent ? activeBg : idleBg,
+                        color: isCurrent ? '#ffffff' : idleColor,
+                        border: `1.5px solid ${isCurrent ? activeBorder : idleBorder}`,
+                        opacity: updatingStatus && !isBusy ? 0.6 : 1,
+                        boxShadow: isCurrent ? '0 3px 10px rgba(0,0,0,0.12)' : 'none',
+                      }}
+                    >
+                      <StatusIcon size={15} style={{ flexShrink: 0 }} />
+                      <span>{isBusy ? 'Saving...' : label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
             <button

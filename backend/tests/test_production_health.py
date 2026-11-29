@@ -97,3 +97,48 @@ def test_update_schema_idempotent():
     # Must succeed cleanly without raising on repetitive runs (e.g. cold restart)
     update_schema()
     update_schema()
+
+
+def test_mark_present_student_absent_and_restore(client, test_db):
+    from datetime import datetime
+    today_dmy = datetime.now().strftime("%d/%m/%Y")
+    student = models.StudentModel(
+        id=501, institution_id=1, name="Ravi Kumar", roll="R-501", dep="CSE",
+        email="ravi501@apex.edu", photo="yes"
+    )
+    att = models.AttendanceModel(
+        id="501", institution_id=1, roll="R-501", name="Ravi Kumar", department="CSE",
+        time="09:12:00", date=today_dmy, attendance="Present", verification_method="FACE_MATCH"
+    )
+    test_db.add_all([student, att])
+    test_db.commit()
+    test_db.refresh(att)
+
+    admin_token = security.create_access_token(
+        data={"sub": "admin@apex.edu", "role": "admin", "institution_id": 1}
+    )
+    headers = {"Authorization": f"Bearer {admin_token}"}
+
+    # Flip mistaken Present -> Absent by record_id
+    res_abs = client.put(
+        "/api/v1/attendance/status",
+        json={"record_id": att.record_id, "student_id": 501, "attendance_status": "Absent"},
+        headers=headers,
+    )
+    assert res_abs.status_code == 200
+    assert res_abs.json()["attendance"] == "Absent"
+
+    # Logs keep the updated Absent record; Present filter excludes it
+    abs_logs = client.get("/api/v1/attendance/logs?status=Absent", headers=headers).json()
+    assert any(l["record_id"] == att.record_id and l["attendance"] == "Absent" for l in abs_logs)
+    pres_logs = client.get("/api/v1/attendance/logs?status=Present", headers=headers).json()
+    assert not any(l["record_id"] == att.record_id for l in pres_logs)
+
+    # Restore Absent -> Present
+    res_pres = client.put(
+        "/api/v1/attendance/status",
+        json={"record_id": att.record_id, "student_id": 501, "attendance_status": "Present"},
+        headers=headers,
+    )
+    assert res_pres.status_code == 200
+    assert res_pres.json()["attendance"] == "Present"

@@ -3777,6 +3777,55 @@ export default function App() {
     }
   };
 
+  const handleUpdateAuditLogStatus = async (log, nextStatus) => {
+    if (!log || !nextStatus) return { ok: false, error: 'Missing attendance log record.' };
+    const matchTarget = (item) =>
+      (log.record_id != null && item.record_id === log.record_id) ||
+      (log.record_id == null &&
+        String(item.id) === String(log.id) &&
+        item.date === log.date &&
+        item.time === log.time &&
+        item.subject_id === log.subject_id);
+
+    if (isDemoMode) {
+      setLogs(prev => prev.map(item => (matchTarget(item) ? { ...item, attendance: nextStatus } : item)));
+      setSelectedAuditLog(prev => (prev && matchTarget(prev) ? { ...prev, attendance: nextStatus } : prev));
+      playCyberSound('success');
+      return { ok: true, status: nextStatus };
+    }
+
+    const rawId = String(log.id || '').split('_')[0];
+    const parsedStudentId = Number.parseInt(rawId, 10);
+    try {
+      const res = await attendanceApi.toggleSessionStatus(token, {
+        record_id: log.record_id ?? null,
+        student_id: Number.isNaN(parsedStudentId) ? null : parsedStudentId,
+        attendance_status: nextStatus,
+        subject_id: log.subject_id ?? null,
+        custom_date: log.date,
+        custom_time: log.time,
+      });
+      if (res.status === 401) {
+        handleLogout();
+        return { ok: false, error: 'Session expired. Please sign in again.' };
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        return { ok: false, error: data.detail || `Failed to update status (HTTP ${res.status}).` };
+      }
+
+      const appliedStatus = data.attendance || nextStatus;
+      setLogs(prev => prev.map(item => (matchTarget(item) ? { ...item, attendance: appliedStatus } : item)));
+      setSelectedAuditLog(prev => (prev && matchTarget(prev) ? { ...prev, attendance: appliedStatus } : prev));
+      playCyberSound('success');
+      fetchStats();
+      fetchLogs();
+      return { ok: true, status: appliedStatus };
+    } catch (err) {
+      return { ok: false, error: err?.message || 'Failed to update attendance status.' };
+    }
+  };
+
   // Fetch schedules
   const fetchSchedules = async (authToken) => {
     if (isDemoMode) return;
@@ -10753,6 +10802,7 @@ export default function App() {
             shiftDate={shiftDate}
             getPeriodSlotLabel={getPeriodSlotLabel}
             onRefresh={() => fetchLogs(token)}
+            onUpdateLogStatus={handleUpdateAuditLogStatus}
             isMobileView={isMobileView}
           />
         )}

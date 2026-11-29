@@ -1318,9 +1318,8 @@ def update_attendance_status(
     current_user: models.User = Depends(security.get_current_user)
 ):
     """
-    Manually update a student's attendance status for a session.
-    If the status is 'Absent', the record is removed.
-    If the status is 'Present' or 'Late', a record is updated or created.
+    Manually update a student's attendance status for a record or session
+    ('Present', 'Absent', 'Late', or 'Excused').
     """
     if current_user.role not in ["admin", "teacher"]:
         raise HTTPException(
@@ -1328,35 +1327,54 @@ def update_attendance_status(
             detail="Unauthorized: Only teachers and admins can manually update attendance."
         )
 
+    if payload.attendance_status not in ("Present", "Absent", "Late", "Excused"):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid attendance status. Allowed: Present, Absent, Late, Excused."
+        )
+
+    if payload.record_id is None and payload.student_id is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Either record_id or student_id is required."
+        )
+
+    target_record = None
+    if payload.record_id is not None:
+        target_record = db.query(models.AttendanceModel).filter(
+            models.AttendanceModel.record_id == payload.record_id,
+            models.AttendanceModel.institution_id == current_user.institution_id
+        ).first()
+        if not target_record:
+            raise HTTPException(status_code=404, detail="Attendance record not found.")
+
     # Resolve date and time
-    date_str = payload.custom_date
-    if date_str:
-        future_err = validate_not_future_attendance_date(date_str)
+    date_str = payload.custom_date or (target_record.date if target_record else None)
+    if payload.custom_date:
+        future_err = validate_not_future_attendance_date(payload.custom_date)
         if future_err:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=future_err)
     if not date_str:
         date_str = datetime.now(IST).strftime("%d/%m/%Y")
     else:
-        # Convert date to standard DD/MM/YYYY if provided in YYYY-MM-DD
         if "-" in date_str:
             try:
                 date_str = datetime.strptime(date_str, "%Y-%m-%d").strftime("%d/%m/%Y")
             except ValueError:
                 pass
 
-    time_str = payload.custom_time
-    if not time_str:
-        time_str = datetime.now(IST).strftime("%H:%M:%S")
+    time_str = payload.custom_time or (target_record.time if target_record else None) or datetime.now(IST).strftime("%H:%M:%S")
+    effective_subject_id = payload.subject_id if payload.subject_id is not None else (target_record.subject_id if target_record else None)
 
     # Authorize teacher access (can only update attendance for their own subject)
     if current_user.role == "teacher":
-        if payload.subject_id is None:
+        if effective_subject_id is None:
             raise HTTPException(
                 status_code=400,
                 detail="subject_id is required for teachers."
             )
         subject = db.query(models.Subject).filter(
-            models.Subject.id == payload.subject_id,
+            models.Subject.id == effective_subject_id,
             models.Subject.institution_id == current_user.institution_id
         ).first()
         if not crud.teacher_can_access_subject(db, current_user, subject, target_date=date_str):
@@ -1366,21 +1384,23 @@ def update_attendance_status(
             )
 
     try:
-        crud.update_attendance_status(
+        updated_record = crud.update_attendance_status(
             db=db,
             student_id=payload.student_id,
             date_str=date_str,
             time_str=time_str,
             status=payload.attendance_status,
-            subject_id=payload.subject_id,
-            institution_id=current_user.institution_id
+            subject_id=effective_subject_id,
+            institution_id=current_user.institution_id,
+            record_id=payload.record_id,
+            remarks=payload.remarks,
         )
         # Log to audit trail
         crud.create_audit_log(
             db=db,
             log=schemas.AuditLogCreate(
                 user_email=current_user.email,
-                action=f"Manually set attendance status to {payload.attendance_status} for student ID {payload.student_id} on {date_str} {time_str}."
+                action=f"Manually set attendance status to {payload.attendance_status} for student ID {updated_record.id} (record #{updated_record.record_id}) on {date_str} {time_str}."
             ),
             institution_id=current_user.institution_id
         )
@@ -1391,7 +1411,12 @@ def update_attendance_status(
             cache_service.cache_delete_pattern(f"report:inst_{current_user.institution_id}")
         except Exception:
             pass
-        return {"status": "success", "message": "Attendance status updated successfully."}
+        return {
+            "status": "success",
+            "message": f"Attendance status updated to {payload.attendance_status}.",
+            "attendance": updated_record.attendance,
+            "record_id": updated_record.record_id,
+        }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:

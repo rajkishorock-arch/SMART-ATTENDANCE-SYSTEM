@@ -30,8 +30,9 @@ class Attendance(_OrmBase, AttendanceBase):
 
 
 class ManualAttendanceCreate(BaseModel):
-    student_id: int
-    attendance_status: str          # 'Present', 'Absent', 'Late'
+    student_id: Optional[int] = None
+    attendance_status: str          # 'Present', 'Absent', 'Late', 'Excused'
+    record_id: Optional[int] = None
     subject_id: Optional[int] = None
     custom_date: Optional[str] = None
     custom_time: Optional[str] = None
