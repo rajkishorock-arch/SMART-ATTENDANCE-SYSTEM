@@ -1,4 +1,5 @@
 import threading
+import time as _time
 from sqlalchemy import String, cast
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
@@ -6,6 +7,8 @@ from datetime import datetime, timedelta, date, timezone
 
 IST = timezone(timedelta(hours=5, minutes=30))
 _attendance_lock = threading.RLock()
+_dept_aliases_cache = {}
+_DEPT_CACHE_TTL_SECONDS = 30.0
 from typing import Optional
 from . import models, schemas, security
 
@@ -27,6 +30,53 @@ def create_audit_log(db: Session, log: schemas.AuditLogCreate, institution_id: O
     db.commit()
     db.refresh(db_log)
     return db_log
+
+
+def _write_audit_log_async(payload_dict: dict, institution_id: Optional[int]):
+    """Persist audit log on an independent session so HTTP handlers do not wait on an extra commit."""
+    from .database import SessionLocal
+    session = SessionLocal()
+    try:
+        db_log = models.AuditLog(
+            user_email=payload_dict["user_email"],
+            action=payload_dict["action"],
+            role=payload_dict.get("role"),
+            entity_type=payload_dict.get("entity_type"),
+            entity_id=payload_dict.get("entity_id"),
+            previous_value=payload_dict.get("previous_value"),
+            new_value=payload_dict.get("new_value"),
+            reason=payload_dict.get("reason"),
+            ip_address=payload_dict.get("ip_address"),
+            institution_id=institution_id,
+        )
+        session.add(db_log)
+        session.commit()
+    except Exception:
+        try:
+            session.rollback()
+        except Exception:
+            pass
+    finally:
+        session.close()
+
+
+def schedule_audit_log(background_tasks, log: schemas.AuditLogCreate, institution_id: Optional[int] = None, db: Optional[Session] = None):
+    """Queue audit log persistence in BackgroundTasks (falls back to sync write if background_tasks is absent)."""
+    if background_tasks is not None:
+        payload_dict = {
+            "user_email": log.user_email,
+            "action": log.action,
+            "role": log.role,
+            "entity_type": log.entity_type,
+            "entity_id": str(log.entity_id) if log.entity_id is not None else None,
+            "previous_value": log.previous_value,
+            "new_value": log.new_value,
+            "reason": log.reason,
+            "ip_address": log.ip_address,
+        }
+        background_tasks.add_task(_write_audit_log_async, payload_dict, institution_id)
+    elif db is not None:
+        create_audit_log(db=db, log=log, institution_id=institution_id)
 
 # --- User (Admins/Teachers) ---
 def get_user_by_email(db: Session, email: str, institution_id: Optional[int] = None):
@@ -504,6 +554,12 @@ def get_system_settings(db: Session, institution_id: Optional[int] = None) -> mo
     from app.repositories.settings_repository import SettingsRepository
     return SettingsRepository.get_system_settings(db=db, institution_id=institution_id)
 
+
+def get_system_settings_cached(db: Session, institution_id: Optional[int] = None):
+    """Return read-only 20s-cached system settings snapshot for hot attendance endpoints."""
+    from app.repositories.settings_repository import SettingsRepository
+    return SettingsRepository.get_system_settings_readonly(db=db, institution_id=institution_id)
+
 def update_system_settings(db: Session, update_data: schemas.SystemSettingsUpdate, institution_id: Optional[int] = None) -> models.SystemSettings:
     """
     Updates the system settings row.
@@ -525,6 +581,24 @@ def create_subject(db: Session, subject: schemas.SubjectCreate, institution_id: 
     db.refresh(db_subject)
     return db_subject
 
+def _get_institution_department_pairs(db: Session, institution_id: int):
+    """Return cached (name, code) branch pairs scoped by DB engine & institution for 30s."""
+    try:
+        bind_id = id(db.get_bind())
+    except Exception:
+        bind_id = 0
+    cache_key = (bind_id, institution_id)
+    now = _time.monotonic()
+    entry = _dept_aliases_cache.get(cache_key)
+    if entry and entry[1] > now:
+        return entry[0]
+    branches = db.query(models.Department.name, models.Department.code).filter_by(
+        institution_id=institution_id
+    ).all()
+    _dept_aliases_cache[cache_key] = (branches, now + _DEPT_CACHE_TTL_SECONDS)
+    return branches
+
+
 def get_department_aliases(db: Session, institution_id: Optional[int], value: Optional[str]) -> set:
     """Return normalized casefolded aliases (name and code) for a branch/department value."""
     norm = (value or "").strip().casefold()
@@ -532,9 +606,7 @@ def get_department_aliases(db: Session, institution_id: Optional[int], value: Op
         return set()
     aliases = {norm}
     if institution_id is not None:
-        branches = db.query(models.Department.name, models.Department.code).filter_by(
-            institution_id=institution_id
-        ).all()
+        branches = _get_institution_department_pairs(db, institution_id)
         for b_name, b_code in branches:
             pair = [a.strip().casefold() for a in (b_name, b_code) if a and a.strip()]
             if norm in pair:

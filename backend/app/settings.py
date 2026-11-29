@@ -447,7 +447,7 @@ def get_campus_policy(identity=Depends(security.get_current_identity), db: Sessi
         "allow_sunday_attendance": bool(policy and getattr(policy, "allow_sunday_attendance", False)),
     }
     if identity.role in ("admin", "teacher"):
-        settings = crud.get_system_settings(db, institution_id=identity.institution_id)
+        settings = crud.get_system_settings_cached(db, institution_id=identity.institution_id)
         result.update(confidence_filter=bool(policy and policy.confidence_filter),
                       similarity=policy.similarity if policy else .92, blink_ear=policy.blink_ear if policy else .20,
                       strict_liveness=bool(settings.liveness_strict_mode))
@@ -468,4 +468,8 @@ def save_campus_policy(payload: CampusPolicyUpdate, identity=Depends(security.ge
             setattr(policy, key, value)
     db.add(policy)
     db.commit()
+    from .core.attendance_perimeter import invalidate_sunday_policy_cache
+    from .repositories.settings_repository import invalidate_settings_cache
+    invalidate_sunday_policy_cache(db, identity.institution_id)
+    invalidate_settings_cache(db, identity.institution_id)
     return get_campus_policy(identity, db)

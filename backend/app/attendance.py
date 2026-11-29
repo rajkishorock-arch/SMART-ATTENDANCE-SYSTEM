@@ -211,7 +211,7 @@ async def recognize_and_mark_attendance(
 
 
     # Server-side liveness enforcement
-    settings = crud.get_system_settings(db, institution_id=current_user.institution_id)
+    settings = crud.get_system_settings_cached(db, institution_id=current_user.institution_id)
     strict_liveness = bool(getattr(settings, "liveness_strict_mode", False))
     from .liveness_service import validate_attendance_liveness
     is_valid, liveness_err = validate_attendance_liveness(
@@ -256,13 +256,6 @@ async def recognize_and_mark_attendance(
         if future_err:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=future_err)
 
-    """
-    Receives a webcam frame from the browser, runs face recognition,
-    and automatically logs attendance for any recognized student.
-    """
-    # Fetch active settings
-    settings = crud.get_system_settings(db, institution_id=current_user.institution_id)
-    
     enforce_attendance_perimeter(request, settings, latitude, longitude)
     enforce_sunday_attendance_rule(db, current_user.institution_id, custom_date)
 
@@ -941,161 +934,216 @@ def mark_manual_attendance_bulk(
             detail="Only teachers and admins can mark manual attendance."
         )
 
-    settings = crud.get_system_settings(db, institution_id=current_user.institution_id)
+    settings = crud.get_system_settings_cached(db, institution_id=current_user.institution_id)
     enforce_attendance_perimeter(request, settings, payload.get("latitude"), payload.get("longitude"))
     records = payload.get("records", [])
     if not records:
         raise HTTPException(status_code=400, detail="No records provided.")
 
-    for rec in records:
-        enforce_sunday_attendance_rule(db, current_user.institution_id, rec.get("custom_date") or payload.get("custom_date"))
-        if rec.get("custom_date"):
-            future_err = validate_not_future_attendance_date(rec.get("custom_date"))
-            if future_err:
-                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=future_err)
+    today_dmy = datetime.now(IST).strftime("%d/%m/%Y")
 
+    def _normalize_date(raw_date) -> str:
+        if not raw_date:
+            return today_dmy
+        s = str(raw_date).strip()
+        if "-" in s:
+            try:
+                return datetime.strptime(s, "%Y-%m-%d").strftime("%d/%m/%Y")
+            except ValueError:
+                return s
+        return s
+
+    # Validate unique dates once instead of hitting DB once per student row
+    seen_raw_dates = set()
+    unique_norm_dates = set()
+    for rec in records:
+        raw_d = rec.get("custom_date") or payload.get("custom_date")
+        raw_key = str(raw_d) if raw_d is not None else ""
+        if raw_key not in seen_raw_dates:
+            seen_raw_dates.add(raw_key)
+            enforce_sunday_attendance_rule(db, current_user.institution_id, raw_d)
+            if rec.get("custom_date"):
+                future_err = validate_not_future_attendance_date(rec.get("custom_date"))
+                if future_err:
+                    raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=future_err)
+        unique_norm_dates.add(_normalize_date(rec.get("custom_date")))
+
+    # Preload subjects, students, and existing attendance rows in 3 bulk queries
+    unique_subject_ids = set()
+    unique_student_ids = set()
+    for rec in records:
+        raw_sid = rec.get("subject_id")
+        try:
+            if raw_sid not in (None, ""):
+                unique_subject_ids.add(int(raw_sid))
+        except (ValueError, TypeError):
+            pass
+        raw_stid = rec.get("student_id", "")
+        if raw_stid or raw_stid == 0:
+            try:
+                unique_student_ids.add(int(str(raw_stid)))
+            except (ValueError, TypeError):
+                pass
+
+    subjects_map = {}
+    if unique_subject_ids:
+        for s in db.query(models.Subject).filter(
+            models.Subject.id.in_(unique_subject_ids),
+            models.Subject.institution_id == current_user.institution_id
+        ).all():
+            subjects_map[s.id] = s
+
+    students_map = {}
+    if unique_student_ids:
+        for st in db.query(models.StudentModel).filter(
+            models.StudentModel.id.in_(unique_student_ids),
+            models.StudentModel.institution_id == current_user.institution_id
+        ).all():
+            students_map[str(st.id)] = st
+
+    existing_by_skey = {}
+    existing_by_composite = {}
+    if unique_norm_dates and unique_student_ids:
+        existing_rows = db.query(models.AttendanceModel).filter(
+            models.AttendanceModel.institution_id == current_user.institution_id,
+            models.AttendanceModel.date.in_(unique_norm_dates),
+            models.AttendanceModel.id.in_([str(x) for x in unique_student_ids]),
+        ).all()
+        for row in existing_rows:
+            if row.session_key:
+                existing_by_skey[row.session_key] = row
+            comp_key = (str(row.id), row.date, row.time, row.subject_id)
+            existing_by_composite[comp_key] = row
+
+    teacher_access_cache = {}
+    dept_match_cache = {}
+    new_notices = []
     success_count = 0
     fail_count = 0
     errors = []
 
     for rec in records:
+        raw_student_id = rec.get("student_id", "")
+        if not raw_student_id and raw_student_id != 0:
+            fail_count += 1
+            errors.append("Missing student ID.")
+            continue
+        student_id = str(raw_student_id)
+        attendance_status = rec.get("attendance_status", "Present")
+        raw_subject_id = rec.get("subject_id")
         try:
-            raw_student_id = rec.get("student_id", "")
-            if not raw_student_id and raw_student_id != 0:
-                fail_count += 1
-                errors.append("Missing student ID.")
-                continue
-            student_id = str(raw_student_id)
-            attendance_status = rec.get("attendance_status", "Present")
-            raw_subject_id = rec.get("subject_id")
-            try:
-                subject_id = int(raw_subject_id) if raw_subject_id not in (None, "") else None
-            except (ValueError, TypeError):
-                subject_id = None
-            custom_date = rec.get("custom_date")  # YYYY-MM-DD
-            period = resolve_period_name(rec.get("period", "Period 1"))
+            subject_id = int(raw_subject_id) if raw_subject_id not in (None, "") else None
+        except (ValueError, TypeError):
+            subject_id = None
+        date_str = _normalize_date(rec.get("custom_date"))
+        period = resolve_period_name(rec.get("period", "Period 1"))
 
-            # Convert date to DD/MM/YYYY
-            date_str = datetime.now(IST).strftime("%d/%m/%Y")
-            if custom_date:
-                if "-" in str(custom_date):
-                    try:
-                        date_str = datetime.strptime(str(custom_date), "%Y-%m-%d").strftime("%d/%m/%Y")
-                    except ValueError:
-                        date_str = str(custom_date)
-                else:
-                    date_str = str(custom_date)
+        try:
+            int(student_id)
+        except (ValueError, TypeError):
+            fail_count += 1
+            errors.append(f"Invalid student ID '{student_id}'.")
+            continue
 
-            # Get subject info
-            subject = None
-            if subject_id:
-                subject = db.query(models.Subject).filter(
-                    models.Subject.id == subject_id,
-                    models.Subject.institution_id == current_user.institution_id
-                ).first()
+        student = students_map.get(student_id)
+        if not student:
+            fail_count += 1
+            errors.append(f"Student #{student_id} not found in this institution.")
+            continue
 
-            # Get student info — safe int conversion
-            try:
-                student_int_id = int(student_id)
-            except (ValueError, TypeError):
-                fail_count += 1
-                errors.append(f"Invalid student ID '{student_id}'.")
-                continue
+        subject = subjects_map.get(subject_id) if subject_id else None
+        if not subject:
+            fail_count += 1
+            errors.append("Selected subject was not found in this institution.")
+            continue
 
-            student = db.query(models.StudentModel).filter(
-                models.StudentModel.id == student_int_id,
-                models.StudentModel.institution_id == current_user.institution_id
-            ).first()
-
-            if not student:
-                fail_count += 1
-                errors.append(f"Student #{student_id} not found in this institution.")
-                continue
-            if not subject:
-                fail_count += 1
-                errors.append("Selected subject was not found in this institution.")
-                continue
-            if current_user.role == "teacher" and not crud.teacher_can_access_subject(db, current_user, subject, target_date=date_str):
+        if current_user.role == "teacher":
+            t_key = (subject.id, date_str)
+            if t_key not in teacher_access_cache:
+                teacher_access_cache[t_key] = crud.teacher_can_access_subject(
+                    db, current_user, subject, target_date=date_str
+                )
+            if not teacher_access_cache[t_key]:
                 fail_count += 1
                 errors.append(f"Subject '{subject.name}' is not assigned to your account.")
                 continue
-            if attendance_status not in ("Present", "Absent", "Late"):
-                fail_count += 1
-                errors.append(f"Invalid status '{attendance_status}'.")
-                continue
-            if subject.department and not crud.departments_match(
-                db, current_user.institution_id, subject.department, student.dep
-            ):
+
+        if attendance_status not in ("Present", "Absent", "Late"):
+            fail_count += 1
+            errors.append(f"Invalid status '{attendance_status}'.")
+            continue
+
+        if subject.department:
+            d_key = (subject.department.strip().casefold(), (student.dep or "").strip().casefold())
+            if d_key not in dept_match_cache:
+                dept_match_cache[d_key] = crud.departments_match(
+                    db, current_user.institution_id, subject.department, student.dep
+                )
+            if not dept_match_cache[d_key]:
                 fail_count += 1
                 errors.append(
                     f"{student.name}: branch '{student.dep or 'Unassigned'}' does not match subject branch '{subject.department}'."
                 )
                 continue
 
-            s_key = generate_session_key(current_user.institution_id, student_id, date_str, period, subject_id)
-            existing = db.query(models.AttendanceModel).filter(
-                or_(
-                    models.AttendanceModel.session_key == s_key,
-                    and_(
-                        models.AttendanceModel.id == student_id,
-                        models.AttendanceModel.date == date_str,
-                        models.AttendanceModel.time == period,
-                        models.AttendanceModel.subject_id == subject_id,
-                        models.AttendanceModel.institution_id == current_user.institution_id,
-                    ),
-                )
-            ).first()
-            changed = existing is None or existing.attendance != attendance_status
-            if not existing:
-                existing = models.AttendanceModel(
-                    id=student_id,
-                    name=student.name,
-                    roll=student.roll,
-                    department=student.dep,
-                    date=date_str,
-                    time=period,
-                    subject_id=subject_id,
-                    institution_id=current_user.institution_id,
-                    session_key=s_key,
-                )
-                db.add(existing)
-            else:
-                if not existing.session_key:
-                    existing.session_key = s_key
-            existing.attendance = attendance_status
-            existing.verification_method = "MANUAL_STAFF"
-            notice = None
-            if changed:
-                notice = models.NotificationModel(
-                    institution_id=current_user.institution_id,
-                    recipient_id=student.id,
-                    recipient_email=student.email,
-                    recipient_role="student",
-                    category="ATTENDANCE",
-                    title=f"Attendance marked {attendance_status.lower()}",
-                    message=f"{subject.name} · {date_str} · {period} · {attendance_status}",
-                    action_url="/#/student-attendance",
-                )
-                db.add(notice)
-            db.commit()
-            if changed and notice is not None and background_tasks is not None:
+        s_key = generate_session_key(current_user.institution_id, student_id, date_str, period, subject_id)
+        comp_key = (student_id, date_str, period, subject_id)
+        existing = existing_by_skey.get(s_key) or existing_by_composite.get(comp_key)
+        changed = existing is None or existing.attendance != attendance_status
+        if not existing:
+            existing = models.AttendanceModel(
+                id=student_id,
+                name=student.name,
+                roll=student.roll,
+                department=student.dep,
+                date=date_str,
+                time=period,
+                subject_id=subject_id,
+                institution_id=current_user.institution_id,
+                session_key=s_key,
+            )
+            db.add(existing)
+            existing_by_skey[s_key] = existing
+            existing_by_composite[comp_key] = existing
+        elif not existing.session_key:
+            existing.session_key = s_key
+
+        existing.attendance = attendance_status
+        existing.verification_method = "MANUAL_STAFF"
+        if changed:
+            notice = models.NotificationModel(
+                institution_id=current_user.institution_id,
+                recipient_id=student.id,
+                recipient_email=student.email,
+                recipient_role="student",
+                category="ATTENDANCE",
+                title=f"Attendance marked {attendance_status.lower()}",
+                message=f"{subject.name} · {date_str} · {period} · {attendance_status}",
+                action_url="/#/student-attendance",
+            )
+            db.add(notice)
+            new_notices.append(notice)
+        success_count += 1
+
+    try:
+        db.commit()
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=f"Failed to save manual attendance: {str(e)}")
+
+    if new_notices and background_tasks is not None:
+        for notice in new_notices:
+            if notice.id is not None:
                 background_tasks.add_task(push_saved_notification, notice.id)
-            success_count += 1
 
-        except Exception as e:
-            db.rollback()
-            fail_count += 1
-            errors.append(str(e))
-            continue
-
-    # Audit log
-    crud.create_audit_log(
-        db=db,
+    crud.schedule_audit_log(
+        background_tasks=background_tasks,
         log=schemas.AuditLogCreate(
             user_email=current_user.email,
             action=f"Bulk manual attendance marked: {success_count} success, {fail_count} failed."
         ),
-        institution_id=current_user.institution_id
+        institution_id=current_user.institution_id,
+        db=db,
     )
 
     try:
@@ -1314,6 +1362,7 @@ def get_attendance_sessions_history(
 @router.put("/status")
 def update_attendance_status(
     payload: schemas.ManualAttendanceCreate,
+    background_tasks: BackgroundTasks = None,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user)
 ):
@@ -1395,14 +1444,15 @@ def update_attendance_status(
             record_id=payload.record_id,
             remarks=payload.remarks,
         )
-        # Log to audit trail
-        crud.create_audit_log(
-            db=db,
+        # Log to audit trail in background
+        crud.schedule_audit_log(
+            background_tasks=background_tasks,
             log=schemas.AuditLogCreate(
                 user_email=current_user.email,
                 action=f"Manually set attendance status to {payload.attendance_status} for student ID {updated_record.id} (record #{updated_record.record_id}) on {date_str} {time_str}."
             ),
-            institution_id=current_user.institution_id
+            institution_id=current_user.institution_id,
+            db=db,
         )
         try:
             cache_service.cache_delete_pattern(f"stats:inst_{current_user.institution_id}")
@@ -1438,7 +1488,7 @@ def checkin_via_student_qr(
     if current_user.role not in ["admin", "teacher"]:
         raise HTTPException(status_code=403, detail="Only teachers or administrators can scan attendance QR codes.")
         
-    settings = crud.get_system_settings(db, institution_id=current_user.institution_id)
+    settings = crud.get_system_settings_cached(db, institution_id=current_user.institution_id)
     enforce_attendance_perimeter(request, settings, payload.get("latitude"), payload.get("longitude"))
     qr_token = payload.get("token")
     subject_id = payload.get("subject_id")
@@ -1586,17 +1636,16 @@ def checkin_via_student_qr(
                 db.add(db_attendance)
                 
             record_result("Attendance confirmed", f"{subject.name} · Present · {time_str}")
-            # Log to audit trail
-            crud.create_audit_log(
-                db=db,
+            db.commit()
+            crud.schedule_audit_log(
+                background_tasks=background_tasks,
                 log=schemas.AuditLogCreate(
                     user_email=current_user.email,
                     action=f"Scanned QR Code and marked student '{student.name}' (Roll: {student.roll}) PRESENT."
                 ),
-                institution_id=current_user.institution_id
+                institution_id=current_user.institution_id,
+                db=db,
             )
-
-            db.commit()
         except IntegrityError:
             db.rollback()
             already_used = db.query(models.ConsumedQrToken).filter(

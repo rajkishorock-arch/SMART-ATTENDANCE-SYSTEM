@@ -16,6 +16,7 @@ class RecognitionService:
         self.student_records = {}
         self._institution_matrices = {}
         self._cache_version = {}
+        self._last_db_check_at = {}
 
     def invalidate_cache(self, institution_id: int = None):
         """Invalidate recognition cache for an institution or globally."""
@@ -25,11 +26,14 @@ class RecognitionService:
             bump_recognition_version(institution_id)
             self._cache_version.pop(institution_id, None)
             self._institution_matrices.pop(institution_id, None)
+            for k in [k for k in list(getattr(self, "_last_db_check_at", {})) if k[1] == institution_id]:
+                self._last_db_check_at.pop(k, None)
             cache_delete_pattern(f"recognition:embeddings:{institution_id}")
         else:
             self.student_records = {}
             self._institution_matrices = {}
             self._cache_version = {}
+            self._last_db_check_at = {}
             cache_delete_pattern("recognition:")
 
     def _load_models(self):
@@ -81,6 +85,14 @@ class RecognitionService:
             version = get_recognition_version(institution_id)
             cached = self._institution_matrices.get(institution_id)
             if self._cache_version.get(institution_id) == version and cached is not None:
+                try:
+                    bind_id = id(db.get_bind())
+                except Exception:
+                    bind_id = 0
+                check_key = (bind_id, institution_id)
+                now = time.monotonic()
+                if now < getattr(self, "_last_db_check_at", {}).get(check_key, 0.0):
+                    return
                 stats_row = (
                     db.query(
                         func.count(models.StudentModel.id),
@@ -95,6 +107,7 @@ class RecognitionService:
                 db_count = int(stats_row[0] or 0) if stats_row else 0
                 db_max_at = stats_row[1] if stats_row else None
                 if db_count == len(cached["students"]) and db_max_at == cached.get("max_enrolled_at"):
+                    self._last_db_check_at[check_key] = now + 15.0
                     return
         
         try:

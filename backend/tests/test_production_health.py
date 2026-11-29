@@ -142,3 +142,43 @@ def test_mark_present_student_absent_and_restore(client, test_db):
     )
     assert res_pres.status_code == 200
     assert res_pres.json()["attendance"] == "Present"
+
+
+def test_bulk_manual_attendance_and_fast_rehash(client, test_db):
+    from datetime import datetime
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    sub = models.Subject(id=88, institution_id=1, name="Networks", code="CS-88", department="CSE")
+    st1 = models.StudentModel(id=601, institution_id=1, name="Bulk One", roll="B-601", dep="CSE", photo="yes")
+    st2 = models.StudentModel(id=602, institution_id=1, name="Bulk Two", roll="B-602", dep="CSE", photo="yes")
+    test_db.add_all([sub, st1, st2])
+    # Allow Sunday execution for automated CI runs on Sunday
+    test_db.add(models.CampusSecurityPolicy(institution_id=1, allow_sunday_attendance=True))
+    test_db.commit()
+
+    admin_token = security.create_access_token(
+        data={"sub": "admin@apex.edu", "role": "admin", "institution_id": 1}
+    )
+    res = client.post(
+        "/api/v1/attendance/manual",
+        json={
+            "records": [
+                {"student_id": 601, "attendance_status": "Present", "subject_id": 88, "custom_date": today_iso, "period": "Period 1"},
+                {"student_id": 602, "attendance_status": "Absent", "subject_id": 88, "custom_date": today_iso, "period": "Period 1"},
+            ]
+        },
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["success_count"] == 2
+    assert body["fail_count"] == 0
+
+    # Verify legacy 600k hash still validates and signals rehash to PBKDF2_ITERATIONS
+    import hashlib
+    salt = b"\x01" * 16
+    legacy_key = hashlib.pbkdf2_hmac("sha256", b"secret123", salt, 600000)
+    legacy_hash = f"pbkdf2_sha256$600000${salt.hex()}${legacy_key.hex()}"
+    assert security.verify_password("secret123", legacy_hash) is True
+    assert security.needs_rehash(legacy_hash) is True
+    fast_hash = security.get_password_hash("secret123")
+    assert security.needs_rehash(fast_hash) is False

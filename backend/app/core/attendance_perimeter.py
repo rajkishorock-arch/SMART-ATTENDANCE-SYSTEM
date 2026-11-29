@@ -1,10 +1,26 @@
 from datetime import datetime, timezone, timedelta, date
+import time as _time
 from typing import Optional
 from fastapi import HTTPException
 from app import models, security_utils
 from app.core import config
 
 IST = timezone(timedelta(hours=5, minutes=30))
+_sunday_policy_cache = {}
+_SUNDAY_CACHE_TTL_SECONDS = 15.0
+
+
+def _sunday_cache_key(db, institution_id: Optional[int]):
+    try:
+        bind_id = id(db.get_bind())
+    except Exception:
+        bind_id = 0
+    return (bind_id, institution_id)
+
+
+def invalidate_sunday_policy_cache(db, institution_id: Optional[int]) -> None:
+    """Clear cached Sunday attendance override state after admin updates campus policy."""
+    _sunday_policy_cache.pop(_sunday_cache_key(db, institution_id), None)
 
 
 def parse_attendance_date(date_str: Optional[str]) -> date:
@@ -23,8 +39,15 @@ def is_sunday_attendance_allowed(db, institution_id: Optional[int]) -> bool:
     """Return True only when an Admin has explicitly enabled Emergency Sunday Attendance."""
     if not db or not institution_id:
         return False
+    cache_key = _sunday_cache_key(db, institution_id)
+    now = _time.monotonic()
+    entry = _sunday_policy_cache.get(cache_key)
+    if entry and entry[1] > now:
+        return entry[0]
     policy = db.get(models.CampusSecurityPolicy, institution_id)
-    return bool(policy and getattr(policy, "allow_sunday_attendance", False))
+    allowed = bool(policy and getattr(policy, "allow_sunday_attendance", False))
+    _sunday_policy_cache[cache_key] = (allowed, now + _SUNDAY_CACHE_TTL_SECONDS)
+    return allowed
 
 
 def enforce_sunday_attendance_rule(db, institution_id: Optional[int], target_date_str: Optional[str] = None) -> None:

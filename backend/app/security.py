@@ -13,7 +13,7 @@ from . import crud, models, database
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/v1/auth/token")
 
-PBKDF2_ITERATIONS = 600000
+PBKDF2_ITERATIONS = 150000
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     """Verifies plain password against stored hash (supports legacy and upgraded formats)."""
@@ -42,12 +42,16 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return False
 
 def needs_rehash(hashed_password: str) -> bool:
-    """Returns True if the hashed password uses legacy format and should be upgraded."""
+    """Returns True if stored password hash uses legacy format or non-current iteration cost."""
     if not hashed_password:
         return False
     if not hashed_password.startswith("pbkdf2_sha256$"):
         return True
-    return False
+    try:
+        iterations = int(hashed_password.split("$")[1])
+        return iterations != PBKDF2_ITERATIONS
+    except Exception:
+        return True
 
 def get_password_hash(password: str) -> str:
     """Generates strong PBKDF2-HMAC-SHA256 password hash using 600,000 iterations."""
