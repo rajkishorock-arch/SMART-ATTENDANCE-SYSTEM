@@ -31,6 +31,7 @@ def test_db():
         is_active=True
     )
     db.add(inst)
+    db.add(models.CampusSecurityPolicy(institution_id=1, allow_sunday_attendance=True))
     
     # 2. Create Admin and Teachers
     admin = models.User(

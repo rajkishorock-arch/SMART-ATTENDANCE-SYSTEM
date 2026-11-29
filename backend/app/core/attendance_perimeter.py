@@ -1,6 +1,40 @@
+from datetime import datetime, timezone, timedelta, date
+from typing import Optional
 from fastapi import HTTPException
-from app import security_utils
+from app import models, security_utils
 from app.core import config
+
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def parse_attendance_date(date_str: Optional[str]) -> date:
+    """Parse DD/MM/YYYY, YYYY-MM-DD, or DD-MM-YYYY date strings in IST, defaulting to today."""
+    if date_str:
+        d_clean = str(date_str).strip()
+        for fmt in ("%Y-%m-%d", "%d/%m/%Y", "%d-%m-%Y"):
+            try:
+                return datetime.strptime(d_clean, fmt).date()
+            except ValueError:
+                continue
+    return datetime.now(IST).date()
+
+
+def is_sunday_attendance_allowed(db, institution_id: Optional[int]) -> bool:
+    """Return True only when an Admin has explicitly enabled Emergency Sunday Attendance."""
+    if not db or not institution_id:
+        return False
+    policy = db.get(models.CampusSecurityPolicy, institution_id)
+    return bool(policy and getattr(policy, "allow_sunday_attendance", False))
+
+
+def enforce_sunday_attendance_rule(db, institution_id: Optional[int], target_date_str: Optional[str] = None) -> None:
+    """Reject attendance recording on Sundays unless Emergency Sunday Mode is enabled."""
+    target_date = parse_attendance_date(target_date_str)
+    if target_date.weekday() == 6 and not is_sunday_attendance_allowed(db, institution_id):
+        raise HTTPException(
+            status_code=403,
+            detail="Sunday is an official holiday. Enable Emergency Sunday Mode in Campus Security to take attendance on Sundays.",
+        )
 
 
 def enforce_attendance_perimeter(request, settings, latitude, longitude):

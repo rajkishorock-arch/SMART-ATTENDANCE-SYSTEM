@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Lock,
   Unlock,
+  CalendarOff,
   CheckCircle2,
   AlertCircle
 } from 'lucide-react';
@@ -27,6 +28,8 @@ export default function GeofenceSettings({
   settingsIpRanges,
   setSettingsIpRanges,
   lockdownActive,
+  allowSundayAttendance = false,
+  setAllowSundayAttendance,
   policyMessage,
   savingPolicy,
   setLockdownActive,
@@ -259,6 +262,89 @@ export default function GeofenceSettings({
     );
   }
 
+  // ── SUBPAGE 2.5: SUNDAY HOLIDAY & EMERGENCY ATTENDANCE ───────────────────
+  if (subMode === 'sunday') {
+    return (
+      <div className="golden-os-page-bottom-safe">
+        <div className="golden-os-window">
+          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+            <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+              <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
+                <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
+                  {allowSundayAttendance ? 'Emergency Sunday Attendance Active' : 'Sunday Holiday Protection Active'}
+                </div>
+                <div style={{ fontSize: '0.76rem', color: '#696358' }}>
+                  {allowSundayAttendance
+                    ? 'Attendance scanners and manual registers are permitted on Sundays'
+                    : 'All attendance marking is blocked on Sundays by default'}
+                </div>
+              </div>
+              <span style={{
+                background: allowSundayAttendance ? '#fffbeb' : '#ecfdf5',
+                border: `1px solid ${allowSundayAttendance ? '#fde68a' : '#a7f3d0'}`,
+                color: allowSundayAttendance ? '#b45309' : '#059669',
+                fontSize: '0.72rem',
+                fontWeight: 800,
+                padding: '4px 10px',
+                borderRadius: '999px',
+                whiteSpace: 'nowrap'
+              }}>
+                {allowSundayAttendance ? 'Emergency Open' : 'Holiday'}
+              </span>
+            </div>
+
+            {policyMessage && (
+              <div className="feedback-banner success" role="status">
+                <CheckCircle2 size={16} />
+                <span>{policyMessage}</span>
+              </div>
+            )}
+
+            <div className="golden-os-form-section">
+              <div className="golden-os-form-section-title">Emergency Sunday Class Override</div>
+              <p style={{ margin: '0 0 12px 0', fontSize: '0.82rem', color: '#696358', lineHeight: 1.5 }}>
+                Keep Sunday closed as an official weekly holiday, or temporarily permit attendance for makeup classes, extra labs, or special exams.
+              </p>
+              <button
+                type="button"
+                disabled={savingPolicy || userRole !== 'admin'}
+                onClick={() => {
+                  playCyberSound('click');
+                  if (setAllowSundayAttendance) setAllowSundayAttendance(!allowSundayAttendance);
+                }}
+                style={{
+                  width: '100%',
+                  padding: '12px 16px',
+                  borderRadius: '10px',
+                  border: 'none',
+                  cursor: savingPolicy || userRole !== 'admin' ? 'not-allowed' : 'pointer',
+                  fontSize: '0.88rem',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: '8px',
+                  background: allowSundayAttendance ? '#059669' : 'linear-gradient(135deg, #8b6930 0%, #6d5021 100%)',
+                  color: '#fff',
+                  opacity: savingPolicy ? 0.65 : 1
+                }}
+              >
+                <CalendarOff size={16} />
+                <span>
+                  {savingPolicy
+                    ? 'Updating...'
+                    : allowSundayAttendance
+                      ? 'Restore Sunday Holiday Lock'
+                      : 'Enable Emergency Sunday Attendance'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   // ── SUBPAGE 3: EMERGENCY CAMPUS LOCKDOWN ──────────────────────────────────
   if (subMode === 'lockdown') {
     return (
@@ -393,6 +479,31 @@ export default function GeofenceSettings({
                 borderRadius: '999px'
               }}>
                 {settingsIpEnabled ? 'Active' : 'Off'}
+              </span>
+              <ChevronRight size={16} color="#9e9689" />
+            </button>
+
+            <button
+              type="button"
+              className="golden-os-list-row"
+              onClick={() => openSubPage('sunday')}
+            >
+              <span className="golden-os-avatar" style={{ background: allowSundayAttendance ? '#fffbeb' : '#f4f0e8', border: `1px solid ${allowSundayAttendance ? '#fde68a' : '#ddd6c7'}`, color: allowSundayAttendance ? '#b45309' : '#785927' }}>
+                <CalendarOff size={17} />
+              </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                Sunday Holiday Policy
+              </span>
+              <span style={{
+                background: allowSundayAttendance ? '#fffbeb' : '#ecfdf5',
+                border: `1px solid ${allowSundayAttendance ? '#fde68a' : '#a7f3d0'}`,
+                color: allowSundayAttendance ? '#b45309' : '#059669',
+                fontSize: '0.7rem',
+                fontWeight: 800,
+                padding: '3px 9px',
+                borderRadius: '999px'
+              }}>
+                {allowSundayAttendance ? 'Emergency Open' : 'Holiday'}
               </span>
               <ChevronRight size={16} color="#9e9689" />
             </button>

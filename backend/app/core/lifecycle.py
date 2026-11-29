@@ -477,6 +477,49 @@ def update_schema():
         except Exception as p2b_mig_err:
             db.rollback()
             print("Phase 2B migration/cleanup notice:", p2b_mig_err)
+
+        # Sunday attendance holiday policy + 7-day / Recess timetable columns
+        safe_add_column('campus_security_policies', 'allow_sunday_attendance', 'BOOLEAN DEFAULT FALSE')
+        safe_add_column('schedules', 'slot_type', "VARCHAR(20) DEFAULT 'class'")
+        safe_add_column('schedules', 'title', 'VARCHAR(100) NULL')
+        try:
+            if db_dialect == 'postgresql':
+                safe_execute("ALTER TABLE schedules ALTER COLUMN subject_id DROP NOT NULL", "Made schedules.subject_id nullable")
+            elif db_dialect == 'mysql':
+                safe_execute("ALTER TABLE schedules MODIFY COLUMN subject_id INT NULL", "Made schedules.subject_id nullable")
+            elif db_dialect == 'sqlite':
+                col_rows = db.execute(text("PRAGMA table_info(schedules)")).fetchall()
+                subj_col = next((r for r in col_rows if str(r[1]).lower() == 'subject_id'), None)
+                if subj_col and subj_col[3] == 1:
+                    db.execute(text("PRAGMA foreign_keys=OFF"))
+                    db.execute(text("""
+                        CREATE TABLE schedules_recess_tmp (
+                            id INTEGER PRIMARY KEY,
+                            institution_id INTEGER REFERENCES institutions(id) ON DELETE CASCADE,
+                            subject_id INTEGER REFERENCES subjects(id),
+                            day_of_week VARCHAR(20) NOT NULL,
+                            start_time VARCHAR(20) NOT NULL,
+                            end_time VARCHAR(20) NOT NULL,
+                            slot_type VARCHAR(20) DEFAULT 'class',
+                            title VARCHAR(100)
+                        )
+                    """))
+                    db.execute(text("""
+                        INSERT INTO schedules_recess_tmp (id, institution_id, subject_id, day_of_week, start_time, end_time, slot_type, title)
+                        SELECT id, institution_id, subject_id, day_of_week, start_time, end_time,
+                               COALESCE(slot_type, 'class'), title
+                        FROM schedules
+                    """))
+                    db.execute(text("DROP TABLE schedules"))
+                    db.execute(text("ALTER TABLE schedules_recess_tmp RENAME TO schedules"))
+                    db.execute(text("CREATE INDEX IF NOT EXISTS ix_schedules_id ON schedules (id)"))
+                    db.execute(text("CREATE INDEX IF NOT EXISTS ix_schedules_institution_id ON schedules (institution_id)"))
+                    db.execute(text("PRAGMA foreign_keys=ON"))
+                    db.commit()
+                    print("SQLite schedules table rebuilt with nullable subject_id for Recess support.")
+        except Exception as sched_mig_err:
+            db.rollback()
+            print("Schedules nullable subject_id migration notice:", sched_mig_err)
     except Exception as e:
         db.rollback()
         print("Schema update check failed:", e)

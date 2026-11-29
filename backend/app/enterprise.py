@@ -12,6 +12,7 @@ from sqlalchemy import text, func
 from sqlalchemy.orm import Session
 
 from . import models, security, crud, schemas
+from .core.attendance_perimeter import enforce_sunday_attendance_rule
 from .database import get_db
 from .notification_service import notify_parent_absent
 
@@ -483,6 +484,7 @@ def dropout_risk_scores(db: Session = Depends(get_db), current_user: models.User
 @router.post("/voice-mark")
 def voice_mark_attendance(payload: VoiceMarkPayload, db: Session = Depends(get_db), current_user: models.User = Depends(security.get_current_user)):
     _staff_only(current_user)
+    enforce_sunday_attendance_rule(db, current_user.institution_id)
     student = db.query(models.StudentModel).filter(
         models.StudentModel.institution_id == current_user.institution_id,
         models.StudentModel.roll == payload.roll.strip(),
@@ -516,6 +518,8 @@ def rfid_mark_attendance(
 
     if not student:
         raise HTTPException(status_code=404, detail=f"Card or Roll '{roll}' not registered in this institution.")
+
+    enforce_sunday_attendance_rule(db, identity.institution_id, payload.custom_date)
 
     att, newly = crud.mark_student_attendance(
         db,

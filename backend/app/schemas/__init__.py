@@ -15,7 +15,7 @@ from app.schemas.common import (
 from app.schemas.users import UserBase, UserCreate, User, UserUpdate, UserChangePassword, ProfileUpdatePayload, OwnerPremiumGrantPayload, OwnerPremiumRevokePayload, TeacherPublicRegister
 from app.schemas.student import StudentBase, StudentCreate, Student, StudentUpdate, StudentChangePassword, StudentPublicRegister, FaceValidationResult, FaceSampleResponse, ReEnrollmentRequestCreate, ReEnrollmentRequestResponse
 from app.schemas.institution import InstitutionBrandingResponse, InstitutionCreate, InstitutionMasterKeyUpdate, InstitutionUpdate, DepartmentBase, DepartmentCreate, Department
-from app.schemas.attendance import AttendanceBase, AttendanceCreate, Attendance, ManualAttendanceCreate, SubjectBase, SubjectCreate, SubjectResponse, ScheduleBase, ScheduleCreate, ScheduleResponse, SubjectAttendancePlan, WhatIfSimulationRequest, WhatIfSimulationResult, AttendancePlannerResponse, LowConfidenceReviewResponse, LowConfidenceResolvePayload, AttendanceInterventionResponse, AssignCounselorPayload, ResolveInterventionPayload, InterventionSummary, DisputeCreate, DisputeReviewPayload, DisputeEscalatePayload, DisputeCommentCreate, DisputeCommentResponse, DisputeResponse
+from app.schemas.attendance import AttendanceBase, AttendanceCreate, Attendance, ManualAttendanceCreate, SubjectBase, SubjectCreate, SubjectResponse, ScheduleBase, ScheduleCreate, ScheduleUpdate, ScheduleResponse, SubjectAttendancePlan, WhatIfSimulationRequest, WhatIfSimulationResult, AttendancePlannerResponse, LowConfidenceReviewResponse, LowConfidenceResolvePayload, AttendanceInterventionResponse, AssignCounselorPayload, ResolveInterventionPayload, InterventionSummary, DisputeCreate, DisputeReviewPayload, DisputeEscalatePayload, DisputeCommentCreate, DisputeCommentResponse, DisputeResponse
 from app.schemas.qr import FallbackSessionCreate, FallbackSessionResponse, ActiveRollingTokenResponse, ClaimQrPayload, ClaimPinPayload, FallbackClaimResult
 from app.schemas.leave import LeaveRequestBase, LeaveRequestCreate, LeaveRequestResponse, LeaveStatusUpdate
 from app.schemas.audit import AuditLogCreate, AuditLogResponse
@@ -71,6 +71,7 @@ __all__ = [
     'SubjectResponse',
     'ScheduleBase',
     'ScheduleCreate',
+    'ScheduleUpdate',
     'ScheduleResponse',
     'SubjectAttendancePlan',
     'WhatIfSimulationRequest',

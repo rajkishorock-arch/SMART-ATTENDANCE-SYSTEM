@@ -43,7 +43,11 @@ def test_env(monkeypatch):
     # Seed Institution 1 & 2
     inst1 = models.Institution(id=1, name="Alpha College", slug="alpha", is_active=True)
     inst2 = models.Institution(id=2, name="Beta University", slug="beta", is_active=True)
-    db.add_all([inst1, inst2])
+    db.add_all([
+        inst1,
+        inst2,
+        models.CampusSecurityPolicy(institution_id=1, allow_sunday_attendance=True),
+    ])
     db.commit()
 
     # Seed Admin (Inst 1)

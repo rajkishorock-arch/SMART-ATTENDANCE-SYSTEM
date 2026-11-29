@@ -136,6 +136,7 @@ const STUDENT_SECTION_TITLES = {
   planner: 'Attendance Planner',
   wallet: 'Attendance Wallet',
   'virtual-id': 'Virtual ID Card',
+  timetable: 'Class Timetable',
   geofence: 'Campus Geofence Location',
   disputes: 'Leave & Disputes',
   feedback: 'Feedback & Reviews',
@@ -502,6 +503,7 @@ export default function App() {
     '[SYS] Quantum mesh engine idle.'
   ]);
   const [lockdownActive, setLockdownActive] = useState(false);
+  const [allowSundayAttendance, setAllowSundayAttendance] = useState(false);
   const [scannedStudent, setScannedStudent] = useState(null);
   const [showConsentModal, setShowConsentModal] = useState(
     () => localStorage.getItem('biometric_consent') !== 'true'
@@ -2988,7 +2990,15 @@ export default function App() {
   
   // Forms to create subjects/schedules
   const [newSubject, setNewSubject] = useState({ name: '', code: '', department: '', teacher_id: '' });
-  const [newSchedule, setNewSchedule] = useState({ subject_id: '', day_of_week: 'Monday', start_time: '', end_time: '' });
+  const [newSchedule, setNewSchedule] = useState({
+    id: null,
+    slot_type: 'class',
+    title: '',
+    subject_id: '',
+    day_of_week: 'Monday',
+    start_time: '09:00',
+    end_time: '10:00'
+  });
   const [subjectError, setSubjectError] = useState('');
   const [subjectSuccess, setSubjectSuccess] = useState('');
   const [scheduleError, setScheduleError] = useState('');
@@ -5259,6 +5269,7 @@ export default function App() {
   const [policyMessage, setPolicyMessage] = useState('');
   useEffect(() => {
     setLockdownActive(false);
+    setAllowSundayAttendance(false);
     if (!token || isDemoMode) return;
     let active = true;
     const refresh = async () => {
@@ -5270,6 +5281,7 @@ export default function App() {
         const policy = await res.json();
         if (!active || version !== policyVersion.current) return;
         setLockdownActive(policy.locked);
+        setAllowSundayAttendance(Boolean(policy.allow_sunday_attendance));
         const biometricPolicy = JSON.stringify([policy.similarity, policy.blink_ear, policy.confidence_filter, policy.strict_liveness]);
         if (policy.similarity != null && lastBiometricPolicyRef.current !== biometricPolicy) {
           setAntiSpoofingThreshold(policy.blink_ear);
@@ -5305,7 +5317,12 @@ export default function App() {
         throw new Error('The server did not confirm the requested campus policy.');
       if ('strict_liveness' in changes && policy.strict_liveness !== changes.strict_liveness)
         throw new Error('The server did not confirm the blink setting.');
+      if ('allow_sunday_attendance' in changes && Boolean(policy?.allow_sunday_attendance) !== Boolean(changes.allow_sunday_attendance))
+        throw new Error('The server did not confirm the Sunday attendance setting.');
       setLockdownActive(policy.locked);
+      if ('allow_sunday_attendance' in policy) {
+        setAllowSundayAttendance(Boolean(policy.allow_sunday_attendance));
+      }
       if (policy.similarity != null) {
         lastBiometricPolicyRef.current = JSON.stringify([policy.similarity, policy.blink_ear, policy.confidence_filter, policy.strict_liveness]);
         if ('strict_liveness' in changes) {
@@ -7330,6 +7347,7 @@ export default function App() {
           fetchStudentDisputes(token),
           fetchBlueprint(token),
           fetchCalendarPrefetch(token),
+          fetchSchedules(token),
           currentUser?.details ? fetchStudentSubjectStats(currentUser.details.dep, currentUser.details.id) : Promise.resolve()
         ]);
       } else if (userRole === 'teacher') {
@@ -7798,9 +7816,10 @@ export default function App() {
     ]);
 
     setSchedules([
-      { id: 1, subject_id: 1, day_of_week: 'Monday', start_time: '09:00', end_time: '10:00' },
-      { id: 2, subject_id: 2, day_of_week: 'Monday', start_time: '10:00', end_time: '11:00' },
-      { id: 3, subject_id: 3, day_of_week: 'Wednesday', start_time: '11:00', end_time: '12:00' }
+      { id: 1, slot_type: 'class', subject_id: 1, subject_name: 'Data Structures & Algorithms', subject_code: 'CS301', day_of_week: 'Monday', start_time: '10:00', end_time: '11:30' },
+      { id: 2, slot_type: 'recess', subject_id: null, title: 'Lunch Recess', subject_name: 'Lunch Recess', subject_code: 'RECESS', day_of_week: 'Monday', start_time: '13:00', end_time: '14:00' },
+      { id: 3, slot_type: 'class', subject_id: 2, subject_name: 'Digital Signal Processing', subject_code: 'EC302', day_of_week: 'Monday', start_time: '15:30', end_time: '17:00' },
+      { id: 4, slot_type: 'class', subject_id: 3, subject_name: 'Thermodynamics Lab', subject_code: 'ME204', day_of_week: 'Saturday', start_time: '10:00', end_time: '12:00' }
     ]);
 
     setFeedbacks([
@@ -7881,6 +7900,7 @@ export default function App() {
         fetchStudentDisputes(newToken),
         fetchBlueprint(newToken),
         fetchSubjects(newToken),
+        fetchSchedules(newToken),
         fetchBroadcastsPrefetch(newToken),
         fetchCalendarPrefetch(newToken),
         ...(studentDept && studentId ? [fetchStudentSubjectStats(studentDept, studentId, newToken)] : [])
@@ -8579,49 +8599,128 @@ export default function App() {
     }
   };
 
+  const EMPTY_SCHEDULE_FORM = {
+    id: null,
+    slot_type: 'class',
+    title: '',
+    subject_id: '',
+    day_of_week: 'Monday',
+    start_time: '09:00',
+    end_time: '10:00'
+  };
+
   const handleAddSchedule = async (e) => {
     e.preventDefault();
     setScheduleError('');
     setScheduleSuccess('');
 
-    if (!newSchedule.subject_id || !newSchedule.day_of_week || !newSchedule.start_time || !newSchedule.end_time) {
-      setScheduleError('All fields are required.');
+    const slotType = newSchedule.slot_type === 'recess' ? 'recess' : 'class';
+    if (!newSchedule.day_of_week || !newSchedule.start_time || !newSchedule.end_time) {
+      setScheduleError('Please select day, start time, and end time.');
+      return;
+    }
+    if (newSchedule.start_time >= newSchedule.end_time) {
+      setScheduleError('End time must be after start time.');
+      return;
+    }
+    if (slotType === 'class' && !newSchedule.subject_id) {
+      setScheduleError('Please choose a subject or switch slot type to Recess / Break.');
       return;
     }
 
+    const matchedSubject = subjects.find(s => String(s.id) === String(newSchedule.subject_id));
+    const payload = {
+      slot_type: slotType,
+      subject_id: slotType === 'recess' ? null : parseInt(newSchedule.subject_id, 10),
+      title: slotType === 'recess' ? ((newSchedule.title || '').trim() || 'Recess / Break') : null,
+      day_of_week: newSchedule.day_of_week,
+      start_time: newSchedule.start_time,
+      end_time: newSchedule.end_time
+    };
+
     if (isDemoMode) {
-      const added = { ...newSchedule, id: Date.now(), subject_id: parseInt(newSchedule.subject_id) };
-      setSchedules(prev => [...prev, added]);
-      setScheduleSuccess('SIMULATOR ACTION: Timetable schedule registered locally.');
-      setNewSchedule({ subject_id: '', day_of_week: 'Monday', start_time: '', end_time: '' });
+      const localItem = {
+        ...payload,
+        id: newSchedule.id || Date.now(),
+        subject_name: slotType === 'recess' ? payload.title : (matchedSubject?.name || 'Subject'),
+        subject_code: slotType === 'recess' ? 'RECESS' : (matchedSubject?.code || ''),
+        department: matchedSubject?.department || null
+      };
+      setSchedules(prev =>
+        newSchedule.id
+          ? prev.map(item => (item.id === newSchedule.id ? localItem : item))
+          : [...prev, localItem]
+      );
+      setScheduleSuccess(newSchedule.id ? 'Schedule updated locally.' : 'Schedule added locally.');
+      setNewSchedule(EMPTY_SCHEDULE_FORM);
+      setShowScheduleForm(false);
       return;
     }
 
     try {
-      const payload = {
-        subject_id: parseInt(newSchedule.subject_id),
-        day_of_week: newSchedule.day_of_week,
-        start_time: newSchedule.start_time,
-        end_time: newSchedule.end_time
-      };
-      await systemApi.createSchedule(token, payload);
-      setScheduleSuccess('Schedule registered successfully!');
-      fetchSchedules();
-      setNewSchedule({ subject_id: '', day_of_week: 'Monday', start_time: '', end_time: '' });
+      const res = newSchedule.id
+        ? await systemApi.updateSchedule(token, newSchedule.id, payload)
+        : await systemApi.createSchedule(token, payload);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(typeof data?.detail === 'string' ? data.detail : `Unable to save schedule (HTTP ${res.status}).`);
+      }
+      setScheduleSuccess(newSchedule.id ? 'Schedule updated successfully!' : 'Schedule registered successfully!');
+      await fetchSchedules();
+      setNewSchedule(EMPTY_SCHEDULE_FORM);
+      setShowScheduleForm(false);
     } catch (err) {
-      setScheduleError(err.message || 'Failed to register schedule.');
+      setScheduleError(err.message || 'Failed to save schedule.');
     }
   };
 
-  const handleCellClick = (day, periodIndex) => {
-    const periodStartTimes = ['09:00', '10:00', '11:00', '12:00', '13:00', '14:00'];
-    const periodEndTimes = ['10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
-    setNewSchedule({
-      subject_id: '',
-      day_of_week: day,
-      start_time: periodStartTimes[periodIndex],
-      end_time: periodEndTimes[periodIndex]
-    });
+  const handleDeleteSchedule = async (scheduleId) => {
+    setScheduleError('');
+    setScheduleSuccess('');
+    if (isDemoMode) {
+      setSchedules(prev => prev.filter(sc => sc.id !== scheduleId));
+      setScheduleSuccess('Schedule slot removed.');
+      return true;
+    }
+    try {
+      const res = await systemApi.deleteSchedule(token, scheduleId);
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        throw new Error(typeof data?.detail === 'string' ? data.detail : `Unable to delete schedule (HTTP ${res.status}).`);
+      }
+      setScheduleSuccess('Schedule slot deleted.');
+      await fetchSchedules();
+      return true;
+    } catch (err) {
+      setScheduleError(err.message || 'Failed to delete schedule.');
+      return false;
+    }
+  };
+
+  const handleCellClick = (day, startTime = '09:00', endTime = '10:00', existingSlot = null) => {
+    setScheduleError('');
+    setScheduleSuccess('');
+    if (existingSlot) {
+      setNewSchedule({
+        id: existingSlot.id,
+        slot_type: existingSlot.slot_type === 'recess' ? 'recess' : 'class',
+        title: existingSlot.title || (existingSlot.slot_type === 'recess' ? existingSlot.subject_name : '') || '',
+        subject_id: existingSlot.subject_id ? String(existingSlot.subject_id) : '',
+        day_of_week: existingSlot.day_of_week || day,
+        start_time: existingSlot.start_time || startTime,
+        end_time: existingSlot.end_time || endTime
+      });
+    } else {
+      setNewSchedule({
+        id: null,
+        slot_type: 'class',
+        title: '',
+        subject_id: '',
+        day_of_week: day,
+        start_time: startTime,
+        end_time: endTime
+      });
+    }
     playCyberSound('click');
   };
 
@@ -10061,7 +10160,7 @@ export default function App() {
                       if (subjectFormView === 'register') return 'Register Subject';
                       if (subjectFormView === 'detail' && selectedSubjectDetail) return selectedSubjectDetail.name;
                     } else if (teachersSubTab === 'planner' && showScheduleForm) {
-                      return 'New Class Schedule';
+                      return newSchedule?.id ? 'Edit Schedule' : 'New Schedule';
                     }
                     return 'Teacher Directory';
                   })()}
@@ -10194,6 +10293,7 @@ export default function App() {
                         const geoTitles = {
                           gps: 'GPS Geofence',
                           ip: 'Wi-Fi / IP Gate',
+                          sunday: 'Sunday Holiday Policy',
                           lockdown: 'Campus Lockdown',
                         };
                         return geoTitles[settingsDetailRoute.id] || 'Campus Security';
@@ -10422,6 +10522,8 @@ export default function App() {
               token={token}
               API_BASE_URL={API_BASE_URL}
               subjects={subjects}
+              schedules={schedules}
+              allowSundayAttendance={allowSundayAttendance}
               fetchBlueprint={fetchBlueprint}
               fetchStudentLogs={fetchStudentLogs}
               fetchStudentLeaves={fetchStudentLeaves}
@@ -10579,8 +10681,11 @@ export default function App() {
             newSubject={newSubject}
             setNewSubject={setNewSubject}
             scheduleError={scheduleError}
+            setScheduleError={setScheduleError}
             scheduleSuccess={scheduleSuccess}
+            setScheduleSuccess={setScheduleSuccess}
             handleAddSchedule={handleAddSchedule}
+            handleDeleteSchedule={handleDeleteSchedule}
             newSchedule={newSchedule}
             setNewSchedule={setNewSchedule}
             handleDeleteTeacher={handleDeleteTeacher}
@@ -10644,6 +10749,10 @@ export default function App() {
             setSelectedSubjectId={setSelectedSubjectId}
             lockdownActive={lockdownActive}
             setLockdownActive={locked => saveCampusPolicy({locked})}
+            allowSundayAttendance={allowSundayAttendance}
+            onToggleSundayAttendance={val => saveCampusPolicy({ allow_sunday_attendance: val })}
+            userRole={userRole}
+            savingPolicy={savingPolicy}
             attendanceActive={attendanceActive}
             scannerBootActive={scannerBootActive}
             recognizedStudents={recognizedStudents}
@@ -10696,6 +10805,10 @@ export default function App() {
             }}
             departmentsMatch={departmentsMatch}
             getLocalDateString={getLocalDateString}
+            allowSundayAttendance={allowSundayAttendance}
+            onToggleSundayAttendance={val => saveCampusPolicy({ allow_sunday_attendance: val })}
+            userRole={userRole}
+            savingPolicy={savingPolicy}
             playCyberSound={playCyberSound}
           />
         )}
@@ -10925,6 +11038,8 @@ export default function App() {
                     setSettingsIpRanges={setSettingsIpRanges}
                     lockdownActive={lockdownActive}
                     setLockdownActive={locked => saveCampusPolicy({locked})}
+                    allowSundayAttendance={allowSundayAttendance}
+                    setAllowSundayAttendance={val => saveCampusPolicy({ allow_sunday_attendance: val })}
                     isSavingSettings={isSavingSettings}
                     saveSystemSettings={saveSystemSettings}
                     settingsMessage={settingsMessage}
@@ -11245,6 +11360,8 @@ export default function App() {
             token={token}
             API_BASE_URL={API_BASE_URL}
             subjects={subjects}
+            schedules={schedules}
+            allowSundayAttendance={allowSundayAttendance}
             fetchBlueprint={fetchBlueprint}
             fetchStudentLeaves={fetchStudentLeaves}
             exportToCSV={exportToCSV}

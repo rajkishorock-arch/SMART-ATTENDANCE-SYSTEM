@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   BookOpen,
   Calendar,
+  CalendarOff,
   Clock,
   AlertCircle,
   Camera,
@@ -28,6 +29,9 @@ export default function LiveScannerSessionHubView({
   setSelectedSubjectId,
   lockdownActive,
   setLockdownActive,
+  allowSundayAttendance = false,
+  onToggleSundayAttendance,
+  savingPolicy = false,
   attendanceActive,
   scannerBootActive,
   recognizedStudents,
@@ -72,6 +76,12 @@ export default function LiveScannerSessionHubView({
     return `${y}-${m}-${d}`;
   })();
   const isFutureDateSelected = Boolean(sessionDate && sessionDate > todayYmd);
+  const isSelectedSunday = (() => {
+    const target = sessionDate || todayYmd;
+    const parsed = new Date(`${target}T12:00:00`);
+    return !Number.isNaN(parsed.getTime()) && parsed.getDay() === 0;
+  })();
+  const sundayBlocked = isSelectedSunday && !allowSundayAttendance;
 
   const handleDateChange = (nextDate) => {
     if (nextDate && nextDate > todayYmd) {
@@ -84,9 +94,14 @@ export default function LiveScannerSessionHubView({
     setSessionDate(nextDate);
   };
 
-  const requireSubjectSelected = (missingMsg, onReady) => {
+  const requireSubjectSelected = (missingMsg, onReady, { allowSundayEntry = false } = {}) => {
     if (isFutureDateSelected) {
       setValidationError(`Future date (${formattedSessionDate}) cannot be marked yet — this date has not arrived.`);
+      if (playCyberSound) playCyberSound('error');
+      return;
+    }
+    if (sundayBlocked && !allowSundayEntry) {
+      setValidationError('Sunday is an official holiday. Enable Emergency Sunday Mode in Campus Security to record attendance on Sundays.');
       if (playCyberSound) playCyberSound('error');
       return;
     }
@@ -120,7 +135,8 @@ export default function LiveScannerSessionHubView({
             setManualSearchQuery('');
             setIsManualAttendanceOpen(true);
             playCyberSound('click');
-          }
+          },
+          { allowSundayEntry: true }
         ),
     },
     {
@@ -322,6 +338,46 @@ export default function LiveScannerSessionHubView({
                 </div>
               </div>
 
+              {/* Sunday Holiday Protection Notice */}
+              {isSelectedSunday && (
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '10px',
+                    borderRadius: '14px',
+                    background: sundayBlocked ? '#fef2f2' : '#fffbeb',
+                    border: `1px solid ${sundayBlocked ? '#fecaca' : '#fde68a'}`,
+                    padding: '11px 14px'
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 200px', minWidth: 0 }}>
+                    <CalendarOff size={16} color={sundayBlocked ? '#dc2626' : '#b45309'} style={{ flexShrink: 0 }} />
+                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: sundayBlocked ? '#991b1b' : '#92400e', textAlign: 'left' }}>
+                      {sundayBlocked
+                        ? 'Sunday Holiday: Attendance recording is paused on Sundays.'
+                        : 'Emergency Sunday Mode Active: Attendance enabled for Sunday.'}
+                    </span>
+                  </div>
+                  {userRole === 'admin' && onToggleSundayAttendance && (
+                    <button
+                      type="button"
+                      disabled={savingPolicy}
+                      onClick={() => {
+                        playCyberSound('click');
+                        onToggleSundayAttendance(!allowSundayAttendance);
+                      }}
+                      className="golden-os-feedback-filter-btn"
+                      style={{ fontSize: '0.73rem', padding: '5px 11px', whiteSpace: 'nowrap' }}
+                    >
+                      {savingPolicy ? 'Saving...' : sundayBlocked ? 'Allow Emergency Sunday' : 'Restore Sunday Lock'}
+                    </button>
+                  )}
+                </div>
+              )}
+
               {/* Validation Warning Alert */}
               {validationError && (
                 <div className="feedback-banner error" role="alert" style={{ justifyContent: 'space-between' }}>
@@ -342,6 +398,7 @@ export default function LiveScannerSessionHubView({
               {/* Highlighted Primary Scanner CTA */}
               <button
                 type="button"
+                disabled={sundayBlocked}
                 onClick={() => {
                   if (sessionDate && sessionPeriod) {
                     requireSubjectSelected(
@@ -354,6 +411,7 @@ export default function LiveScannerSessionHubView({
                   }
                 }}
                 className="golden-os-primary-action"
+                style={sundayBlocked ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
               >
                 <span className="golden-os-primary-left">
                   <span className="golden-os-primary-icon">
@@ -511,11 +569,18 @@ export default function LiveScannerSessionHubView({
                   <div style={{ display: 'flex', gap: '10px', width: '100%', flexWrap: 'wrap' }}>
                     <button
                       onClick={() => {
+                        if (isSelectedSunday && !allowSundayAttendance) return;
                         playCyberSound('click');
                         setShowScannerModal(true);
                       }}
+                      disabled={isSelectedSunday && !allowSundayAttendance}
                       className="golden-os-primary-action"
-                      style={{ flex: '1 1 200px', padding: '13px 18px' }}
+                      style={{
+                        flex: '1 1 200px',
+                        padding: '13px 18px',
+                        opacity: (isSelectedSunday && !allowSundayAttendance) ? 0.5 : 1,
+                        cursor: (isSelectedSunday && !allowSundayAttendance) ? 'not-allowed' : undefined
+                      }}
                     >
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', fontWeight: 700 }}>
                         <Camera size={18} /> Open Face Scanner

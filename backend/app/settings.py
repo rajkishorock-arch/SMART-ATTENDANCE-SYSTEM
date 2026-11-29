@@ -436,12 +436,16 @@ class CampusPolicyUpdate(BaseModel):
     similarity: float | None = Field(None, ge=.80, le=.99)
     blink_ear: float | None = Field(None, ge=.15, le=.30)
     strict_liveness: bool | None = None
+    allow_sunday_attendance: bool | None = None
 
 
 @router.get("/campus-policy")
 def get_campus_policy(identity=Depends(security.get_current_identity), db: Session = Depends(get_db)):
     policy = db.get(CampusSecurityPolicy, identity.institution_id)
-    result = {"locked": bool(policy and policy.locked)}
+    result = {
+        "locked": bool(policy and policy.locked),
+        "allow_sunday_attendance": bool(policy and getattr(policy, "allow_sunday_attendance", False)),
+    }
     if identity.role in ("admin", "teacher"):
         settings = crud.get_system_settings(db, institution_id=identity.institution_id)
         result.update(confidence_filter=bool(policy and policy.confidence_filter),

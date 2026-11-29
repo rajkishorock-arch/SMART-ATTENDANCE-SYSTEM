@@ -1,9 +1,10 @@
 import React from 'react';
 import { 
-  BookOpen, AlertCircle, MessageSquare, Calendar, CheckCircle2, TrendingUp, 
+  BookOpen, AlertCircle, MessageSquare, Calendar, CalendarOff, CheckCircle2, TrendingUp, 
   X, MapPin, ArrowLeft, ChevronRight, Target, Award, ShieldCheck, FileText, Bell, Megaphone,
-  CreditCard, QrCode
+  CreditCard, QrCode, Clock, Coffee
 } from 'lucide-react';
+import { WEEKDAYS_7, formatScheduleTime12h, sortSchedulesChronological } from '../../utils/scheduleUtils';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
 import StudentTodayView from '../StudentTodayView';
@@ -515,6 +516,230 @@ function AiAttendanceForecaster({ blueprintData = [], playCyberSound }) {
 }
 
 
+function StudentTimetablePanel({
+  schedules = [],
+  subjects = [],
+  allowSundayAttendance = false,
+  playCyberSound = () => {},
+}) {
+  const [selectedDay, setSelectedDay] = React.useState('All');
+  const ordered = React.useMemo(() => sortSchedulesChronological(schedules), [schedules]);
+  const visibleDays = selectedDay === 'All' ? WEEKDAYS_7 : [selectedDay];
+  const todayDayName = WEEKDAYS_7[(new Date().getDay() + 6) % 7];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+      {/* 7-Day Filter Pills */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', paddingBottom: '2px' }}>
+        {['All', ...WEEKDAYS_7].map(dayKey => {
+          const isSelected = selectedDay === dayKey;
+          const count = dayKey === 'All'
+            ? ordered.length
+            : ordered.filter(s => String(s.day_of_week || '').toLowerCase() === dayKey.toLowerCase()).length;
+          return (
+            <button
+              key={dayKey}
+              type="button"
+              onClick={() => {
+                if (playCyberSound) playCyberSound('click');
+                setSelectedDay(dayKey);
+              }}
+              style={{
+                padding: '6px 11px',
+                borderRadius: '999px',
+                fontSize: '0.75rem',
+                fontWeight: 700,
+                whiteSpace: 'nowrap',
+                cursor: 'pointer',
+                border: isSelected ? '1px solid #6e4e1c' : '1px solid #dfd1b1',
+                background: isSelected ? 'linear-gradient(135deg, #8b6930 0%, #6d5021 100%)' : '#faf5ea',
+                color: isSelected ? '#ffffff' : '#5a431b',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                flexShrink: 0
+              }}
+            >
+              <span>{dayKey === 'All' ? 'All Days' : dayKey.slice(0, 3).toUpperCase()}</span>
+              {dayKey === todayDayName && (
+                <span style={{
+                  width: '6px',
+                  height: '6px',
+                  borderRadius: '50%',
+                  background: isSelected ? '#fde68a' : '#785927'
+                }} />
+              )}
+              {count > 0 && (
+                <span style={{
+                  fontSize: '0.64rem',
+                  fontWeight: 800,
+                  padding: '1px 6px',
+                  borderRadius: '999px',
+                  background: isSelected ? 'rgba(255,255,255,0.22)' : '#eadbc0',
+                  color: isSelected ? '#ffffff' : '#6e4e1c'
+                }}>
+                  {count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {ordered.length === 0 ? (
+        <div
+          className="golden-os-inset-card"
+          style={{ padding: '26px 18px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}
+        >
+          <Clock size={26} color="#8b6525" style={{ opacity: 0.7 }} />
+          <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>No Class Timetable Published Yet</div>
+          <div style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>
+            Classes and recess timings added by your administrator appear here automatically.
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          {visibleDays.map(day => {
+            const daySlots = ordered.filter(
+              sch => String(sch.day_of_week || '').toLowerCase() === day.toLowerCase()
+            );
+            const isSundayHoliday = day === 'Sunday' && !allowSundayAttendance && daySlots.length === 0;
+            if (selectedDay === 'All' && daySlots.length === 0 && day !== 'Sunday') {
+              return null;
+            }
+            return (
+              <div
+                key={day}
+                style={{
+                  border: '1px solid #e5dac1',
+                  borderRadius: '14px',
+                  background: '#fffdf8',
+                  overflow: 'hidden'
+                }}
+              >
+                <div style={{
+                  padding: '10px 14px',
+                  background: day === todayDayName ? '#f5ead2' : '#f8f2e4',
+                  borderBottom: daySlots.length > 0 ? '1px solid #e7dac0' : 'none',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '8px'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#2b2112' }}>{day}</span>
+                    {day === todayDayName && (
+                      <span style={{
+                        fontSize: '0.65rem',
+                        fontWeight: 800,
+                        padding: '2px 7px',
+                        borderRadius: '999px',
+                        background: '#785927',
+                        color: '#ffffff'
+                      }}>
+                        Today
+                      </span>
+                    )}
+                  </div>
+                  <span style={{
+                    fontSize: '0.68rem',
+                    fontWeight: 700,
+                    padding: '2px 8px',
+                    borderRadius: '999px',
+                    background: isSundayHoliday ? '#fef2f2' : (daySlots.length > 0 ? '#ecfdf5' : '#f4f0e8'),
+                    color: isSundayHoliday ? '#b91c1c' : (daySlots.length > 0 ? '#047857' : '#6b5b3e'),
+                    border: `1px solid ${isSundayHoliday ? '#fecaca' : (daySlots.length > 0 ? '#a7f3d0' : '#dfd4be')}`
+                  }}>
+                    {isSundayHoliday ? 'Holiday' : daySlots.length > 0 ? `${daySlots.length} slot${daySlots.length > 1 ? 's' : ''}` : 'No classes'}
+                  </span>
+                </div>
+
+                {daySlots.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'column' }}>
+                    {daySlots.map((sch, idx) => {
+                      const isRecess = (sch.slot_type || 'class') === 'recess' || !sch.subject_id;
+                      const sub = !isRecess ? subjects.find(s => s.id === sch.subject_id) : null;
+                      const primaryTitle = isRecess
+                        ? (sch.title || sch.subject_name || 'Recess / Break')
+                        : (sch.subject_name || sub?.name || 'Class Session');
+                      const subCode = isRecess ? 'RECESS' : (sch.subject_code || sub?.code || 'SUB');
+
+                      return (
+                        <div
+                          key={sch.id}
+                          style={{
+                            padding: '11px 14px',
+                            borderBottom: idx < daySlots.length - 1 ? '1px solid #f0e7d5' : 'none',
+                            background: isRecess ? '#fffaf0' : '#ffffff',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            gap: '10px',
+                            flexWrap: 'wrap'
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: '1 1 200px', minWidth: 0 }}>
+                            <span style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '5px',
+                              padding: '5px 9px',
+                              borderRadius: '9px',
+                              background: isRecess ? '#fef3c7' : '#faf5ea',
+                              border: `1px solid ${isRecess ? '#fde68a' : '#dfd1b1'}`,
+                              color: isRecess ? '#92400e' : '#6e4e1c',
+                              fontSize: '0.73rem',
+                              fontWeight: 800,
+                              whiteSpace: 'nowrap',
+                              flexShrink: 0
+                            }}>
+                              {isRecess ? <Coffee size={13} /> : <Clock size={13} />}
+                              <span>{formatScheduleTime12h(sch.start_time)} – {formatScheduleTime12h(sch.end_time)}</span>
+                            </span>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                                <span style={{
+                                  fontSize: '0.67rem',
+                                  fontWeight: 800,
+                                  padding: '1px 6px',
+                                  borderRadius: '6px',
+                                  background: isRecess ? '#fde68a' : '#f1e6cf',
+                                  color: isRecess ? '#78350f' : '#6e4e1c'
+                                }}>
+                                  {subCode}
+                                </span>
+                                <span style={{ fontWeight: 700, fontSize: '0.88rem', color: '#25231f' }}>
+                                  {primaryTitle}
+                                </span>
+                              </div>
+                              {!isRecess && (sch.teacher_name || sch.department || sub?.department) && (
+                                <div style={{ fontSize: '0.73rem', color: '#6b5b3e', marginTop: '2px' }}>
+                                  {[sch.teacher_name, sch.department || sub?.department].filter(Boolean).join(' · ')}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {isSundayHoliday && (
+                  <div style={{ padding: '10px 14px', fontSize: '0.76rem', color: '#6b5b3e', display: 'flex', alignItems: 'center', gap: '7px' }}>
+                    <CalendarOff size={14} color="#8b6525" />
+                    <span>No regular classes on Sunday</span>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function StudentAttendanceDashboardView({
   studentLogs = [],
   studentSubjectStats = [],
@@ -534,6 +759,8 @@ export default function StudentAttendanceDashboardView({
   token,
   API_BASE_URL,
   subjects = [],
+  schedules = [],
+  allowSundayAttendance = false,
   fetchBlueprint,
   fetchStudentLeaves,
   exportToCSV,
@@ -753,6 +980,16 @@ export default function StudentAttendanceDashboardView({
       iconBg: '#faf5ea',
     },
     {
+      id: 'timetable',
+      title: 'Class Timetable',
+      subtitle: Array.isArray(schedules) && schedules.length > 0
+        ? `${schedules.length} weekly slots • Includes breaks`
+        : 'Weekly class schedule & recess timings',
+      icon: Clock,
+      iconColor: '#785927',
+      iconBg: '#faf5ea',
+    },
+    {
       id: 'blueprint',
       title: 'Attendance calendar',
       subtitle: 'Select a day to see your attendance.',
@@ -861,6 +1098,7 @@ export default function StudentAttendanceDashboardView({
             studentLogs={scopedStudentLogs}
             onRequestDispute={(log) => openDisputeForm(log, { fromRoot: true })}
             onExportSummary={exportToCSV}
+            allowSundayAttendance={allowSundayAttendance}
             lang={appLang}
           />
 
@@ -1224,6 +1462,16 @@ export default function StudentAttendanceDashboardView({
           currentUser={currentUser}
           token={token}
           API_BASE_URL={API_BASE_URL}
+          playCyberSound={playCyberSound}
+        />
+      )}
+
+      {/* ===== 12. DEDICATED SECTION: STUDENT 7-DAY CLASS TIMETABLE ===== */}
+      {activeSection === 'timetable' && (
+        <StudentTimetablePanel
+          schedules={Array.isArray(schedules) ? schedules : []}
+          subjects={safeSubjects}
+          allowSundayAttendance={allowSundayAttendance}
           playCyberSound={playCyberSound}
         />
       )}

@@ -18,9 +18,11 @@ const formatStudentStatusLabel = (raw) => {
 export default function StudentTodayView({
   studentLogs = [],
   onRequestDispute,
+  allowSundayAttendance = false,
   lang = 'en',
 }) {
   const [historyScope, setHistoryScope] = useState('all'); // 'all' | 'today'
+  const isSundayHolidayToday = new Date().getDay() === 0 && !allowSundayAttendance;
 
   const isLogToday = (log) => {
     if (!log || !log.date) return false;
@@ -149,16 +151,24 @@ export default function StudentTodayView({
                   ? lang === 'hi'
                     ? 'आज की उपस्थिति दर्ज है'
                     : "Today's Attendance Recorded"
-                  : lang === 'hi'
-                    ? 'आज अभी तक चेक-इन नहीं किया'
-                    : 'Not Checked In Yet Today'}
+                  : isSundayHolidayToday
+                    ? lang === 'hi'
+                      ? 'रविवार अवकाश'
+                      : 'Sunday Holiday'
+                    : lang === 'hi'
+                      ? 'आज अभी तक चेक-इन नहीं किया'
+                      : 'Not Checked In Yet Today'}
               </div>
               <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 500, marginTop: '2px' }}>
                 {todayCheckIn
                   ? `${lang === 'hi' ? 'चेक-इन:' : 'Checked in at'} ${todayCheckIn.time || 'Class Session'}${todayCheckIn.department ? ` · ${todayCheckIn.department}` : ''}`
-                  : lang === 'hi'
-                    ? 'वर्चुअल QR पास या फेस स्कैनर से चेक-इन करें'
-                    : 'Use Virtual QR Pass or Face Scanner to check in'}
+                  : isSundayHolidayToday
+                    ? lang === 'hi'
+                      ? 'रविवार को नियमित कक्षाएं बंद हैं (केवल आपातकालीन मोड में खुली)'
+                      : 'Campus is closed for Sunday weekly holiday'
+                    : lang === 'hi'
+                      ? 'वर्चुअल QR पास या फेस स्कैनर से चेक-इन करें'
+                      : 'Use Virtual QR Pass or Face Scanner to check in'}
               </div>
             </div>
           </div>

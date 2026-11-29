@@ -653,17 +653,51 @@ def get_subjects(db: Session, department: str = None, teacher_id: int = None, in
     return subjects
 
 def create_schedule(db: Session, schedule: schemas.ScheduleCreate, institution_id: Optional[int] = None) -> models.Schedule:
+    slot_type = (getattr(schedule, "slot_type", None) or "class").strip().lower()
+    if slot_type not in ("class", "recess"):
+        slot_type = "class"
+    title = (getattr(schedule, "title", None) or "").strip() or None
+    subject_id = None if slot_type == "recess" else schedule.subject_id
     db_schedule = models.Schedule(
-        subject_id=schedule.subject_id,
+        subject_id=subject_id,
         day_of_week=schedule.day_of_week,
         start_time=schedule.start_time,
         end_time=schedule.end_time,
+        slot_type=slot_type,
+        title=title or ("Recess / Break" if slot_type == "recess" else None),
         institution_id=institution_id
     )
     db.add(db_schedule)
     db.commit()
     db.refresh(db_schedule)
     return db_schedule
+
+
+def update_schedule(
+    db: Session,
+    db_schedule: models.Schedule,
+    payload: schemas.ScheduleUpdate,
+) -> models.Schedule:
+    data = payload.model_dump(exclude_unset=True)
+    if "slot_type" in data and data["slot_type"] is not None:
+        st = data["slot_type"].strip().lower()
+        data["slot_type"] = st if st in ("class", "recess") else "class"
+    for field in ("subject_id", "day_of_week", "start_time", "end_time", "slot_type", "title"):
+        if field in data:
+            setattr(db_schedule, field, data[field])
+    if (db_schedule.slot_type or "class") == "recess":
+        db_schedule.subject_id = None
+        db_schedule.title = (db_schedule.title or "").strip() or "Recess / Break"
+    db.add(db_schedule)
+    db.commit()
+    db.refresh(db_schedule)
+    return db_schedule
+
+
+def delete_schedule(db: Session, db_schedule: models.Schedule) -> None:
+    db.delete(db_schedule)
+    db.commit()
+
 
 def get_schedules(db: Session, institution_id: Optional[int] = None):
     query = db.query(models.Schedule)

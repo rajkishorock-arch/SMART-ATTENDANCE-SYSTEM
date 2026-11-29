@@ -79,6 +79,7 @@ def test_setup(monkeypatch):
         models.AttendanceFallbackClaim,
         models.AttendanceFallbackSession,
         models.AttendanceModel,
+        models.CampusSecurityPolicy,
         models.SystemSettings,
         models.Subject,
         models.StudentModel,
@@ -94,7 +95,12 @@ def test_setup(monkeypatch):
     # 1. Institutions
     inst1 = models.Institution(id=1, name="Apex Institute", slug="apex", is_active=True)
     inst2 = models.Institution(id=2, name="Nexus University", slug="nexus", is_active=True)
-    db.add_all([inst1, inst2])
+    db.add_all([
+        inst1,
+        inst2,
+        models.CampusSecurityPolicy(institution_id=1, allow_sunday_attendance=True),
+        models.CampusSecurityPolicy(institution_id=2, allow_sunday_attendance=True),
+    ])
 
     # 2. Users (Teachers / Admins)
     teacher1 = models.User(

@@ -1,5 +1,5 @@
 from fastapi import Request
-from .core.attendance_perimeter import enforce_attendance_perimeter
+from .core.attendance_perimeter import enforce_attendance_perimeter, enforce_sunday_attendance_rule
 """
 Feature 16: QR Code Backup Attendance
 Student shows dynamic QR code on phone as fallback when face recognition fails.
@@ -48,6 +48,7 @@ def scan_student_qr(
     """
     policy = crud.get_system_settings(db, institution_id=current_user.institution_id)
     enforce_attendance_perimeter(request, policy, payload.get("latitude"), payload.get("longitude"))
+    enforce_sunday_attendance_rule(db, current_user.institution_id, payload.get("custom_date"))
     return QRService.consume_and_mark_attendance(
         db=db,
         token=payload.get("token"),

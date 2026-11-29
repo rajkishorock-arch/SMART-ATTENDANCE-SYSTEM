@@ -4,10 +4,17 @@ import {
   QrCode,
   CheckCircle2,
   AlertCircle,
+  CalendarOff,
   MessageSquare,
   Check,
   Users
 } from 'lucide-react';
+
+const isDateSunday = (dateStr) => {
+  if (!dateStr) return new Date().getDay() === 0;
+  const parsed = new Date(`${dateStr}T12:00:00`);
+  return !Number.isNaN(parsed.getTime()) && parsed.getDay() === 0;
+};
 
 export default function ManualAttendanceRegisterView({
   subjects = [],
@@ -33,6 +40,10 @@ export default function ManualAttendanceRegisterView({
   onOpenQrScanner,
   departmentsMatch,
   getLocalDateString,
+  allowSundayAttendance = false,
+  onToggleSundayAttendance,
+  userRole = 'teacher',
+  savingPolicy = false,
   playCyberSound = () => {},
 }) {
   const [expandedNoteIds, setExpandedNoteIds] = useState({});
@@ -76,11 +87,53 @@ export default function ManualAttendanceRegisterView({
   };
 
   const todayStr = getLocalDateString();
+  const activeDate = manualDate || todayStr;
+  const isSundayDate = isDateSunday(activeDate);
+  const sundayBlocked = isSundayDate && !allowSundayAttendance;
 
   return (
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {isSundayDate && (
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                borderRadius: '14px',
+                background: sundayBlocked ? '#fef2f2' : '#fffbeb',
+                border: `1px solid ${sundayBlocked ? '#fecaca' : '#fde68a'}`,
+                padding: '11px 14px'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flex: '1 1 220px', minWidth: 0 }}>
+                <CalendarOff size={17} color={sundayBlocked ? '#dc2626' : '#b45309'} style={{ flexShrink: 0 }} />
+                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: sundayBlocked ? '#991b1b' : '#92400e', textAlign: 'left' }}>
+                  {sundayBlocked
+                    ? 'Sunday Holiday: Attendance is closed for Sunday unless Emergency Sunday Mode is enabled.'
+                    : 'Emergency Sunday Attendance Active'}
+                </div>
+              </div>
+              {userRole === 'admin' && onToggleSundayAttendance && (
+                <button
+                  type="button"
+                  disabled={savingPolicy}
+                  onClick={() => {
+                    playCyberSound('click');
+                    onToggleSundayAttendance(!allowSundayAttendance);
+                  }}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ fontSize: '0.74rem', padding: '5px 11px', whiteSpace: 'nowrap' }}
+                >
+                  {savingPolicy ? 'Updating...' : sundayBlocked ? 'Enable Emergency Sunday' : 'Lock Sunday'}
+                </button>
+              )}
+            </div>
+          )}
+
           {manualFeedback && (
             <div
               role="status"
@@ -372,10 +425,15 @@ export default function ManualAttendanceRegisterView({
             </button>
             <button
               type="button"
-              disabled={isSubmittingManual || deptStudents.length === 0}
+              disabled={isSubmittingManual || deptStudents.length === 0 || sundayBlocked}
               onClick={onSubmitRegister}
               className="golden-os-action-pill"
-              style={{ padding: '10px 22px', fontSize: '0.86rem' }}
+              style={{
+                padding: '10px 22px',
+                fontSize: '0.86rem',
+                opacity: sundayBlocked ? 0.5 : 1,
+                cursor: sundayBlocked ? 'not-allowed' : undefined
+              }}
             >
               <Check size={16} />
               <span>{isSubmittingManual ? 'Submitting...' : 'Submit Register'}</span>

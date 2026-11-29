@@ -28,6 +28,7 @@ def test_db():
     
     inst = models.Institution(id=1, name="Test University", slug="test-uni", is_active=True)
     db.add(inst)
+    db.add(models.CampusSecurityPolicy(institution_id=1, allow_sunday_attendance=True))
     db.commit()
 
     student = models.StudentModel(

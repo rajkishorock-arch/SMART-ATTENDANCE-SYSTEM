@@ -30,7 +30,7 @@ router = APIRouter()
 
 
 
-from .core.attendance_perimeter import enforce_attendance_perimeter
+from .core.attendance_perimeter import enforce_attendance_perimeter, enforce_sunday_attendance_rule
 
 @router.get("/logs", response_model=List[schemas.Attendance])
 def get_attendance_logs(
@@ -264,6 +264,7 @@ async def recognize_and_mark_attendance(
     settings = crud.get_system_settings(db, institution_id=current_user.institution_id)
     
     enforce_attendance_perimeter(request, settings, latitude, longitude)
+    enforce_sunday_attendance_rule(db, current_user.institution_id, custom_date)
 
     contents = await file.read()
     if len(contents) > config.MAX_UPLOAD_BYTES:
@@ -947,6 +948,7 @@ def mark_manual_attendance_bulk(
         raise HTTPException(status_code=400, detail="No records provided.")
 
     for rec in records:
+        enforce_sunday_attendance_rule(db, current_user.institution_id, rec.get("custom_date") or payload.get("custom_date"))
         if rec.get("custom_date"):
             future_err = validate_not_future_attendance_date(rec.get("custom_date"))
             if future_err:
@@ -1484,7 +1486,10 @@ def checkin_via_student_qr(
         if background_tasks is not None:
             background_tasks.add_task(push_saved_notification, notice.id)
 
-    # 6. Replay protection: atomically consume the jti
+    # 6. Sunday holiday rule check (before consuming QR token jti)
+    enforce_sunday_attendance_rule(db, current_user.institution_id, payload.get("custom_date"))
+
+    # 7. Replay protection: atomically consume the jti
     from sqlalchemy.exc import IntegrityError
     import threading
     if not hasattr(checkin_via_student_qr, "_lock"):

@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel
 
 from . import models, security, crud
+from .core.attendance_perimeter import parse_attendance_date, is_sunday_attendance_allowed
 from .database import get_db
 
 router = APIRouter()
@@ -128,6 +129,9 @@ def sync_offline_attendance(
         time_err = validate_offline_item_time(item.custom_time)
         if time_err:
             errors.append(f"Student {item.student_id}: {time_err}")
+            continue
+        if parse_attendance_date(item.custom_date).weekday() == 6 and not is_sunday_attendance_allowed(db, current_user.institution_id):
+            errors.append(f"Student {item.student_id}: Sunday attendance is closed (official holiday)")
             continue
         try:
             _, newly_marked = crud.mark_student_attendance(

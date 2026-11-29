@@ -178,6 +178,20 @@ export const systemApi = {
    */
   async createSchedule(token, scheduleData) {
     return apiPost('/schedules', scheduleData, { token });
+  },
+
+  /**
+   * Update existing schedule (/schedules/:id)
+   */
+  async updateSchedule(token, scheduleId, scheduleData) {
+    return apiPut(`/schedules/${scheduleId}`, scheduleData, { token });
+  },
+
+  /**
+   * Delete schedule (/schedules/:id)
+   */
+  async deleteSchedule(token, scheduleId) {
+    return apiDelete(`/schedules/${scheduleId}`, { token });
   }
 };
 

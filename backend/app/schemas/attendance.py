@@ -55,20 +55,33 @@ class SubjectResponse(_OrmBase, SubjectBase):
 
 
 class ScheduleBase(BaseModel):
-    subject_id: int
+    subject_id: Optional[int] = None
     day_of_week: str
     start_time: str
     end_time: str
+    slot_type: str = "class"
+    title: Optional[str] = None
 
 
 class ScheduleCreate(ScheduleBase):
     pass
 
 
+class ScheduleUpdate(BaseModel):
+    subject_id: Optional[int] = None
+    day_of_week: Optional[str] = None
+    start_time: Optional[str] = None
+    end_time: Optional[str] = None
+    slot_type: Optional[str] = None
+    title: Optional[str] = None
+
+
 class ScheduleResponse(_OrmBase, ScheduleBase):
     id: int
     subject_name: Optional[str] = None
     subject_code: Optional[str] = None
+    teacher_name: Optional[str] = None
+    department: Optional[str] = None
 
 
 class SubjectAttendancePlan(BaseModel):
