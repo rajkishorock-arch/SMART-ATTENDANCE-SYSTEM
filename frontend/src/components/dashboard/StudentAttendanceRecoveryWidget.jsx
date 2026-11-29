@@ -689,26 +689,24 @@ export default function StudentAttendanceRecoveryWidget({
     <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
       <div className="golden-os-window">
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Top Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Compliance & Grievance Controls</span>
-            <button
-              type="button"
-              onClick={() => {
-                if (playCyberSound) playCyberSound('click');
-                loadData();
-              }}
-              disabled={loading}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '7px 12px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
-            >
-              <RefreshCw size={13} className={loading ? 'spin-icon' : ''} />
-              <span>{loading ? 'Syncing' : 'Refresh'}</span>
-            </button>
-          </div>
-
           {/* Control Actions Directory */}
           <div className="golden-os-list-shell">
+            <div className="golden-os-list-head">
+              <span>Compliance &amp; Grievance Controls</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (playCyberSound) playCyberSound('click');
+                  loadData();
+                }}
+                disabled={loading}
+                className="golden-os-feedback-filter-btn"
+                style={{ padding: '6px 11px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, fontSize: '0.75rem' }}
+              >
+                <RefreshCw size={13} className={loading ? 'spin-icon' : ''} />
+                <span>{loading ? 'Syncing' : 'Refresh'}</span>
+              </button>
+            </div>
             <button
               type="button"
               onClick={() => navigateTo({ section: 'compliance', mode: 'standing' })}
@@ -765,41 +763,39 @@ export default function StudentAttendanceRecoveryWidget({
           </div>
 
           {/* Filed Grievances List */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-              <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Filed Grievance Records</span>
+          <div className="golden-os-list-shell">
+            <div className="golden-os-list-head">
+              <span>Filed Grievance Records</span>
               <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
                 {disputes.length} {disputes.length === 1 ? 'case' : 'cases'}
               </span>
             </div>
 
             {disputes.length === 0 ? (
-              <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '22px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
+              <div style={{ textAlign: 'center', padding: '22px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
                 No grievance complaints filed yet.
               </div>
             ) : (
-              <div className="golden-os-list-shell">
-                {disputes.map(dispute => (
-                  <button
-                    key={dispute.id}
-                    type="button"
-                    onClick={() => navigateTo({ section: 'compliance', mode: 'detail', id: dispute.id, item: dispute })}
-                    className="golden-os-list-row"
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div className="golden-os-avatar">
-                        <FileText size={16} />
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          Session {dispute.date} · {dispute.reason ? String(dispute.reason).replace(/_/g, ' ') : 'Attendance Discrepancy'}
-                        </div>
+              disputes.map(dispute => (
+                <button
+                  key={dispute.id}
+                  type="button"
+                  onClick={() => navigateTo({ section: 'compliance', mode: 'detail', id: dispute.id, item: dispute })}
+                  className="golden-os-list-row"
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                    <div className="golden-os-avatar">
+                      <FileText size={16} />
+                    </div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        Session {dispute.date} · {dispute.reason ? String(dispute.reason).replace(/_/g, ' ') : 'Attendance Discrepancy'}
                       </div>
                     </div>
-                    <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                  </button>
-                ))}
-              </div>
+                  </div>
+                  <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                </button>
+              ))
             )}
           </div>
         </div>

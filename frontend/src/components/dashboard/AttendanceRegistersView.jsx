@@ -489,59 +489,57 @@ export default function AttendanceRegistersView({
             <span style={{ fontWeight: 700, color: '#2b2112', fontSize: '0.92rem' }}>No attendance logs found</span>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {dateGroups.map(group => (
-              <div key={group.iso} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                <div className="golden-os-section-label" style={{ marginBottom: 0, padding: '0 4px' }}>
+              <div key={group.iso} className="golden-os-list-shell">
+                <div className="golden-os-list-head">
                   <span>{group.heading}</span>
                 </div>
-                <div className="golden-os-list-shell">
-                  {group.items.map(({ log, idx }) => {
-                    const periodInfo = log.period || log.time || '';
-                    const subMetaParts = [
-                      log.roll ? `Roll ${log.roll}` : '',
-                      periodInfo,
-                      log.subject_name || '',
-                    ].filter(Boolean);
-                    return (
-                      <button
-                        key={getLogUniqueKey(log, idx)}
-                        type="button"
-                        className="golden-os-list-row"
-                        onClick={() => openLogDetail(log)}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                          <div className="golden-os-avatar">{getInitials(log.name)}</div>
-                          <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                {group.items.map(({ log, idx }) => {
+                  const periodInfo = log.period || log.time || '';
+                  const subMetaParts = [
+                    log.roll ? `Roll ${log.roll}` : '',
+                    periodInfo,
+                    log.subject_name || '',
+                  ].filter(Boolean);
+                  return (
+                    <button
+                      key={getLogUniqueKey(log, idx)}
+                      type="button"
+                      className="golden-os-list-row"
+                      onClick={() => openLogDetail(log)}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                        <div className="golden-os-avatar">{getInitials(log.name)}</div>
+                        <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                          <span style={{
+                            fontSize: '0.92rem',
+                            fontWeight: 700,
+                            color: '#25231f',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}>
+                            {log.name || 'Student'}
+                          </span>
+                          {subMetaParts.length > 0 && (
                             <span style={{
-                              fontSize: '0.92rem',
-                              fontWeight: 700,
-                              color: '#25231f',
+                              fontSize: '0.74rem',
+                              color: '#6b5b3e',
+                              fontWeight: 500,
                               whiteSpace: 'nowrap',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                             }}>
-                              {log.name || 'Student'}
+                              {subMetaParts.join(' · ')}
                             </span>
-                            {subMetaParts.length > 0 && (
-                              <span style={{
-                                fontSize: '0.74rem',
-                                color: '#6b5b3e',
-                                fontWeight: 500,
-                                whiteSpace: 'nowrap',
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                              }}>
-                                {subMetaParts.join(' · ')}
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
-                        <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
-                      </button>
-                    );
-                  })}
-                </div>
+                      </div>
+                      <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
+                    </button>
+                  );
+                })}
               </div>
             ))}
           </div>

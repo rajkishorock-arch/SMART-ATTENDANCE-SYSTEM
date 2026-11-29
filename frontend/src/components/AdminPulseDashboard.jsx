@@ -206,38 +206,34 @@ export default function AdminPulseDashboard({
       </div>
 
       {/* 2. Priority Action Required Queue (Crisp Single-Line Golden Gate List) */}
-      <div>
-        <div style={{ padding: '0 4px 8px' }}>
-          <span className="golden-os-field-label" style={{ marginBottom: 0 }}>
-            {lang === 'hi' ? 'त्वरित कार्रवाई केंद्र' : 'Action Required'}
-          </span>
+      <div className="golden-os-list-shell">
+        <div className="golden-os-list-head">
+          <span>{lang === 'hi' ? 'त्वरित कार्रवाई केंद्र' : 'Action Required'}</span>
         </div>
-        <div className="golden-os-list-shell">
-          {priorityActions.map((item) => {
-            const RowIcon = item.icon;
-            return (
-              <button
-                key={item.key}
-                type="button"
-                onClick={item.onClick}
-                className="golden-os-list-row"
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <div
-                    className="golden-os-avatar"
-                    style={item.highlight ? { background: '#fffbeb', borderColor: '#f59e0b', color: '#b45309' } : undefined}
-                  >
-                    <RowIcon size={16} />
-                  </div>
-                  <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {item.label}
-                  </div>
+        {priorityActions.map((item) => {
+          const RowIcon = item.icon;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              onClick={item.onClick}
+              className="golden-os-list-row"
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                <div
+                  className="golden-os-avatar"
+                  style={item.highlight ? { background: '#fffbeb', borderColor: '#f59e0b', color: '#b45309' } : undefined}
+                >
+                  <RowIcon size={16} />
                 </div>
-                <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-              </button>
-            );
-          })}
-        </div>
+                <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {item.label}
+                </div>
+              </div>
+              <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

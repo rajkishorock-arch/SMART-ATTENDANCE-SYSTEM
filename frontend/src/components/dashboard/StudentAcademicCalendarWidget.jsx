@@ -418,44 +418,42 @@ export default function StudentAcademicCalendarWidget({
           </div>
 
           {/* Notices & Schedule Single-Line List */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-              <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Official Notices &amp; Events</span>
+          <div className="golden-os-list-shell">
+            <div className="golden-os-list-head">
+              <span>Official Notices &amp; Events</span>
               <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
                 {filteredEntries.length} {filteredEntries.length === 1 ? 'item' : 'items'}
               </span>
             </div>
 
             {filteredEntries.length === 0 ? (
-              <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '24px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
+              <div style={{ textAlign: 'center', padding: '24px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
                 No notices or schedule entries under this filter yet.
               </div>
             ) : (
-              <div className="golden-os-list-shell">
-                {filteredEntries.map(entry => {
-                  const meta = CATEGORY_META[entry.category] || CATEGORY_META.EVENT;
-                  return (
-                    <button
-                      key={entry.id}
-                      type="button"
-                      onClick={() => navigateTo({ section: 'calendar', mode: 'detail', id: entry.id, item: entry })}
-                      className="golden-os-list-row"
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar" style={{ fontSize: '0.68rem' }}>
-                          {meta.short}
-                        </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {entry.title}
-                          </div>
+              filteredEntries.map(entry => {
+                const meta = CATEGORY_META[entry.category] || CATEGORY_META.EVENT;
+                return (
+                  <button
+                    key={entry.id}
+                    type="button"
+                    onClick={() => navigateTo({ section: 'calendar', mode: 'detail', id: entry.id, item: entry })}
+                    className="golden-os-list-row"
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                      <div className="golden-os-avatar" style={{ fontSize: '0.68rem' }}>
+                        {meta.short}
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {entry.title}
                         </div>
                       </div>
-                      <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                    </button>
-                  );
-                })}
-              </div>
+                    </div>
+                    <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                  </button>
+                );
+              })
             )}
           </div>
         </div>

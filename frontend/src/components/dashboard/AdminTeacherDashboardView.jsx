@@ -180,12 +180,11 @@ export default function AdminTeacherDashboardView({
                 />
 
                 {/* Faculty Portals & Quick Navigation Directory (Clean Single-Line Headings) */}
-                <div>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-                    <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Faculty Tools &amp; Portals</span>
+                <div className="golden-os-list-shell">
+                  <div className="golden-os-list-head">
+                    <span>Faculty Tools &amp; Portals</span>
                   </div>
-                  <div className="golden-os-list-shell">
-                    {[
+                  {[
                       {
                         label: 'Session History & Subjects',
                         icon: Clock,
@@ -258,7 +257,6 @@ export default function AdminTeacherDashboardView({
                         </button>
                       );
                     })}
-                  </div>
                 </div>
               </>
             ) : (
@@ -291,130 +289,120 @@ export default function AdminTeacherDashboardView({
                   {/* Column 2: Recent Live Activity (Compact Golden Gate List) + Campus Portals */}
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
                     {/* Compact Recent Live Activity Preview */}
-                    <div className="golden-os-window">
-                      <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                          <span className="golden-os-field-label" style={{ marginBottom: 0 }}>
-                            Recent Live Activity
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => { if (playCyberSound) playCyberSound('click'); setActiveTab('logs'); }}
-                            style={{ background: 'none', border: 'none', color: '#785927', fontSize: '0.76rem', fontWeight: 800, cursor: 'pointer', padding: 0 }}
-                          >
-                            View Full Logs →
-                          </button>
-                        </div>
-
-                        {dashboardRecentLogs && dashboardRecentLogs.length > 0 ? (
-                          <div className="golden-os-list-shell">
-                            {dashboardRecentLogs.slice(0, 4).map((log, idx) => (
-                              <button
-                                key={log.id || idx}
-                                type="button"
-                                onClick={() => {
-                                  if (playCyberSound) playCyberSound('click');
-                                  setSelectedAuditLog(log);
-                                }}
-                                className="golden-os-list-row"
-                              >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                                  <div className="golden-os-avatar">
-                                    {getInitials(log.name, 'ST')}
-                                  </div>
-                                  <div style={{ minWidth: 0, flex: 1, fontSize: '0.88rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                    {log.name} {log.roll ? `(${log.roll})` : ''}
-                                  </div>
-                                </div>
-                                <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                              </button>
-                            ))}
-                          </div>
-                        ) : (
-                          <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '16px 12px', fontSize: '0.8rem', color: '#6b5b3e' }}>
-                            No scans recorded yet today. Start a session to capture live attendance.
-                          </div>
-                        )}
+                    <div className="golden-os-list-shell">
+                      <div className="golden-os-list-head">
+                        <span>Recent Live Activity</span>
+                        <button
+                          type="button"
+                          onClick={() => { if (playCyberSound) playCyberSound('click'); setActiveTab('logs'); }}
+                          style={{ background: 'none', border: 'none', color: '#785927', fontSize: '0.76rem', fontWeight: 800, cursor: 'pointer', padding: 0 }}
+                        >
+                          View Full Logs →
+                        </button>
                       </div>
+
+                      {dashboardRecentLogs && dashboardRecentLogs.length > 0 ? (
+                        dashboardRecentLogs.slice(0, 4).map((log, idx) => (
+                          <button
+                            key={log.id || idx}
+                            type="button"
+                            onClick={() => {
+                              if (playCyberSound) playCyberSound('click');
+                              setSelectedAuditLog(log);
+                            }}
+                            className="golden-os-list-row"
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                              <div className="golden-os-avatar">
+                                {getInitials(log.name, 'ST')}
+                              </div>
+                              <div style={{ minWidth: 0, flex: 1, fontSize: '0.88rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {log.name} {log.roll ? `(${log.roll})` : ''}
+                              </div>
+                            </div>
+                            <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                          </button>
+                        ))
+                      ) : (
+                        <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.8rem', color: '#6b5b3e' }}>
+                          No scans recorded yet today. Start a session to capture live attendance.
+                        </div>
+                      )}
                     </div>
 
                     {/* Operations, Analytics & Administration (Organized by Usage) */}
-                    <div>
-                      <div style={{ padding: '0 4px 8px' }}>
-                        <span className="golden-os-field-label" style={{ marginBottom: 0 }}>
-                          Campus Operations &amp; Insights
-                        </span>
+                    <div className="golden-os-list-shell">
+                      <div className="golden-os-list-head">
+                        <span>Campus Operations &amp; Insights</span>
                       </div>
-                      <div className="golden-os-list-shell">
-                        {[
-                          {
-                            label: 'Students Directory',
-                            icon: Users,
-                            onClick: () => setActiveTab('students'),
+                      {[
+                        {
+                          label: 'Students Directory',
+                          icon: Users,
+                          onClick: () => setActiveTab('students'),
+                        },
+                        {
+                          label: 'Teachers & Timetables',
+                          icon: BookOpen,
+                          onClick: () => setActiveTab('teachers'),
+                        },
+                        {
+                          label: 'Reports & CSV Export',
+                          icon: FileSpreadsheet,
+                          onClick: () => setActiveTab('reports'),
+                        },
+                        {
+                          label: 'Live Attendance Telemetry',
+                          icon: Activity,
+                          onClick: () => setActiveDashboardSubTab('metrics'),
+                        },
+                        {
+                          label: 'Attendance Trends & Charts',
+                          icon: Layers,
+                          onClick: () => setActiveDashboardSubTab('trends'),
+                        },
+                        {
+                          label: 'System Diagnostics & Engine',
+                          icon: Settings,
+                          onClick: () => setActiveDashboardSubTab('diagnostics'),
+                        },
+                        {
+                          label: 'User Feedback Inbox',
+                          icon: MessageSquare,
+                          onClick: () => setActiveDashboardSubTab('feedback'),
+                        },
+                        {
+                          label: 'Share System Feedback',
+                          icon: ClipboardList,
+                          onClick: () => {
+                            if (setDashboardFeedbackDetail) setDashboardFeedbackDetail(null);
+                            setActiveDashboardSubTab('share-feedback');
                           },
-                          {
-                            label: 'Teachers & Timetables',
-                            icon: BookOpen,
-                            onClick: () => setActiveTab('teachers'),
-                          },
-                          {
-                            label: 'Reports & CSV Export',
-                            icon: FileSpreadsheet,
-                            onClick: () => setActiveTab('reports'),
-                          },
-                          {
-                            label: 'Live Attendance Telemetry',
-                            icon: Activity,
-                            onClick: () => setActiveDashboardSubTab('metrics'),
-                          },
-                          {
-                            label: 'Attendance Trends & Charts',
-                            icon: Layers,
-                            onClick: () => setActiveDashboardSubTab('trends'),
-                          },
-                          {
-                            label: 'System Diagnostics & Engine',
-                            icon: Settings,
-                            onClick: () => setActiveDashboardSubTab('diagnostics'),
-                          },
-                          {
-                            label: 'User Feedback Inbox',
-                            icon: MessageSquare,
-                            onClick: () => setActiveDashboardSubTab('feedback'),
-                          },
-                          {
-                            label: 'Share System Feedback',
-                            icon: ClipboardList,
-                            onClick: () => {
-                              if (setDashboardFeedbackDetail) setDashboardFeedbackDetail(null);
-                              setActiveDashboardSubTab('share-feedback');
-                            },
-                          },
-                        ].map((item) => {
-                          const RowIcon = item.icon;
-                          return (
-                            <button
-                              key={item.label}
-                              type="button"
-                              onClick={() => {
-                                if (playCyberSound) playCyberSound('click');
-                                item.onClick();
-                              }}
-                              className="golden-os-list-row"
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                                <div className="golden-os-avatar">
-                                  <RowIcon size={16} />
-                                </div>
-                                <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {item.label}
-                                </div>
+                        },
+                      ].map((item) => {
+                        const RowIcon = item.icon;
+                        return (
+                          <button
+                            key={item.label}
+                            type="button"
+                            onClick={() => {
+                              if (playCyberSound) playCyberSound('click');
+                              item.onClick();
+                            }}
+                            className="golden-os-list-row"
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                              <div className="golden-os-avatar">
+                                <RowIcon size={16} />
                               </div>
-                              <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                            </button>
-                          );
-                        })}
-                      </div>
+                              <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                {item.label}
+                              </div>
+                            </div>
+                            <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>

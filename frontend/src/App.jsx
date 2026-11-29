@@ -9859,8 +9859,8 @@ export default function App() {
         <ul className="nav-links" style={{ flex: 1 }}>
           {userRole === 'student' ? (
             <>
-              <div className="nav-section-title">Portal</div>
               <div className="golden-sidebar-group">
+                <div className="nav-section-title">Portal</div>
                 <li>
                   <button
                     className={`nav-item ${activeTab === 'student-attendance' ? 'active' : ''}`}
@@ -9916,8 +9916,8 @@ export default function App() {
           ) : (
             <>
               {/* CORE SECTION */}
-              <div className="nav-section-title">Core</div>
               <div className="golden-sidebar-group">
+                <div className="nav-section-title">Core</div>
                 <li>
                   <button
                     className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
@@ -9980,8 +9980,8 @@ export default function App() {
               </div>
 
               {/* MANAGEMENT SECTION */}
-              <div className="nav-section-title">Management</div>
               <div className="golden-sidebar-group">
+                <div className="nav-section-title">Management</div>
                 <li>
                   <button
                     className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
@@ -10027,8 +10027,8 @@ export default function App() {
               </div>
 
               {/* SYSTEM SECTION */}
-              <div className="nav-section-title">System & Settings</div>
               <div className="golden-sidebar-group">
+                <div className="nav-section-title">System & Settings</div>
                 {(userRole === 'admin' || userRole === 'teacher') && (
                   <li>
                     <button

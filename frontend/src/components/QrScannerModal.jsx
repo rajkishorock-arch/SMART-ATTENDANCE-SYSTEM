@@ -10,6 +10,7 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
   const [devices, setDevices] = React.useState([]);
   const [activeDeviceId, setActiveDeviceId] = React.useState('');
   const [camera, setCamera] = React.useState('');
+  const [isFrontCamera, setIsFrontCamera] = React.useState(false);
   const [opening, setOpening] = React.useState(true);
   const decoder = React.useRef(null);
 
@@ -44,7 +45,14 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
         if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
         streamRef.current = stream;
         videoRef.current.srcObject = stream;
-        setCamera(stream.getVideoTracks()[0].getSettings().deviceId || activeDeviceId);
+        const track = stream.getVideoTracks()[0];
+        const trackSettings = track?.getSettings?.() || {};
+        const trackFacing = String(trackSettings.facingMode || '').toLowerCase();
+        const trackLabel = String(track?.label || '').toLowerCase();
+        const isRear = trackFacing === 'environment' || /\b(back|rear|environment|world)\b/.test(trackLabel);
+        const isFront = trackFacing === 'user' || /\b(front|user|facetime|integrated|hd webcam)\b/.test(trackLabel) || (!trackFacing && !isRear);
+        setIsFrontCamera(Boolean(isFront && !isRear));
+        setCamera(trackSettings.deviceId || activeDeviceId);
         setOpening(false);
         const inputs = await navigator.mediaDevices.enumerateDevices();
         if (active) setDevices(inputs.filter(device => device.kind === 'videoinput'));
@@ -194,7 +202,13 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
         </header>
 
         <div className="qr-camera-preview">
-          <video ref={videoRef} autoPlay muted playsInline />
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            style={{ transform: isFrontCamera ? 'scaleX(-1)' : 'none' }}
+          />
           <div className="qr-camera-guide" aria-hidden="true" />
           <canvas ref={canvasRef} hidden />
         </div>

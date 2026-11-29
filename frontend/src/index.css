@@ -8763,14 +8763,28 @@ button:active:not(:disabled),
 .golden-os-list-shell {
   background: #ffffff;
   border: 1px solid #e4d8bd;
-  border-radius: 16px;
+  border-radius: 18px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   width: 100%;
   min-width: 0;
   max-width: 100%;
+  box-shadow: 0 4px 14px rgba(89, 64, 25, 0.05);
   box-sizing: border-box;
+}
+
+.golden-os-list-head {
+  padding: 13px 16px 10px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #25231f;
+  border-bottom: 1px solid #f2ead9;
+  background: #fffdf9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .golden-os-list-row {
@@ -9081,24 +9095,27 @@ button,
 }
 
 .golden-sidebar-group {
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid #e6d9bd;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 4px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  box-shadow: inset 0 1px 0 #ffffff, 0 2px 6px rgba(89, 64, 25, 0.03);
+  box-shadow: inset 0 1px 0 #ffffff, 0 4px 12px rgba(89, 64, 25, 0.05);
 }
 
 .sidebar .nav-section-title {
-  font-size: 0.66rem !important;
+  font-size: 0.72rem !important;
   font-weight: 800 !important;
-  color: #785927 !important;
-  letter-spacing: 0.08em !important;
+  color: #25231f !important;
+  letter-spacing: 0.04em !important;
   text-transform: uppercase !important;
-  padding: 10px 6px 4px !important;
-  margin: 0 !important;
+  padding: 9px 10px 7px !important;
+  margin: -4px -4px 4px !important;
+  border-bottom: 1px solid #f2ead9;
+  background: #fffdf9;
 }
 
 .sidebar .nav-links {

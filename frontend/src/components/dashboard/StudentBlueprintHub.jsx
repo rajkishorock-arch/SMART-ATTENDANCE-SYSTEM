@@ -363,62 +363,60 @@ export default function StudentBlueprintHub({
             </div>
 
             {/* Session Logs for Selected Date */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-                <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Session Logs</span>
+            <div className="golden-os-list-shell">
+              <div className="golden-os-list-head">
+                <span>Session Logs</span>
                 <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>{displayRecords.length} entry</span>
               </div>
 
               {displayRecords.length === 0 ? (
-                <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
+                <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
                   No biometric check-in or lecture session was recorded on {isoDate}.
                 </div>
               ) : (
-                <div className="golden-os-list-shell">
-                  {displayRecords.map((rec, idx) => (
-                    <div key={rec.record_id || rec.id || idx} className="golden-os-list-row" style={{ cursor: 'default' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">
-                          {getInitials(rec.subject_code || activeSubject?.subject_code || 'AT', 'AT')}
+                displayRecords.map((rec, idx) => (
+                  <div key={rec.record_id || rec.id || idx} className="golden-os-list-row" style={{ cursor: 'default' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                      <div className="golden-os-avatar">
+                        {getInitials(rec.subject_code || activeSubject?.subject_code || 'AT', 'AT')}
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#25231f' }}>
+                          {rec.subject_name || activeSubject?.subject_name || 'Class Session'}
                         </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#25231f' }}>
-                            {rec.subject_name || activeSubject?.subject_name || 'Class Session'}
-                          </div>
-                          <div style={{ fontSize: '0.75rem', color: '#6b5b3e', marginTop: '2px' }}>
-                            {rec.attendance || 'Present'} · {rec.period_label ? String(rec.period_label).replace(/\s*\([^)]*\)/, '').trim() : rec.time || 'Standard Slot'}
-                          </div>
+                        <div style={{ fontSize: '0.75rem', color: '#6b5b3e', marginTop: '2px' }}>
+                          {rec.attendance || 'Present'} · {rec.period_label ? String(rec.period_label).replace(/\s*\([^)]*\)/, '').trim() : rec.time || 'Standard Slot'}
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))
               )}
             </div>
 
             {/* Campus Calendar Events on Selected Date */}
             {matchingEvents.length > 0 && (
-              <div>
-                <span className="golden-os-field-label" style={{ paddingLeft: '4px' }}>Campus Schedule & Notices</span>
-                <div className="golden-os-list-shell">
-                  {matchingEvents.map((evt, idx) => (
-                    <div key={evt.id || idx} className="golden-os-list-row" style={{ cursor: 'default' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">
-                          <Sparkles size={15} />
+              <div className="golden-os-list-shell">
+                <div className="golden-os-list-head">
+                  <span>Campus Schedule &amp; Notices</span>
+                </div>
+                {matchingEvents.map((evt, idx) => (
+                  <div key={evt.id || idx} className="golden-os-list-row" style={{ cursor: 'default' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                      <div className="golden-os-avatar">
+                        <Sparkles size={15} />
+                      </div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#25231f' }}>
+                          {evt.title || evt.name || 'Campus Event'}
                         </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#25231f' }}>
-                            {evt.title || evt.name || 'Campus Event'}
-                          </div>
-                          <div style={{ fontSize: '0.75rem', color: '#6b5b3e', marginTop: '2px' }}>
-                            {String(evt.event_type || 'EVENT').replace(/_/g, ' ')}{evt.description ? ` · ${evt.description}` : ''}
-                          </div>
+                        <div style={{ fontSize: '0.75rem', color: '#6b5b3e', marginTop: '2px' }}>
+                          {String(evt.event_type || 'EVENT').replace(/_/g, ' ')}{evt.description ? ` · ${evt.description}` : ''}
                         </div>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
               </div>
             )}
           </div>

@@ -729,7 +729,7 @@ const ARGamificationPortal = ({ user, apiBaseUrl, token, institutionId, students
               autoPlay
               playsInline
               muted
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover', transform: facingMode === 'user' ? 'scaleX(-1)' : 'none' }}
             />
 
             {/* Hidden canvas for image capture */}
