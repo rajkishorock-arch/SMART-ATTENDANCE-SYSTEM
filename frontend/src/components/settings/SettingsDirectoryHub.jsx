@@ -25,250 +25,242 @@ export default function SettingsDirectoryHub({
   const activeTenantSlug = getActiveTenantSlug ? getActiveTenantSlug() : getTenantSlugUtil();
   const pendingLeavesCount = (adminLeaveRequests || []).filter(r => r?.status === 'Pending').length;
 
-  const items = [
-    // 1. Security Perimeter
+  // Ordered by frequency of operational use: daily approvals/biometrics/security -> academics/staff -> account & system
+  const sections = [
     {
-      id: 'geofencing',
-      label: 'Campus Security & Geofence',
-      icon: ShieldCheck,
-      iconColor: '#684c20',
-      iconBg: '#faf5ea',
-      iconBorder: '#dfcfaf',
-      badge: 'Security',
-      badgeBg: '#faf5ea',
-      badgeColor: '#61471e',
-      badgeBorder: '#dfcfaf',
-      visible: userRole === 'admin',
-      onClick: () => {
-        setActiveSubSetting('geofencing');
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 2. Biometric Security
-    {
-      id: 'advanced',
-      label: 'Face & Biometrics',
-      icon: Sliders,
-      iconColor: '#059669',
-      iconBg: '#ecfdf5',
-      iconBorder: '#a7f3d0',
-      badge: 'Biometrics',
-      badgeBg: '#ecfdf5',
-      badgeColor: '#059669',
-      badgeBorder: '#a7f3d0',
-      visible: userRole !== 'student',
-      onClick: () => {
-        setActiveSubSetting('advanced');
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 3. Admin Profile
-    {
-      id: 'profile',
-      label: 'My Profile & Credentials',
-      icon: UserCheck,
-      iconColor: '#7c3aed',
-      iconBg: '#f5f3ff',
-      iconBorder: '#ddd6fe',
-      badge: 'Account',
-      badgeBg: '#f5f3ff',
-      badgeColor: '#7c3aed',
-      badgeBorder: '#ddd6fe',
-      visible: userRole !== 'student',
-      onClick: () => {
-        setActiveSubSetting('profile');
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 4. Staff & Admin Accounts
-    {
-      id: 'admins',
-      label: 'Staff & Administrator Accounts',
-      icon: UserPlus,
-      iconColor: '#785927',
-      iconBg: '#faf5ea',
-      iconBorder: '#dfcfaf',
-      badge: 'Administrators',
-      badgeBg: '#faf5ea',
-      badgeColor: '#785927',
-      badgeBorder: '#dfcfaf',
-      visible: userRole === 'admin',
-      onClick: () => {
-        setActiveSubSetting('admins');
-        if (playCyberSound) playCyberSound('click');
-      }
+      id: 'operations_security',
+      title: 'Daily Approvals & Security',
+      items: [
+        {
+          id: 'leave_management',
+          label: 'Leave Management',
+          icon: FileCheck2,
+          iconColor: '#059669',
+          iconBg: '#ecfdf5',
+          iconBorder: '#a7f3d0',
+          badge: pendingLeavesCount > 0 ? `${pendingLeavesCount} Pending` : null,
+          badgeBg: '#fef2f2',
+          badgeColor: '#dc2626',
+          badgeBorder: '#fecaca',
+          visible: userRole !== 'student',
+          onClick: () => {
+            setActiveSubSetting('leave_management');
+            if (fetchAdminLeaves) fetchAdminLeaves();
+            if (playCyberSound) playCyberSound('click');
+          }
+        },
+        {
+          id: 'advanced',
+          label: 'Face & Biometrics',
+          icon: Sliders,
+          iconColor: '#059669',
+          iconBg: '#ecfdf5',
+          iconBorder: '#a7f3d0',
+          visible: userRole !== 'student',
+          onClick: () => {
+            setActiveSubSetting('advanced');
+            if (playCyberSound) playCyberSound('click');
+          }
+        },
+        {
+          id: 'geofencing',
+          label: 'Campus Security & Geofence',
+          icon: ShieldCheck,
+          iconColor: '#684c20',
+          iconBg: '#faf5ea',
+          iconBorder: '#dfcfaf',
+          visible: userRole === 'admin',
+          onClick: () => {
+            setActiveSubSetting('geofencing');
+            if (playCyberSound) playCyberSound('click');
+          }
+        }
+      ]
     },
     {
-      id: 'teachers',
-      label: 'Teachers & Subjects',
-      icon: BookOpen,
-      iconColor: '#684c20',
-      iconBg: '#faf5ea',
-      iconBorder: '#dfcfaf',
-      visible: userRole === 'admin',
-      onClick: openTeachers
+      id: 'academics_staff',
+      title: 'Academics & Administration',
+      items: [
+        {
+          id: 'teachers',
+          label: 'Teachers & Subjects',
+          icon: BookOpen,
+          iconColor: '#684c20',
+          iconBg: '#faf5ea',
+          iconBorder: '#dfcfaf',
+          visible: userRole === 'admin',
+          onClick: openTeachers
+        },
+        {
+          id: 'departments',
+          label: 'Departments & Branches',
+          icon: BookOpen,
+          iconColor: '#d97706',
+          iconBg: '#fffbeb',
+          iconBorder: '#fde68a',
+          visible: userRole === 'admin',
+          onClick: () => {
+            setActiveSubSetting('departments');
+            if (playCyberSound) playCyberSound('click');
+          }
+        },
+        {
+          id: 'admins',
+          label: 'Staff & Administrator Accounts',
+          icon: UserPlus,
+          iconColor: '#785927',
+          iconBg: '#faf5ea',
+          iconBorder: '#dfcfaf',
+          visible: userRole === 'admin',
+          onClick: () => {
+            setActiveSubSetting('admins');
+            if (playCyberSound) playCyberSound('click');
+          }
+        }
+      ]
     },
-    // 5. Departments & Branches
     {
-      id: 'departments',
-      label: 'Departments & Branches',
-      icon: BookOpen,
-      iconColor: '#d97706',
-      iconBg: '#fffbeb',
-      iconBorder: '#fde68a',
-      badge: 'Academics',
-      badgeBg: '#fffbeb',
-      badgeColor: '#d97706',
-      badgeBorder: '#fde68a',
-      visible: userRole === 'admin',
-      onClick: () => {
-        setActiveSubSetting('departments');
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 6. Leave Management
-    {
-      id: 'leave_management',
-      label: 'Leave Management',
-      icon: FileCheck2,
-      iconColor: '#059669',
-      iconBg: '#ecfdf5',
-      iconBorder: '#a7f3d0',
-      badge: pendingLeavesCount > 0 ? `${pendingLeavesCount} Pending` : 'Approvals',
-      badgeBg: pendingLeavesCount > 0 ? '#fef2f2' : '#ecfdf5',
-      badgeColor: pendingLeavesCount > 0 ? '#dc2626' : '#059669',
-      badgeBorder: pendingLeavesCount > 0 ? '#fecaca' : '#a7f3d0',
-      visible: userRole !== 'student',
-      onClick: () => {
-        setActiveSubSetting('leave_management');
-        if (fetchAdminLeaves) fetchAdminLeaves();
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 7. System Version & Updates
-    {
-      id: 'app_version',
-      label: 'App Version',
-      icon: ArrowUpCircle,
-      iconColor: '#684c20',
-      iconBg: '#faf5ea',
-      iconBorder: '#dfcfaf',
-      badge: `v${appVersion}`,
-      badgeBg: '#faf5ea',
-      badgeColor: '#684c20',
-      badgeBorder: '#dfcfaf',
-      visible: true,
-      onClick: () => {
-        setActiveSubSetting('app_version');
-        if (playCyberSound) playCyberSound('click');
-      }
-    },
-    // 8. Multi-Tenant Registry
-    {
-      id: 'multitenant',
-      label: 'Campus & Institution Registry',
-      icon: Building2,
-      iconColor: '#7c3aed',
-      iconBg: '#f5f3ff',
-      iconBorder: '#ddd6fe',
-      badge: 'Multi-Tenant',
-      badgeBg: '#f5f3ff',
-      badgeColor: '#7c3aed',
-      badgeBorder: '#ddd6fe',
-      visible: userRole === 'admin' && activeTenantSlug === 'default' && Number(currentUser?.institution_id) === 1,
-      onClick: () => {
-        setActiveSubSetting('multitenant');
-        if (playCyberSound) playCyberSound('click');
-      }
+      id: 'account_system',
+      title: 'Account & System',
+      items: [
+        {
+          id: 'profile',
+          label: 'My Profile & Credentials',
+          icon: UserCheck,
+          iconColor: '#7c3aed',
+          iconBg: '#f5f3ff',
+          iconBorder: '#ddd6fe',
+          visible: userRole !== 'student',
+          onClick: () => {
+            setActiveSubSetting('profile');
+            if (playCyberSound) playCyberSound('click');
+          }
+        },
+        {
+          id: 'multitenant',
+          label: 'Campus & Institution Registry',
+          icon: Building2,
+          iconColor: '#7c3aed',
+          iconBg: '#f5f3ff',
+          iconBorder: '#ddd6fe',
+          visible: userRole === 'admin' && activeTenantSlug === 'default' && Number(currentUser?.institution_id) === 1,
+          onClick: () => {
+            setActiveSubSetting('multitenant');
+            if (playCyberSound) playCyberSound('click');
+          }
+        },
+        {
+          id: 'app_version',
+          label: 'App Version',
+          icon: ArrowUpCircle,
+          iconColor: '#684c20',
+          iconBg: '#faf5ea',
+          iconBorder: '#dfcfaf',
+          badge: `v${appVersion}`,
+          badgeBg: '#faf5ea',
+          badgeColor: '#684c20',
+          badgeBorder: '#dfcfaf',
+          visible: true,
+          onClick: () => {
+            setActiveSubSetting('app_version');
+            if (playCyberSound) playCyberSound('click');
+          }
+        }
+      ]
     }
-  ].filter(i => i.visible);
+  ]
+    .map((sec) => ({
+      ...sec,
+      items: sec.items.filter((item) => item.visible)
+    }))
+    .filter((sec) => sec.items.length > 0);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        width: '100%',
-        maxWidth: '100%',
-        boxSizing: 'border-box'
-      }}
-    >
-      {items.map((item) => {
-        const Icon = item.icon;
-        return (
-          <div
-            key={item.id}
-            onClick={item.onClick}
-            className="surface-card hover-elevate"
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                item.onClick();
-              }
-            }}
-            style={{
-              background: '#ffffff',
-              border: '1px solid #e4dfd5',
-              borderRadius: '14px',
-              padding: '12px 14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              boxShadow: '0 1px 2px rgba(15, 23, 42, 0.04)',
-              cursor: 'pointer',
-              width: '100%',
-              maxWidth: '100%',
-              boxSizing: 'border-box',
-              minWidth: 0,
-              overflow: 'hidden',
-              transition: 'all 0.18s cubic-bezier(0.16, 1, 0.3, 1)'
-            }}
-          >
-            {/* Left Icon Box */}
+    <div className="settings-directory-dedicated-view golden-os-page-bottom-safe">
+      <div className="golden-os-window">
+        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          {sections.map((section) => (
             <div
+              key={section.id}
               style={{
-                width: '38px',
-                height: '38px',
-                minWidth: '38px',
-                maxWidth: '38px',
-                flexShrink: 0,
-                borderRadius: '10px',
-                background: item.iconBg,
-                border: `1px solid ${item.iconBorder}`,
-                color: item.iconColor,
                 display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
+                flexDirection: 'column',
+                gap: '8px',
+                width: '100%',
+                minWidth: 0
               }}
             >
-              <Icon size={18} />
-            </div>
+              <div
+                style={{
+                  fontSize: '0.72rem',
+                  fontWeight: 800,
+                  color: '#785927',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  paddingLeft: '4px'
+                }}
+              >
+                {section.title}
+              </div>
 
-            {/* Middle Label - Clean bold heading */}
-            <div style={{ flex: 1, minWidth: 0, overflow: 'hidden' }}>
-              <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', lineHeight: 1.3 }}>
-                {item.label}
-              </span>
+              <div className="golden-os-list-shell">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="golden-os-list-row"
+                      onClick={item.onClick}
+                    >
+                      <span
+                        className="golden-os-avatar"
+                        style={{
+                          background: item.iconBg,
+                          border: `1px solid ${item.iconBorder}`,
+                          color: item.iconColor
+                        }}
+                      >
+                        <Icon size={17} />
+                      </span>
+                      <span
+                        style={{
+                          flex: 1,
+                          minWidth: 0,
+                          textAlign: 'left',
+                          fontSize: '0.9rem',
+                          fontWeight: 700,
+                          color: '#25231f',
+                          lineHeight: 1.3
+                        }}
+                      >
+                        {item.label}
+                      </span>
+                      {item.badge && (
+                        <span
+                          style={{
+                            background: item.badgeBg,
+                            border: `1px solid ${item.badgeBorder}`,
+                            color: item.badgeColor,
+                            fontSize: '0.7rem',
+                            fontWeight: 800,
+                            padding: '3px 9px',
+                            borderRadius: '999px',
+                            flexShrink: 0
+                          }}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                      <ChevronRight size={16} color="#9e9689" style={{ flexShrink: 0 }} />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-
-            {/* Right Chevron */}
-            <div
-              style={{
-                color: '#94a3b8',
-                display: 'flex',
-                alignItems: 'center',
-                flexShrink: 0,
-                marginLeft: 'auto'
-              }}
-            >
-              <ChevronRight size={17} />
-            </div>
-          </div>
-        );
-      })}
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
