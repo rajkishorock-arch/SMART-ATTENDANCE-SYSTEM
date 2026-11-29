@@ -872,6 +872,12 @@ def update_attendance_status(
                 None,
             )
 
+    if status == "Absent":
+        if existing:
+            db.delete(existing)
+            db.commit()
+        return None
+
     if existing:
         existing.attendance = status
         existing.verification_method = "MANUAL_STAFF"

@@ -1433,6 +1433,8 @@ def update_attendance_status(
             )
 
     try:
+        ref_student_id = target_record.id if target_record else payload.student_id
+        ref_record_id = target_record.record_id if target_record else payload.record_id
         updated_record = crud.update_attendance_status(
             db=db,
             student_id=payload.student_id,
@@ -1444,12 +1446,20 @@ def update_attendance_status(
             record_id=payload.record_id,
             remarks=payload.remarks,
         )
+        was_deleted = payload.attendance_status == "Absent" or updated_record is None
+        final_student_id = updated_record.id if updated_record is not None else ref_student_id
+        final_record_id = updated_record.record_id if updated_record is not None else ref_record_id
+        action_desc = (
+            f"Marked student ID {final_student_id} Absent and deleted attendance record #{final_record_id} on {date_str} {time_str}."
+            if was_deleted
+            else f"Manually set attendance status to {payload.attendance_status} for student ID {final_student_id} (record #{final_record_id}) on {date_str} {time_str}."
+        )
         # Log to audit trail in background
         crud.schedule_audit_log(
             background_tasks=background_tasks,
             log=schemas.AuditLogCreate(
                 user_email=current_user.email,
-                action=f"Manually set attendance status to {payload.attendance_status} for student ID {updated_record.id} (record #{updated_record.record_id}) on {date_str} {time_str}."
+                action=action_desc,
             ),
             institution_id=current_user.institution_id,
             db=db,
@@ -1463,9 +1473,10 @@ def update_attendance_status(
             pass
         return {
             "status": "success",
-            "message": f"Attendance status updated to {payload.attendance_status}.",
-            "attendance": updated_record.attendance,
-            "record_id": updated_record.record_id,
+            "deleted": was_deleted,
+            "message": "Student marked Absent and attendance record deleted." if was_deleted else f"Attendance status updated to {payload.attendance_status}.",
+            "attendance": "Absent" if was_deleted else updated_record.attendance,
+            "record_id": final_record_id,
         }
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))

@@ -117,6 +117,7 @@ export default function AttendanceRegistersView({
   const [periodFilter, setPeriodFilter] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState('');
   const [statusFeedback, setStatusFeedback] = useState(null);
+  const [listFeedback, setListFeedback] = useState('');
 
   const resolvedDetailLog =
     selectedAuditLog ||
@@ -164,6 +165,7 @@ export default function AttendanceRegistersView({
 
   const openLogDetail = (log) => {
     if (playCyberSound) playCyberSound('click');
+    setListFeedback('');
     setStatusFeedback(null);
     setSelectedAuditLog(log);
   };
@@ -181,9 +183,15 @@ export default function AttendanceRegistersView({
     if (!resolvedDetailLog || !onUpdateLogStatus || updatingStatus) return;
     setUpdatingStatus(nextStatus);
     setStatusFeedback(null);
+    const targetName = resolvedDetailLog.name || 'Student';
     const result = await onUpdateLogStatus(resolvedDetailLog, nextStatus);
     setUpdatingStatus('');
     if (result?.ok) {
+      if (result.deleted) {
+        setListFeedback(`${targetName} marked Absent and record deleted from history.`);
+        closeDetail();
+        return;
+      }
       setStatusFeedback({
         type: 'success',
         text: `Attendance updated to ${result.status || nextStatus}.`,
@@ -401,6 +409,33 @@ export default function AttendanceRegistersView({
   return (
     <div key="logs-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
       <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+        {listFeedback && (
+          <div
+            role="status"
+            style={{
+              padding: '10px 12px',
+              borderRadius: '11px',
+              fontSize: '0.8rem',
+              fontWeight: 700,
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              color: '#047857',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+            }}
+          >
+            <span>{listFeedback}</span>
+            <button
+              type="button"
+              onClick={() => setListFeedback('')}
+              style={{ background: 'none', border: 'none', color: '#047857', fontWeight: 800, cursor: 'pointer', fontSize: '0.85rem' }}
+            >
+              ×
+            </button>
+          </div>
+        )}
         {/* Compact KPI Strip */}
         <div className="golden-os-kpi-strip">
           <div className="golden-os-kpi-tile">

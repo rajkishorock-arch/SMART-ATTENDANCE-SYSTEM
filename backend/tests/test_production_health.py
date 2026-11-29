@@ -119,29 +119,28 @@ def test_mark_present_student_absent_and_restore(client, test_db):
     )
     headers = {"Authorization": f"Bearer {admin_token}"}
 
-    # Flip mistaken Present -> Absent by record_id
+    # Flip Present -> Late first
+    res_late = client.put(
+        "/api/v1/attendance/status",
+        json={"record_id": att.record_id, "student_id": 501, "attendance_status": "Late"},
+        headers=headers,
+    )
+    assert res_late.status_code == 200
+    assert res_late.json()["attendance"] == "Late"
+
+    # Mark Absent by record_id -> deletes the record completely from logs/history
     res_abs = client.put(
         "/api/v1/attendance/status",
         json={"record_id": att.record_id, "student_id": 501, "attendance_status": "Absent"},
         headers=headers,
     )
     assert res_abs.status_code == 200
+    assert res_abs.json()["deleted"] is True
     assert res_abs.json()["attendance"] == "Absent"
 
-    # Logs keep the updated Absent record; Present filter excludes it
-    abs_logs = client.get("/api/v1/attendance/logs?status=Absent", headers=headers).json()
-    assert any(l["record_id"] == att.record_id and l["attendance"] == "Absent" for l in abs_logs)
-    pres_logs = client.get("/api/v1/attendance/logs?status=Present", headers=headers).json()
-    assert not any(l["record_id"] == att.record_id for l in pres_logs)
-
-    # Restore Absent -> Present
-    res_pres = client.put(
-        "/api/v1/attendance/status",
-        json={"record_id": att.record_id, "student_id": 501, "attendance_status": "Present"},
-        headers=headers,
-    )
-    assert res_pres.status_code == 200
-    assert res_pres.json()["attendance"] == "Present"
+    # Deleted record must not remain anywhere in /attendance/logs
+    all_logs = client.get("/api/v1/attendance/logs", headers=headers).json()
+    assert not any(l["record_id"] == att.record_id for l in all_logs)
 
 
 def test_bulk_manual_attendance_and_fast_rehash(client, test_db):

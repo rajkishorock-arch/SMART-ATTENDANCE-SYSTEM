@@ -3788,10 +3788,17 @@ export default function App() {
         item.subject_id === log.subject_id);
 
     if (isDemoMode) {
+      if (nextStatus === 'Absent') {
+        setLogs(prev => prev.filter(item => !matchTarget(item)));
+        setSelectedAuditLog(null);
+        setRouteLogId(null);
+        playCyberSound('success');
+        return { ok: true, deleted: true, status: 'Absent' };
+      }
       setLogs(prev => prev.map(item => (matchTarget(item) ? { ...item, attendance: nextStatus } : item)));
       setSelectedAuditLog(prev => (prev && matchTarget(prev) ? { ...prev, attendance: nextStatus } : prev));
       playCyberSound('success');
-      return { ok: true, status: nextStatus };
+      return { ok: true, deleted: false, status: nextStatus };
     }
 
     const rawId = String(log.id || '').split('_')[0];
@@ -3815,12 +3822,19 @@ export default function App() {
       }
 
       const appliedStatus = data.attendance || nextStatus;
-      setLogs(prev => prev.map(item => (matchTarget(item) ? { ...item, attendance: appliedStatus } : item)));
-      setSelectedAuditLog(prev => (prev && matchTarget(prev) ? { ...prev, attendance: appliedStatus } : prev));
+      const wasDeleted = Boolean(data.deleted || appliedStatus === 'Absent');
+      if (wasDeleted) {
+        setLogs(prev => prev.filter(item => !matchTarget(item)));
+        setSelectedAuditLog(null);
+        setRouteLogId(null);
+      } else {
+        setLogs(prev => prev.map(item => (matchTarget(item) ? { ...item, attendance: appliedStatus } : item)));
+        setSelectedAuditLog(prev => (prev && matchTarget(prev) ? { ...prev, attendance: appliedStatus } : prev));
+      }
       playCyberSound('success');
       fetchStats();
       fetchLogs();
-      return { ok: true, status: appliedStatus };
+      return { ok: true, deleted: wasDeleted, status: appliedStatus };
     } catch (err) {
       return { ok: false, error: err?.message || 'Failed to update attendance status.' };
     }
