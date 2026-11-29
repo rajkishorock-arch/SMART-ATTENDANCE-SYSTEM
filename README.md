@@ -1,12 +1,3 @@
----
-title: Smart Attendance API
-emoji: 🎯
-colorFrom: yellow
-colorTo: gray
-sdk: docker
-app_port: 7860
----
-
 # Smart Attendance System: Enterprise Multi-Tenant Suite & Desktop Client
 
 An advanced, production-grade **Smart Attendance System** that integrates deep-learning-based face recognition, real-time liveness checks, and a scalable multi-tenant SaaS architecture. The project consists of two core systems:

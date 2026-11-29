@@ -1,9 +1,9 @@
 #!/bin/sh
 set -e
 
-# Start in-container Redis so caching, rate limits, and session invalidation run in <1ms
+# Start lightweight in-container Redis (64MB LRU fits comfortably inside 512MB-1GB containers)
 if command -v redis-server >/dev/null 2>&1; then
-  redis-server --daemonize yes --bind 127.0.0.1 --port 6379 --maxmemory 256mb --maxmemory-policy allkeys-lru --save "" || true
+  redis-server --daemonize yes --bind 127.0.0.1 --port 6379 --maxmemory 64mb --maxmemory-policy allkeys-lru --save "" || true
   export REDIS_URL="${REDIS_URL:-redis://127.0.0.1:6379/0}"
 fi
 

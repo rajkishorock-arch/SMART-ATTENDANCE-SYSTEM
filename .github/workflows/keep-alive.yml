@@ -2,7 +2,7 @@ name: Keep Backend Services Alive
 
 on:
   schedule:
-    # Runs every 10 minutes to keep Render awake and prevent Hugging Face 48h sleep
+    # Runs every 10 minutes to keep Render awake and verify active backend health
     - cron: '*/10 * * * *'
   workflow_dispatch:
 
@@ -18,12 +18,12 @@ jobs:
             https://smart-attendance-system-1-mvwa.onrender.com/api/v1/health/ping
           jq -e '.ok == true' ping.json
 
-      - name: Ping Hugging Face Space wake endpoint (when configured)
-        if: ${{ vars.HF_SPACE_URL != '' }}
+      - name: Ping Primary Northflank Backend (when configured)
+        if: ${{ vars.BACKEND_HEALTH_URL != '' }}
         env:
-          HF_SPACE_URL: ${{ vars.HF_SPACE_URL }}
+          BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
         run: |
-          curl --fail --silent --show-error --max-time 60 \
-            --output hf_ping.json --write-out 'HF HTTP %{http_code} after %{time_total}s\n' \
-            "${HF_SPACE_URL%/}/api/v1/health/ping"
-          jq -e '.ok == true' hf_ping.json
+          curl --fail --silent --show-error --max-time 30 \
+            --output nf_ping.json --write-out 'Northflank HTTP %{http_code} after %{time_total}s\n' \
+            "${BACKEND_HEALTH_URL%/}/api/v1/health/ping"
+          jq -e '.ok == true' nf_ping.json
