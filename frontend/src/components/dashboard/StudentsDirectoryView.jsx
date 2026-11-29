@@ -396,18 +396,41 @@ export default function StudentsDirectoryView({
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setCaptureStudent(editingStudent);
-                setShowWebcamModal(true);
-              }}
-              className="golden-os-primary-action"
-              style={{ width: 'auto', padding: '9px 14px', borderRadius: '10px', fontSize: '0.8rem', gap: '6px' }}
-            >
-              <Camera size={15} />
-              <span>{hasFace ? 'Rescan Face' : 'Capture Face'}</span>
-            </button>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setCaptureStudent(editingStudent);
+                  setShowWebcamModal(true);
+                }}
+                className="golden-os-primary-action"
+                style={{ width: 'auto', padding: '9px 14px', borderRadius: '10px', fontSize: '0.8rem', gap: '6px' }}
+              >
+                <Camera size={15} />
+                <span>{hasFace ? 'Rescan Face' : 'Capture Face'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDeleteStudentClick(editingStudent.id)}
+                disabled={deletingStudentId === editingStudent.id}
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: '10px',
+                  background: '#fef2f2',
+                  color: '#b91c1c',
+                  border: '1px solid #fecaca',
+                  fontSize: '0.8rem',
+                  fontWeight: 700,
+                  cursor: deletingStudentId === editingStudent.id ? 'not-allowed' : 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                }}
+              >
+                <Trash2 size={14} />
+                <span>{deletingStudentId === editingStudent.id ? 'Deleting...' : 'Delete'}</span>
+              </button>
+            </div>
           </div>
 
           {editStudentError && (

@@ -181,3 +181,39 @@ def test_bulk_manual_attendance_and_fast_rehash(client, test_db):
     assert security.needs_rehash(legacy_hash) is True
     fast_hash = security.get_password_hash("secret123")
     assert security.needs_rehash(fast_hash) is False
+
+
+def test_delete_department_with_reassign_and_force(client, test_db):
+    ce = models.Department(id=10, institution_id=1, name="CE", code="283")
+    cse = models.Department(id=11, institution_id=1, name="CSE(IOT)", code="101")
+    st = models.StudentModel(id=701, institution_id=1, name="Branch Student", roll="C-701", dep="CE", photo="no")
+    sub = models.Subject(id=99, institution_id=1, name="Physics", code="10244", department="CE")
+    test_db.add_all([ce, cse, st, sub])
+    test_db.commit()
+
+    admin_token = security.create_access_token(
+        data={"sub": "admin@apex.edu", "role": "admin", "institution_id": 1}
+    )
+    headers = {"Authorization": f"Bearer {admin_token}", "X-Master-Password": "master"}
+
+    # Strict default still returns 409 without reassign_to or force
+    blocked = client.delete("/api/v1/departments/10", headers=headers)
+    assert blocked.status_code == 409
+
+    # Reassign CE -> CSE(IOT) and delete CE cleanly
+    reassigned = client.delete("/api/v1/departments/10?reassign_to=CSE(IOT)", headers=headers)
+    assert reassigned.status_code == 200
+    assert reassigned.json()["reassigned_to"] == "CSE(IOT)"
+    test_db.expire_all()
+    assert test_db.get(models.Department, 10) is None
+    assert test_db.get(models.StudentModel, 701).dep == "CSE(IOT)"
+    assert test_db.get(models.Subject, 99).department == "CSE(IOT)"
+
+    # Force-delete remaining branch -> marks linked student/subject as Unassigned
+    forced = client.delete("/api/v1/departments/11?force=true", headers=headers)
+    assert forced.status_code == 200
+    assert forced.json()["reassigned_to"] == "Unassigned"
+    test_db.expire_all()
+    assert test_db.get(models.Department, 11) is None
+    assert test_db.get(models.StudentModel, 701).dep == "Unassigned"
+    assert test_db.get(models.Subject, 99).department == "Unassigned"

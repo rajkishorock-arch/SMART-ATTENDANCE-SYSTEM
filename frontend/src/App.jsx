@@ -11371,7 +11371,7 @@ export default function App() {
                 departmentsList={departmentsList}
                 students={students}
                 subjects={subjects}
-                fetchDepartments={async () => { clearApiClientCache(); await Promise.all([fetchDepartments(), fetchSubjects()]); }}
+                fetchDepartments={async () => { clearApiClientCache(); await Promise.all([fetchDepartments(), fetchSubjects(), fetchStudents()]); }}
                 requestMasterPassword={requestMasterPassword}
                 routeView={settingsDetailRoute?.sub === 'departments' ? settingsDetailRoute : null}
                 setRouteView={setSettingsDetailRoute}

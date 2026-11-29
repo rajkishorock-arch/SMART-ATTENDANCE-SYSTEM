@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Request
 from sqlalchemy.orm import Session
-from typing import List
+from typing import List, Optional
 
 from . import models, schemas, security
 from .database import get_db
@@ -125,11 +125,15 @@ def create_department(
 def delete_department(
     id: int,
     request: Request,
+    reassign_to: Optional[str] = None,
+    force: bool = False,
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user)
 ):
     """
     Remove a department. Requires master password verification.
+    Supports `reassign_to=<branch>` to move linked students/subjects to another branch,
+    or `force=true` to mark linked students/subjects as 'Unassigned'.
     """
     if current_user.role != "admin":
         raise HTTPException(
@@ -156,10 +160,65 @@ def delete_department(
         )
         
     aliases = [name for name in (dept.name, dept.code) if name]
-    if db.query(models.StudentModel.id).filter(models.StudentModel.institution_id == current_user.institution_id,
-            models.StudentModel.dep.in_(aliases)).first() or db.query(models.Subject.id).filter(
-            models.Subject.institution_id == current_user.institution_id, models.Subject.department.in_(aliases)).first():
-        raise HTTPException(409, "Reassign this branch's students and subjects before removing it.")
+    has_students = bool(aliases and db.query(models.StudentModel.id).filter(
+        models.StudentModel.institution_id == current_user.institution_id,
+        models.StudentModel.dep.in_(aliases)
+    ).first())
+    has_subjects = bool(aliases and db.query(models.Subject.id).filter(
+        models.Subject.institution_id == current_user.institution_id,
+        models.Subject.department.in_(aliases)
+    ).first())
+
+    final_target = None
+    if has_students or has_subjects:
+        if reassign_to and reassign_to.strip():
+            target_clean = reassign_to.strip()
+            all_other_depts = db.query(models.Department).filter(
+                models.Department.institution_id == current_user.institution_id,
+                models.Department.id != id
+            ).all()
+            matched_target = next(
+                (
+                    d for d in all_other_depts
+                    if (d.name or "").strip().casefold() == target_clean.casefold()
+                    or (d.code or "").strip().casefold() == target_clean.casefold()
+                ),
+                None,
+            )
+            if not matched_target:
+                raise HTTPException(400, f"Target branch '{target_clean}' was not found in this institution.")
+            final_target = matched_target.name
+        elif force:
+            final_target = "Unassigned"
+        else:
+            raise HTTPException(409, "Reassign this branch's students and subjects before removing it.")
+
+        if has_students:
+            db.query(models.StudentModel).filter(
+                models.StudentModel.institution_id == current_user.institution_id,
+                models.StudentModel.dep.in_(aliases)
+            ).update({models.StudentModel.dep: final_target}, synchronize_session=False)
+        if has_subjects:
+            db.query(models.Subject).filter(
+                models.Subject.institution_id == current_user.institution_id,
+                models.Subject.department.in_(aliases)
+            ).update({models.Subject.department: final_target}, synchronize_session=False)
+
     db.delete(dept)
     db.commit()
-    return {"message": "Department deleted successfully."}
+
+    try:
+        from . import crud, cache_service
+        from .recognition_service import recognition_service
+        crud._dept_aliases_cache.clear()
+        recognition_service.invalidate_cache(current_user.institution_id)
+        cache_service.cache_delete_pattern(f"stats:inst_{current_user.institution_id}")
+        cache_service.cache_delete_pattern(f"logs:inst_{current_user.institution_id}")
+        cache_service.cache_delete_pattern(f"sessions:inst_{current_user.institution_id}")
+    except Exception:
+        pass
+
+    return {
+        "message": "Department deleted successfully.",
+        "reassigned_to": final_target,
+    }

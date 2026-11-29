@@ -39,6 +39,7 @@ export default function DepartmentSettings({
   const [deptSuccess, setDeptSuccess] = useState('');
   const [isSavingDept, setIsSavingDept] = useState(false);
   const [isDeletingDept, setIsDeletingDept] = useState(false);
+  const [reassignTarget, setReassignTarget] = useState('');
 
   const getMasterPassword = requestMasterPassword || onRequestMasterPassword;
 
@@ -140,7 +141,7 @@ export default function DepartmentSettings({
     }
   };
 
-  const handleDeleteDepartment = async (dept) => {
+  const handleDeleteDepartment = async (dept, targetBranch = null) => {
     if (playCyberSound) playCyberSound('click');
     setDeptError('');
     setDeptSuccess('');
@@ -162,7 +163,13 @@ export default function DepartmentSettings({
 
     try {
       const apiBaseUrl = getApiBaseUrl();
-      const res = await fetch(`${apiBaseUrl}/departments/${dept.id}`, {
+      let query = '';
+      if (targetBranch === '__unassigned__') {
+        query = '?force=true';
+      } else if (targetBranch) {
+        query = `?reassign_to=${encodeURIComponent(targetBranch)}`;
+      }
+      const res = await fetch(`${apiBaseUrl}/departments/${dept.id}${query}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -171,6 +178,7 @@ export default function DepartmentSettings({
       });
       if (res.ok) {
         if (playCyberSound) playCyberSound('success');
+        setReassignTarget('');
         if (fetchDepartments) await fetchDepartments(token);
         closeSubView();
       } else {
@@ -334,10 +342,41 @@ export default function DepartmentSettings({
             </div>
           )}
 
+          {(branchStudents.length > 0 || branchSubjects.length > 0) && (() => {
+            const otherBranches = departmentsList.filter(d => String(d.id) !== String(selectedDept.id));
+            const effectiveTarget = reassignTarget || otherBranches[0]?.name || '__unassigned__';
+            return (
+              <div className="golden-os-form-section" style={{ gap: '8px' }}>
+                <div className="golden-os-form-section-title">
+                  Reassign Linked Students &amp; Subjects Before Delete
+                </div>
+                <select
+                  className="form-input"
+                  aria-label="Reassign students and subjects target branch"
+                  value={effectiveTarget}
+                  onChange={e => setReassignTarget(e.target.value)}
+                  style={{ background: '#ffffff' }}
+                >
+                  {otherBranches.map(b => (
+                    <option key={b.id} value={b.name}>
+                      Move to {b.name}{b.code ? ` (${b.code})` : ''}
+                    </option>
+                  ))}
+                  <option value="__unassigned__">Unassign branch (remove without moving)</option>
+                </select>
+              </div>
+            );
+          })()}
+
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
             <button
               type="button"
-              onClick={() => handleDeleteDepartment(selectedDept)}
+              onClick={() => {
+                const otherBranches = departmentsList.filter(d => String(d.id) !== String(selectedDept.id));
+                const hasLinked = branchStudents.length > 0 || branchSubjects.length > 0;
+                const target = hasLinked ? (reassignTarget || otherBranches[0]?.name || '__unassigned__') : null;
+                handleDeleteDepartment(selectedDept, target);
+              }}
               disabled={isDeletingDept}
               style={{
                 padding: '10px 16px',
