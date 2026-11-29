@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import './ClassroomKiosk.css';
-import { Lock, Camera } from 'lucide-react';
+import { Lock, Camera, CheckCircle2, CreditCard } from 'lucide-react';
 import { enterpriseApi } from '../api/enterpriseApi';
 import { addToOfflineQueue } from '../utils/offlineQueue';
 
@@ -63,7 +63,9 @@ export default function ClassroomKioskModal({
         if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
           document.documentElement.requestFullscreen().catch(() => {});
         }
-      } catch (err) {}
+      } catch {
+        // Ignore fullscreen API denial in restricted webviews
+      }
     }
     return () => {
       if (document.fullscreenElement && document.exitFullscreen) {
@@ -217,7 +219,7 @@ export default function ClassroomKioskModal({
                 }
               }, 'image/jpeg', 0.82);
             }
-          } catch (frameErr) {
+          } catch {
             isProcessingRef.current = false;
             setIsProcessing(false);
           }
@@ -284,7 +286,7 @@ export default function ClassroomKioskModal({
         return;
       }
       playCyberSound('error');
-      setScanStatus(`Card not mapped: ${clean}`);
+      setScanStatus(err?.message || `Card or Roll '${clean}' not found.`);
       setRfidInput('');
       setTimeout(() => setScanStatus('Looking for student faces...'), 2500);
     } finally {
@@ -310,18 +312,70 @@ export default function ClassroomKioskModal({
   if (!isOpen) return null;
 
   return (
-    <div className="class-kiosk" role="dialog" aria-modal="true" aria-label="Classroom check-in">
-      <header><div><small>{kioskConfig?.institution_name || currentUser?.institution_name}</small><h2>Classroom check-in</h2></div>
-        <button onClick={() => setShowExitPinModal(true)}><Lock size={16}/> Exit</button></header>
+    <div className="class-kiosk" role="dialog" aria-modal="true" aria-label="Classroom Check-In">
+      <header className="class-kiosk-header">
+        <div className="class-kiosk-brand">
+          <div className="class-kiosk-brand-icon">
+            <Camera size={18} />
+          </div>
+          <div style={{ minWidth: 0 }}>
+            <h2>Classroom Check-In</h2>
+            <small>{[kioskConfig?.institution_name || currentUser?.institution_name || 'Smart Campus', sessionPeriod, clock].filter(Boolean).join(' · ')}</small>
+          </div>
+        </div>
+        <button type="button" className="class-kiosk-exit-btn" onClick={() => setShowExitPinModal(true)}>
+          <Lock size={15} />
+          <span>Exit</span>
+        </button>
+      </header>
+
       <div className="class-kiosk-body">
-        <div className="class-kiosk-preview"><video ref={videoRef} autoPlay playsInline muted/><i aria-hidden="true"/><canvas hidden ref={canvasRef}/></div>
-        <section><small>{sessionPeriod} · {clock}</small><h3>Face the camera</h3><p>Stand inside the guide and wait for your name.</p>
-          <div className="class-kiosk-result" role="status"><Camera size={19}/><div><strong>{activeStudent?.name || scanStatus}</strong>
-          {activeStudent && <p>{scanStatus} · {activeStudent.roll}</p>}</div></div>
-          <form onSubmit={handleRfidSubmit}><label htmlFor="kiosk-reader">Card reader</label>
-          <input id="kiosk-reader" ref={rfidInputRef} value={rfidInput} onChange={e => setRfidInput(e.target.value)} placeholder="Tap a registered card" autoComplete="off"/>
-          <button disabled={!rfidInput.trim() || isProcessing}>Check in card</button></form>
-        </section>
+        <div className="class-kiosk-preview">
+          <video ref={videoRef} autoPlay playsInline muted />
+          <div className="class-kiosk-guide" aria-hidden="true" />
+          <div className="class-kiosk-live-pill">
+            <span className="class-kiosk-live-dot" />
+            <span>{activeStudent ? 'Verified' : isProcessing ? 'Matching' : 'Live Kiosk'}</span>
+          </div>
+          <canvas hidden ref={canvasRef} />
+        </div>
+
+        <div className="class-kiosk-panel">
+          <div
+            className={`class-kiosk-status ${activeStudent ? 'is-verified' : scanStatus.toLowerCase().includes('not ') || scanStatus.toLowerCase().includes('denied') || scanStatus.toLowerCase().includes('error') ? 'is-alert' : ''}`}
+            role="status"
+          >
+            <span className="class-kiosk-status-icon">
+              {activeStudent ? <CheckCircle2 size={20} /> : <Camera size={19} />}
+            </span>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <strong>{activeStudent?.name || scanStatus}</strong>
+              {activeStudent && (
+                <span>{scanStatus} · Roll {activeStudent.roll}</span>
+              )}
+            </div>
+          </div>
+
+          <form className="class-kiosk-rfid-form" onSubmit={handleRfidSubmit}>
+            <div className="class-kiosk-rfid-label">
+              <CreditCard size={14} />
+              <label htmlFor="kiosk-reader">ID Card / Roll Number</label>
+            </div>
+            <div className="class-kiosk-rfid-row">
+              <input
+                id="kiosk-reader"
+                ref={rfidInputRef}
+                value={rfidInput}
+                onChange={e => setRfidInput(e.target.value)}
+                placeholder="Enter roll or tap card..."
+                autoComplete="off"
+              />
+              <button type="submit" disabled={!rfidInput.trim() || isProcessing}>
+                Check In
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
       {showExitPinModal && (
         <div style={{

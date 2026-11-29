@@ -1242,7 +1242,7 @@ body:not(.theme-matrix):not(.theme-cyberpunk):not(.theme-obsidian) .crt-vignette
 
 /* Global Responsive Overrides for Media & Viewports */
 img:not(.clean-camera-viewport img),
-video:not(.clean-camera-viewport video):not(.golden-os-camera-frame video),
+video:not(.clean-camera-viewport video):not(.golden-os-camera-frame video):not(.class-kiosk-preview video):not(.qr-camera-preview video),
 canvas:not(.clean-camera-viewport canvas) {
   max-width: 100% !important;
   height: auto !important;
@@ -2478,7 +2478,7 @@ button:active,
   }
 
   img:not(.scanner-container img):not(.clean-camera-viewport img),
-  video:not(.scanner-container video):not(.scanner-modal-camera video):not(.clean-camera-viewport video):not(.golden-os-camera-frame video),
+  video:not(.scanner-container video):not(.scanner-modal-camera video):not(.clean-camera-viewport video):not(.golden-os-camera-frame video):not(.class-kiosk-preview video):not(.qr-camera-preview video),
   canvas:not(.scanner-container canvas):not(.clean-camera-viewport canvas) {
 
     max-width: 100% !important;

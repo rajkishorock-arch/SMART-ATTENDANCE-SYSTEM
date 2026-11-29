@@ -246,95 +246,93 @@ export default function ControlCenterView({
   };
 
   return (
-    <div className="control-center-dedicated-view golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          {visibleSections.map((section) => (
-            <div
-              key={section.id}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                width: '100%',
-                minWidth: 0,
-              }}
-            >
-              <div
+    <div
+      className="control-center-dedicated-view golden-os-page-bottom-safe"
+      style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+    >
+      {visibleSections.map((section) => (
+        <div
+          key={section.id}
+          className="golden-os-list-shell"
+          style={{
+            borderRadius: '18px',
+            boxShadow: '0 4px 14px rgba(89, 64, 25, 0.05)',
+          }}
+        >
+          <div
+            style={{
+              padding: '14px 16px 10px',
+              fontSize: '0.98rem',
+              fontWeight: 800,
+              color: '#25231f',
+              borderBottom: '1px solid #f2ead9',
+              background: '#fffdf9',
+            }}
+          >
+            {section.title}
+          </div>
+
+          {section.items.map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="golden-os-list-row"
+                onClick={() => handleItemClick(item.id)}
                 style={{
-                  fontSize: '0.72rem',
-                  fontWeight: 800,
-                  color: '#785927',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                  paddingLeft: '4px',
+                  borderBottom: idx < section.items.length - 1 ? '1px solid #f2ead9' : 'none',
                 }}
               >
-                {section.title}
-              </div>
-
-              <div className="golden-os-list-shell">
-                {section.items.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="golden-os-list-row"
-                      onClick={() => handleItemClick(item.id)}
-                    >
-                      <span
-                        className="golden-os-avatar"
-                        style={{
-                          background: item.iconBg,
-                          border: `1px solid ${item.iconBorder}`,
-                          color: item.iconColor,
-                        }}
-                      >
-                        <Icon size={17} />
-                      </span>
-                      <span
-                        style={{
-                          flex: 1,
-                          minWidth: 0,
-                          textAlign: 'left',
-                          fontSize: '0.9rem',
-                          fontWeight: 700,
-                          color: '#25231f',
-                          lineHeight: 1.3,
-                        }}
-                      >
-                        {item.label}
-                      </span>
-                      <ChevronRight size={16} color="#9e9689" style={{ flexShrink: 0 }} />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-
-          {/* Footer Sign Out Action */}
-          <div style={{ marginTop: '4px', width: '100%' }}>
-            <button
-              type="button"
-              onClick={() => {
-                playCyberSound('click');
-                triggerHaptic();
-                onLogout();
-              }}
-              className="golden-os-signout-btn active-haptic"
-            >
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
-                <span className="golden-os-signout-icon">
-                  <LogOut size={16} />
+                <span
+                  className="golden-os-avatar"
+                  style={{
+                    background: item.iconBg,
+                    border: `1px solid ${item.iconBorder}`,
+                    color: item.iconColor,
+                  }}
+                >
+                  <Icon size={17} />
                 </span>
-                <span>Sign Out</span>
-              </span>
-              <span className="golden-os-signout-pill">End Session</span>
-            </button>
-          </div>
+                <span
+                  style={{
+                    flex: 1,
+                    minWidth: 0,
+                    textAlign: 'left',
+                    fontSize: '0.9rem',
+                    fontWeight: 700,
+                    color: '#25231f',
+                    lineHeight: 1.3,
+                  }}
+                >
+                  {item.label}
+                </span>
+                <ChevronRight size={16} color="#9e9689" style={{ flexShrink: 0 }} />
+              </button>
+            );
+          })}
         </div>
+      ))}
+
+      {/* Footer Sign Out Action */}
+      <div style={{ marginTop: '2px', width: '100%' }}>
+        <button
+          type="button"
+          onClick={() => {
+            playCyberSound('click');
+            triggerHaptic();
+            onLogout();
+          }}
+          className="golden-os-signout-btn active-haptic"
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '10px' }}>
+            <span className="golden-os-signout-icon">
+              <LogOut size={16} />
+            </span>
+            <span>Sign Out</span>
+          </span>
+          <span className="golden-os-signout-pill">End Session</span>
+        </button>
       </div>
     </div>
   );

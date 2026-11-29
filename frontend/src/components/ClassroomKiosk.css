@@ -1,15 +1,326 @@
-.class-kiosk {position:fixed;inset:0;z-index:99999;overflow:auto;background:#f8f5ee;color:#332c23;padding:clamp(10px,2vw,24px);box-sizing:border-box}
-.class-kiosk>header,.class-kiosk-body {max-width:1100px;margin:auto}
-.class-kiosk>header {display:flex;justify-content:space-between;align-items:center;padding:10px 0 16px}
-.class-kiosk h2,.class-kiosk h3 {color:#332c23!important;margin:0}
-.class-kiosk small,.class-kiosk label {font-weight:650;color:#775a2e}
-.class-kiosk button {min-height:44px;border:1px solid #d1bf9c;border-radius:10px;background:#fffaf0;color:#513d1d;padding:8px 14px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
-.class-kiosk-body {display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);align-items:center;gap:20px}
-.class-kiosk-preview {position:relative;aspect-ratio:4/3;background:#221e19;border-radius:16px;overflow:hidden}
-.class-kiosk .class-kiosk-preview video {position:absolute!important;inset:0;width:100%!important;height:100%!important;object-fit:cover;transform:scaleX(-1)}
-.class-kiosk-preview i {position:absolute;inset:12% 30%;border:2px solid #ecd5a2;border-radius:48%;pointer-events:none}
-.class-kiosk-body section {padding:16px;background:#fffdf7;border:1px solid #e5dbc7;border-radius:14px;overflow-wrap:anywhere}
-.class-kiosk-body p {margin:4px 0 12px}
-.class-kiosk-result {display:flex;gap:10px;background:#f3ead6;padding:12px;border-radius:10px;margin:14px 0}
-.class-kiosk form {display:grid;gap:8px}.class-kiosk input {min-height:44px;min-width:0;padding:8px}
-@media(max-width:720px){.class-kiosk-body{grid-template-columns:minmax(0,1fr);gap:10px}.class-kiosk-preview{max-height:48dvh}.class-kiosk-body section{padding:12px}}
+.class-kiosk {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 1.5vh, 18px);
+  padding: clamp(10px, 2vw, 22px);
+  padding-bottom: max(clamp(10px, 2vw, 22px), env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(165deg, #fcfaf5 0%, #f4ecda 100%);
+  color: #25231f;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.class-kiosk-header {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 10px 14px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid #dfd0ae;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(89, 64, 25, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.class-kiosk-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.class-kiosk-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #faf3e2;
+  border: 1px solid #dfc99a;
+  color: #785927;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.class-kiosk-header h2 {
+  margin: 0;
+  font-size: clamp(0.98rem, 2.2vw, 1.2rem);
+  font-weight: 800;
+  color: #25231f !important;
+  line-height: 1.2;
+}
+
+.class-kiosk-header small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #6b5b3e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.class-kiosk-exit-btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 11px;
+  border: 1px solid #d9c496;
+  background: #faf5ea;
+  color: #6e4e1c;
+  font-size: 0.82rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.class-kiosk-body {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(290px, 380px);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.class-kiosk-preview {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  background: #1c1813;
+  border-radius: 20px;
+  border: 1.5px solid #d7c39a;
+  box-shadow: 0 12px 30px rgba(58, 42, 16, 0.12);
+  overflow: hidden;
+}
+
+.class-kiosk-preview > video {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  transform: scaleX(-1);
+  display: block;
+}
+
+.class-kiosk-guide {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(44%, 230px);
+  aspect-ratio: 3 / 4;
+  max-height: 76%;
+  border: 2px solid rgba(236, 213, 162, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 100vmax rgba(18, 14, 9, 0.18);
+  pointer-events: none;
+}
+
+.class-kiosk-live-pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(25, 20, 14, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(236, 213, 162, 0.55);
+  color: #fffdf8 !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.class-kiosk-live-pill span {
+  color: #fffdf8 !important;
+}
+
+.class-kiosk-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+.class-kiosk-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: center;
+  gap: 12px;
+  min-width: 0;
+  background: transparent;
+}
+
+.class-kiosk-status {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid #dfd0ae;
+  box-shadow: 0 4px 16px rgba(89, 64, 25, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.class-kiosk-status.is-verified {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.class-kiosk-status.is-alert {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+
+.class-kiosk-status-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #faf3e2;
+  border: 1px solid #e1d0ab;
+  color: #785927;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.class-kiosk-status.is-verified .class-kiosk-status-icon {
+  background: #d1fae5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+
+.class-kiosk-status.is-alert .class-kiosk-status-icon {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.class-kiosk-status strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #25231f;
+  line-height: 1.25;
+}
+
+.class-kiosk-status span {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #5c4b30;
+  margin-top: 2px;
+}
+
+.class-kiosk-rfid-form {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid #dfd0ae;
+  box-shadow: 0 4px 16px rgba(89, 64, 25, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.class-kiosk-rfid-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #785927;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.class-kiosk .class-kiosk-rfid-form .class-kiosk-rfid-row {
+  display: flex !important;
+  flex-direction: row !important;
+  gap: 8px !important;
+  align-items: center !important;
+  width: 100% !important;
+}
+
+.class-kiosk .class-kiosk-rfid-form .class-kiosk-rfid-row > input {
+  flex: 1 1 0% !important;
+  width: 0 !important;
+  max-width: none !important;
+  min-width: 120px !important;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #d9c8a6;
+  background: #ffffff;
+  color: #25231f;
+  font-size: 0.88rem;
+  font-weight: 600;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.class-kiosk .class-kiosk-rfid-form .class-kiosk-rfid-row > button {
+  flex: 0 0 auto !important;
+  width: auto !important;
+  max-width: fit-content !important;
+  min-width: 96px !important;
+  min-height: 42px;
+  padding: 0 18px !important;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #8b6930 0%, #6d5021 100%);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.class-kiosk-rfid-row button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 820px) {
+  .class-kiosk-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+
+  .class-kiosk-preview {
+    min-height: 0;
+  }
+
+  .class-kiosk-panel {
+    gap: 8px;
+  }
+
+  .class-kiosk-status,
+  .class-kiosk-rfid-form {
+    padding: 11px 13px;
+  }
+}

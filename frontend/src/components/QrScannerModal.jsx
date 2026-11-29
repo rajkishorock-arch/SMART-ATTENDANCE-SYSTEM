@@ -168,22 +168,67 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
   return (
     <div className="qr-camera-overlay">
       <section className="qr-camera" role="dialog" aria-modal="true" aria-labelledby="qr-camera-title">
-        <header><ScanLine aria-hidden="true"/><h2 id="qr-camera-title">Scan student ID</h2>
-          {devices.length > 1 && <button type="button" disabled={opening} onClick={flip} aria-label="Flip camera" title="Flip camera"><SwitchCamera size={21} aria-hidden="true"/></button>}
-          <button onClick={onClose} aria-label="Close scanner"><X/></button></header>
+        <header className="qr-camera-header">
+          <div className="qr-camera-title-wrap">
+            <span className="qr-camera-badge-icon" aria-hidden="true">
+              <ScanLine size={18} />
+            </span>
+            <h2 id="qr-camera-title">Scan Student ID</h2>
+          </div>
+          <div className="qr-camera-actions">
+            {devices.length > 1 && (
+              <button
+                type="button"
+                disabled={opening}
+                onClick={flip}
+                aria-label="Flip camera"
+                title="Flip camera"
+              >
+                <SwitchCamera size={18} aria-hidden="true" />
+              </button>
+            )}
+            <button type="button" onClick={onClose} aria-label="Close scanner">
+              <X size={18} />
+            </button>
+          </div>
+        </header>
+
         <div className="qr-camera-preview">
-          <video ref={videoRef} autoPlay muted playsInline/>
-          <div className="qr-camera-guide" aria-hidden="true"/>
-          <canvas ref={canvasRef} hidden/>
+          <video ref={videoRef} autoPlay muted playsInline />
+          <div className="qr-camera-guide" aria-hidden="true" />
+          <canvas ref={canvasRef} hidden />
         </div>
+
         <div className="qr-camera-controls">
-          <div role="status"><strong>{errorMsg ? 'Camera unavailable' : opening ? 'Opening camera…' : statusText}</strong>
-          <p>{errorMsg || errorDetails || (successStudent ? [successStudent.name, successStudent.roll].join(' · ') :
-            isProcessing ? 'Checking attendance…' : 'Hold the student’s live QR code inside the frame.')}</p></div>
+          <div
+            className={`qr-camera-status-card ${successStudent ? 'is-verified' : (errorMsg || errorDetails) ? 'is-alert' : ''}`}
+            role="status"
+          >
+            <strong>
+              {errorMsg ? 'Camera Unavailable' : opening ? 'Opening Camera…' : statusText}
+            </strong>
+            <p>
+              {errorMsg || errorDetails || (successStudent
+                ? `${successStudent.name} · Roll ${successStudent.roll}`
+                : isProcessing
+                  ? 'Verifying check-in token…'
+                  : 'Align the student’s QR code inside the golden frame')}
+            </p>
+          </div>
+
+          {devices.length > 2 && (
+            <label className="qr-camera-picker">
+              <span>Camera</span>
+              <select value={camera} onChange={e => setActiveDeviceId(e.target.value)}>
+                {devices.map((device, index) => (
+                  <option key={device.deviceId} value={device.deviceId}>
+                    {device.label || 'Camera ' + (index + 1)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-        {devices.length > 2 && <label className="qr-camera-picker">Camera<select value={camera} onChange={e => setActiveDeviceId(e.target.value)}>
-          {devices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || 'Camera ' + (index + 1)}</option>)}
-        </select></label>}
       </section>
     </div>
   );

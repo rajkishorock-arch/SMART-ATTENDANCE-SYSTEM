@@ -5265,6 +5265,7 @@ export default function App() {
   const policyVersion = useRef(0);
   const policySaving = useRef(false);
   const [savingPolicy, setSavingPolicy] = useState(false);
+  const [checkingLockdownStatus, setCheckingLockdownStatus] = useState(false);
   const [scannerPolicyMessage, setScannerPolicyMessage] = useState('');
   const [policyMessage, setPolicyMessage] = useState('');
   useEffect(() => {
@@ -9181,18 +9182,6 @@ export default function App() {
                   </h1>
                 </div>
               </div>
-              <span style={{
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#dc2626',
-                fontSize: '0.68rem',
-                fontWeight: 800,
-                padding: '4px 10px',
-                borderRadius: '999px',
-                flexShrink: 0
-              }}>
-                LOCKED
-              </span>
             </div>
 
             <div className="golden-os-list-shell">
@@ -9214,11 +9203,27 @@ export default function App() {
               </div>
             </div>
 
-            {policyMessage && policyMessage !== 'Campus policy saved.' && (
-              <div className="feedback-banner success" role="status">
-                <span>{policyMessage}</span>
-              </div>
-            )}
+            {policyMessage && policyMessage !== 'Campus policy saved.' && (() => {
+              const isAlert = policyMessage.toLowerCase().includes('still locked') ||
+                policyMessage.toLowerCase().includes('unable') ||
+                policyMessage.toLowerCase().includes('error');
+              return (
+                <div
+                  role="status"
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: '10px',
+                    fontSize: '0.8rem',
+                    fontWeight: 700,
+                    background: isAlert ? '#fef2f2' : '#faf5ea',
+                    border: `1px solid ${isAlert ? '#fecaca' : '#e4d8bd'}`,
+                    color: isAlert ? '#b91c1c' : '#6e4e1c',
+                  }}
+                >
+                  {policyMessage}
+                </div>
+              );
+            })()}
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {userRole === 'admin' && (
@@ -9226,7 +9231,7 @@ export default function App() {
                   type="button"
                   className="golden-os-primary-action"
                   style={{ width: '100%', justifyContent: 'center' }}
-                  disabled={savingPolicy}
+                  disabled={savingPolicy || checkingLockdownStatus}
                   onClick={() => {
                     playCyberSound('click');
                     saveCampusPolicy({ locked: false });
@@ -9240,23 +9245,44 @@ export default function App() {
                 <button
                   type="button"
                   className="golden-os-feedback-filter-btn"
-                  style={{ flex: 1, justifyContent: 'center', padding: '10px 12px' }}
+                  style={{ flex: 1, justifyContent: 'center', padding: '10px 12px', opacity: checkingLockdownStatus ? 0.7 : 1 }}
+                  disabled={checkingLockdownStatus || savingPolicy}
                   onClick={async () => {
                     playCyberSound('click');
+                    if (isDemoMode) {
+                      setPolicyMessage('Campus is still locked by administrator.');
+                      return;
+                    }
+                    setCheckingLockdownStatus(true);
+                    setPolicyMessage('Checking campus status…');
                     try {
                       const res = await fetch(`${API_BASE_URL}/settings/campus-policy`, {
                         headers: { Authorization: `Bearer ${token}` },
                         cache: 'no-store'
                       });
-                      if (res.ok) {
-                        const pol = await res.json();
-                        setLockdownActive(Boolean(pol?.locked));
-                        if (!pol?.locked) setPolicyMessage('');
+                      if (!res.ok) {
+                        setPolicyMessage(`Unable to check campus status (HTTP ${res.status}).`);
+                        return;
                       }
-                    } catch { /* ignore */ }
+                      const pol = await res.json().catch(() => null);
+                      const stillLocked = Boolean(pol?.locked);
+                      setLockdownActive(stillLocked);
+                      if ('allow_sunday_attendance' in (pol || {})) {
+                        setAllowSundayAttendance(Boolean(pol.allow_sunday_attendance));
+                      }
+                      if (stillLocked) {
+                        setPolicyMessage('Campus is still locked by administrator.');
+                      } else {
+                        setPolicyMessage('');
+                      }
+                    } catch {
+                      setPolicyMessage('Unable to reach server. Please check connection and retry.');
+                    } finally {
+                      setCheckingLockdownStatus(false);
+                    }
                   }}
                 >
-                  Check Status
+                  {checkingLockdownStatus ? 'Checking…' : 'Check Status'}
                 </button>
                 <button
                   type="button"
@@ -9822,14 +9848,8 @@ export default function App() {
               </div>
             )}
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ color: '#2b2112', fontSize: '0.84rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.2 }}>
+              <div style={{ color: '#2b2112', fontSize: '0.88rem', fontWeight: 700, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', lineHeight: 1.25 }}>
                 {currentUser.name || currentUser.email}
-              </div>
-              <div style={{ color: '#786240', fontSize: '0.7rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px' }}>
-                <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: '#16a34a', display: 'inline-block', flexShrink: 0 }} />
-                <span style={{ textTransform: 'capitalize' }}>{currentUser.role || 'Member'}</span>
-                <span style={{ color: '#b5a27e' }}>•</span>
-                <span style={{ color: '#8c672a' }}>v{APP_VERSION}</span>
               </div>
             </div>
             <ChevronRight size={14} style={{ color: '#9e8a64', flexShrink: 0 }} />
