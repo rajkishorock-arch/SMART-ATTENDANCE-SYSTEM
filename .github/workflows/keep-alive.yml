@@ -1,19 +1,29 @@
-name: Keep Render Backend Alive
+name: Keep Backend Services Alive
 
 on:
   schedule:
-    # Runs every 10 minutes to prevent Render free-tier inactivity sleep (15-min limit)
+    # Runs every 10 minutes to keep Render awake and prevent Hugging Face 48h sleep
     - cron: '*/10 * * * *'
-  workflow_dispatch: # Allows manual trigger from GitHub Actions dashboard
+  workflow_dispatch:
 
 jobs:
   keep-alive:
-    name: Ping Render Backend
+    name: Ping Active Backends
     runs-on: ubuntu-latest
     steps:
-      - name: Check Render wake endpoint
+      - name: Ping Render wake endpoint
         run: |
           curl --fail --silent --show-error --max-time 90 \
-            --output ping.json --write-out 'HTTP %{http_code} after %{time_total}s\n' \
+            --output ping.json --write-out 'Render HTTP %{http_code} after %{time_total}s\n' \
             https://smart-attendance-system-1-mvwa.onrender.com/api/v1/health/ping
           jq -e '.ok == true' ping.json
+
+      - name: Ping Hugging Face Space wake endpoint (when configured)
+        if: ${{ vars.HF_SPACE_URL != '' }}
+        env:
+          HF_SPACE_URL: ${{ vars.HF_SPACE_URL }}
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            --output hf_ping.json --write-out 'HF HTTP %{http_code} after %{time_total}s\n' \
+            "${HF_SPACE_URL%/}/api/v1/health/ping"
+          jq -e '.ok == true' hf_ping.json
