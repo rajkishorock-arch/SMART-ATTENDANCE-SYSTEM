@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Trash2, Plus, Search, ChevronRight, AlertCircle, CheckCircle2, BookOpen, Calendar, UserPlus, Pencil, Clock, Coffee } from 'lucide-react';
+import { Trash2, Plus, Search, ChevronRight, AlertCircle, CheckCircle2, BookOpen, Calendar, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
-import { WEEKDAYS_7, formatScheduleTime12h, sortSchedulesChronological } from '../../utils/scheduleUtils';
+import { WEEKDAYS_7 } from '../../utils/scheduleUtils';
+import WeeklyTimetableGrid from '../WeeklyTimetableGrid';
 
 const getInitials = (name, fallback = 'TR') => {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -59,7 +60,6 @@ export default function TeachersDirectoryView({
 
   const [localSubTab, setLocalSubTab] = useState('directory');
   const [search, setSearch] = useState('');
-  const [selectedScheduleDay, setSelectedScheduleDay] = useState('All');
   const [deletingScheduleId, setDeletingScheduleId] = useState(null);
 
   // Sub-views stay strictly collapsed until user taps "+ Register ..." or opens a specific row
@@ -983,324 +983,122 @@ export default function TeachersDirectoryView({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end' }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (setScheduleError) setScheduleError('');
-                        if (setScheduleSuccess) setScheduleSuccess('');
-                        backToTimetable();
-                      }}
-                      className="golden-os-feedback-filter-btn"
-                      style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isSubmittingSchedule}
-                      className="golden-os-primary-action"
-                      style={{ width: 'auto', padding: '10px 20px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700 }}
-                    >
-                      <span>
-                        {isSubmittingSchedule
-                          ? 'Saving...'
-                          : newSchedule?.id
-                            ? 'Update Schedule'
-                            : 'Save Schedule'}
-                      </span>
-                    </button>
+                  <div style={{ display: 'flex', gap: '10px', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+                    <div>
+                      {newSchedule?.id && handleDeleteSchedule && (
+                        <button
+                          type="button"
+                          disabled={Boolean(deletingScheduleId) || isSubmittingSchedule}
+                          onClick={async () => {
+                            playCyberSound('click');
+                            setDeletingScheduleId(newSchedule.id);
+                            try {
+                              const ok = await handleDeleteSchedule(newSchedule.id);
+                              if (ok) backToTimetable();
+                            } finally {
+                              setDeletingScheduleId(null);
+                            }
+                          }}
+                          style={{
+                            padding: '10px 14px',
+                            borderRadius: '10px',
+                            border: '1px solid #fecaca',
+                            background: '#fef2f2',
+                            color: '#dc2626',
+                            fontSize: '0.84rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px'
+                          }}
+                        >
+                          <Trash2 size={15} />
+                          <span>{deletingScheduleId ? 'Deleting...' : 'Delete Slot'}</span>
+                        </button>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', gap: '10px', marginLeft: 'auto' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (setScheduleError) setScheduleError('');
+                          if (setScheduleSuccess) setScheduleSuccess('');
+                          backToTimetable();
+                        }}
+                        className="golden-os-feedback-filter-btn"
+                        style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={isSubmittingSchedule}
+                        className="golden-os-primary-action"
+                        style={{ width: 'auto', padding: '10px 20px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700 }}
+                      >
+                        <span>
+                          {isSubmittingSchedule
+                            ? 'Saving...'
+                            : newSchedule?.id
+                              ? 'Update Schedule'
+                              : 'Save Schedule'}
+                        </span>
+                      </button>
+                    </div>
                   </div>
                 </form>
               </div>
             </div>
-          ) : (() => {
-            const orderedSchedules = sortSchedulesChronological(schedules);
-            const visibleDays = selectedScheduleDay === 'All' ? WEEKDAYS_7 : [selectedScheduleDay];
-
-            return (
-              <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                  <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#2b2112', margin: 0 }}>
-                    Weekly Class Schedule
-                  </h3>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      handleCellClick(
-                        selectedScheduleDay === 'All' ? 'Monday' : selectedScheduleDay,
-                        '10:00',
-                        '11:00'
-                      );
-                      setShowScheduleForm(true);
-                    }}
-                    className="golden-os-primary-action"
-                    style={{ width: 'auto', padding: '9px 15px', borderRadius: '10px', fontSize: '0.82rem', gap: '6px' }}
-                  >
-                    <Plus size={15} />
-                    <span>New Schedule</span>
-                  </button>
-                </div>
-
-                {scheduleError && (
-                  <div className="feedback-banner is-error">
-                    <AlertCircle size={16} />
-                    <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{scheduleError}</span>
-                  </div>
-                )}
-                {scheduleSuccess && (
-                  <div className="feedback-banner is-success">
-                    <CheckCircle2 size={16} />
-                    <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{scheduleSuccess}</span>
-                  </div>
-                )}
-
-                {/* 7-Day Filter Strip (Mon - Sun + All) */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', paddingBottom: '2px' }}>
-                  {['All', ...WEEKDAYS_7].map(dayKey => {
-                    const isSelected = selectedScheduleDay === dayKey;
-                    const count = dayKey === 'All'
-                      ? orderedSchedules.length
-                      : orderedSchedules.filter(s => String(s.day_of_week || '').toLowerCase() === dayKey.toLowerCase()).length;
-                    return (
-                      <button
-                        key={dayKey}
-                        type="button"
-                        onClick={() => {
-                          playCyberSound('click');
-                          setSelectedScheduleDay(dayKey);
-                        }}
-                        style={{
-                          padding: '6px 11px',
-                          borderRadius: '999px',
-                          fontSize: '0.75rem',
-                          fontWeight: 700,
-                          whiteSpace: 'nowrap',
-                          cursor: 'pointer',
-                          border: isSelected ? '1px solid #6e4e1c' : '1px solid #dfd1b1',
-                          background: isSelected ? 'linear-gradient(135deg, #8b6930 0%, #6d5021 100%)' : '#faf5ea',
-                          color: isSelected ? '#ffffff' : '#5a431b',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '5px',
-                          flexShrink: 0
-                        }}
-                      >
-                        <span>{dayKey === 'All' ? 'All Days' : dayKey.slice(0, 3).toUpperCase()}</span>
-                        {count > 0 && (
-                          <span style={{
-                            fontSize: '0.65rem',
-                            fontWeight: 800,
-                            padding: '1px 6px',
-                            borderRadius: '999px',
-                            background: isSelected ? 'rgba(255,255,255,0.22)' : '#eadbc0',
-                            color: isSelected ? '#ffffff' : '#6e4e1c'
-                          }}>
-                            {count}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Organized 7-Day Golden Gate List */}
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {visibleDays.map(day => {
-                    const daySlots = orderedSchedules.filter(
-                      sch => String(sch.day_of_week || '').toLowerCase() === day.toLowerCase()
-                    );
-                    return (
-                      <div
-                        key={day}
-                        style={{
-                          border: '1px solid #e5dac1',
-                          borderRadius: '14px',
-                          background: '#fffdf8',
-                          overflow: 'hidden'
-                        }}
-                      >
-                        <div style={{
-                          padding: '10px 14px',
-                          background: day === 'Sunday' ? '#faf5ea' : '#f8f2e4',
-                          borderBottom: daySlots.length > 0 ? '1px solid #e7dac0' : 'none',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: '8px'
-                        }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                            <span style={{ fontWeight: 800, fontSize: '0.86rem', color: '#2b2112' }}>{day}</span>
-                            <span style={{
-                              fontSize: '0.68rem',
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: '999px',
-                              background: daySlots.length > 0 ? '#ecfdf5' : '#f4f0e8',
-                              color: daySlots.length > 0 ? '#047857' : '#6b5b3e',
-                              border: `1px solid ${daySlots.length > 0 ? '#a7f3d0' : '#dfd4be'}`
-                            }}>
-                              {daySlots.length > 0 ? `${daySlots.length} slot${daySlots.length > 1 ? 's' : ''}` : (day === 'Sunday' ? 'Weekly Holiday' : 'No slots')}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              handleCellClick(day, '10:00', '11:00');
-                              setShowScheduleForm(true);
-                            }}
-                            style={{
-                              background: 'transparent',
-                              border: 'none',
-                              color: '#785927',
-                              fontSize: '0.75rem',
-                              fontWeight: 800,
-                              cursor: 'pointer',
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                              padding: '3px 6px'
-                            }}
-                          >
-                            <Plus size={13} />
-                            <span>Add</span>
-                          </button>
-                        </div>
-
-                        {daySlots.length > 0 && (
-                          <div style={{ display: 'flex', flexDirection: 'column' }}>
-                            {daySlots.map((sch, idx) => {
-                              const isRecess = (sch.slot_type || 'class') === 'recess' || !sch.subject_id;
-                              const sub = !isRecess ? subjects.find(s => s.id === sch.subject_id) : null;
-                              const teacher = !isRecess ? teachers.find(t => t.id === sub?.teacher_id) : null;
-                              const primaryTitle = isRecess
-                                ? (sch.title || sch.subject_name || 'Recess / Break')
-                                : (sch.subject_name || sub?.name || 'Class Session');
-                              const subCode = isRecess ? 'RECESS' : (sch.subject_code || sub?.code || 'SUB');
-                              const facultyName = sch.teacher_name || teacher?.name;
-
-                              return (
-                                <div
-                                  key={sch.id}
-                                  style={{
-                                    padding: '12px 14px',
-                                    borderBottom: idx < daySlots.length - 1 ? '1px solid #f0e7d5' : 'none',
-                                    background: isRecess ? '#fffaf0' : '#ffffff',
-                                    display: 'flex',
-                                    flexDirection: 'column',
-                                    gap: '7px'
-                                  }}
-                                >
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap', minWidth: 0 }}>
-                                      <span style={{
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '5px',
-                                        padding: '4px 9px',
-                                        borderRadius: '8px',
-                                        background: isRecess ? '#fef3c7' : '#faf5ea',
-                                        border: `1px solid ${isRecess ? '#fde68a' : '#dfd1b1'}`,
-                                        color: isRecess ? '#92400e' : '#6e4e1c',
-                                        fontSize: '0.73rem',
-                                        fontWeight: 800,
-                                        whiteSpace: 'nowrap'
-                                      }}>
-                                        {isRecess ? <Coffee size={13} /> : <Clock size={13} />}
-                                        <span>{formatScheduleTime12h(sch.start_time)} – {formatScheduleTime12h(sch.end_time)}</span>
-                                      </span>
-                                      <span style={{
-                                        fontSize: '0.68rem',
-                                        fontWeight: 800,
-                                        padding: '2px 7px',
-                                        borderRadius: '6px',
-                                        background: isRecess ? '#fde68a' : '#f1e6cf',
-                                        color: isRecess ? '#78350f' : '#6e4e1c',
-                                        whiteSpace: 'nowrap'
-                                      }}>
-                                        {subCode}
-                                      </span>
-                                    </div>
-
-                                    <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                                      <button
-                                        type="button"
-                                        aria-label={`Edit ${primaryTitle}`}
-                                        onClick={() => {
-                                          handleCellClick(sch.day_of_week, sch.start_time, sch.end_time, sch);
-                                          setShowScheduleForm(true);
-                                        }}
-                                        style={{
-                                          padding: '5px 10px',
-                                          borderRadius: '8px',
-                                          border: '1px solid #dfd1b1',
-                                          background: '#faf5ea',
-                                          color: '#6e4e1c',
-                                          fontSize: '0.72rem',
-                                          fontWeight: 700,
-                                          cursor: 'pointer',
-                                          display: 'inline-flex',
-                                          alignItems: 'center',
-                                          gap: '4px'
-                                        }}
-                                      >
-                                        <Pencil size={12} />
-                                        <span>Edit</span>
-                                      </button>
-                                      {handleDeleteSchedule && (
-                                        <button
-                                          type="button"
-                                          aria-label={`Delete ${primaryTitle}`}
-                                          disabled={deletingScheduleId === sch.id}
-                                          onClick={async () => {
-                                            playCyberSound('click');
-                                            setDeletingScheduleId(sch.id);
-                                            try {
-                                              await handleDeleteSchedule(sch.id);
-                                            } finally {
-                                              setDeletingScheduleId(null);
-                                            }
-                                          }}
-                                          style={{
-                                            padding: '5px 8px',
-                                            borderRadius: '8px',
-                                            border: '1px solid #fecaca',
-                                            background: '#fef2f2',
-                                            color: '#dc2626',
-                                            cursor: 'pointer',
-                                            display: 'inline-flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center'
-                                          }}
-                                        >
-                                          <Trash2 size={13} />
-                                        </button>
-                                      )}
-                                    </div>
-                                  </div>
-
-                                  <div style={{ minWidth: 0 }}>
-                                    <div style={{ fontWeight: 700, fontSize: '0.92rem', color: '#25231f', lineHeight: 1.3 }}>
-                                      {primaryTitle}
-                                    </div>
-                                    {!isRecess && (facultyName || sch.department || sub?.department) && (
-                                      <div style={{ fontSize: '0.75rem', color: '#6b5b3e', marginTop: '2px' }}>
-                                        {[facultyName, sch.department || sub?.department].filter(Boolean).join(' · ')}
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
+          ) : (
+            <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#2b2112', margin: 0 }}>
+                  Weekly Class Schedule
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleCellClick('Monday', '10:00', '11:00');
+                    setShowScheduleForm(true);
+                  }}
+                  className="golden-os-primary-action"
+                  style={{ width: 'auto', padding: '9px 15px', borderRadius: '10px', fontSize: '0.82rem', gap: '6px' }}
+                >
+                  <Plus size={15} />
+                  <span>New Schedule</span>
+                </button>
               </div>
-            );
-          })()}
+
+              {scheduleError && (
+                <div className="feedback-banner is-error">
+                  <AlertCircle size={16} />
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{scheduleError}</span>
+                </div>
+              )}
+              {scheduleSuccess && (
+                <div className="feedback-banner is-success">
+                  <CheckCircle2 size={16} />
+                  <span style={{ fontSize: '0.84rem', fontWeight: 600 }}>{scheduleSuccess}</span>
+                </div>
+              )}
+
+              <WeeklyTimetableGrid
+                editable
+                schedules={schedules}
+                subjects={subjects}
+                teachers={teachers}
+                onSelectEmptyCell={(day, st, et) => {
+                  handleCellClick(day, st, et);
+                  setShowScheduleForm(true);
+                }}
+                onSelectScheduleCell={(sch) => {
+                  handleCellClick(sch.day_of_week, sch.start_time, sch.end_time, sch);
+                  setShowScheduleForm(true);
+                }}
+              />
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -156,4 +156,4 @@ class CampusSecurityPolicy(Base):
     confidence_filter = Column(Boolean, nullable=False, default=False)
     similarity = Column(Float, nullable=False, default=0.92)
     blink_ear = Column(Float, nullable=False, default=0.20)
-    allow_sunday_attendance = Column(Boolean, nullable=False, default=False)
+    allow_sunday_attendance = Column(Boolean, nullable=True, default=False)

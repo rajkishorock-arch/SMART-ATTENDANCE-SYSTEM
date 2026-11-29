@@ -257,6 +257,9 @@ def update_schema():
         safe_add_column('institutions', 'student_limit', 'INT DEFAULT 500')
         safe_add_column('users', 'department', 'VARCHAR(100) NULL')
         safe_add_column('users', 'is_department_head', 'BOOLEAN DEFAULT FALSE')
+        safe_add_column('campus_security_policies', 'allow_sunday_attendance', 'BOOLEAN DEFAULT FALSE')
+        safe_add_column('schedules', 'slot_type', "VARCHAR(20) DEFAULT 'class'")
+        safe_add_column('schedules', 'title', 'VARCHAR(100) NULL')
 
         # Audit logs production columns
         safe_add_column('audit_logs', 'role', 'VARCHAR(50) NULL')
