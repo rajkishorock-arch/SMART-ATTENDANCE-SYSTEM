@@ -6,8 +6,7 @@ import {
   Download,
   Save,
   ChevronRight,
-  CheckCircle2,
-  Sliders
+  CheckCircle2
 } from 'lucide-react';
 
 export default function AdvancedBiometricSettings({
@@ -309,14 +308,7 @@ export default function AdvancedBiometricSettings({
   return (
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div className="golden-os-inset-card" style={{ padding: '10px 14px', display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
-            <Sliders size={15} color="#785927" style={{ flexShrink: 0 }} />
-            <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              Confidence: {biometricConfidenceFilterEnabled ? `${(biometricMatchThreshold * 100).toFixed(0)}%` : 'Off'} • EAR: {antiSpoofingThreshold.toFixed(2)} • {livenessBypass ? 'Instant' : 'Strict'}
-            </span>
-          </div>
-
+        <div className="golden-os-body">
           <div className="golden-os-list-shell">
             <button
               type="button"
@@ -326,13 +318,8 @@ export default function AdvancedBiometricSettings({
               <span className="golden-os-avatar" style={{ background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#059669' }}>
                 <ScanFace size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  Face Match Threshold
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Minimum cosine similarity score &amp; confidence filter
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                Face Match Threshold
               </span>
               <span style={{
                 background: biometricConfidenceFilterEnabled ? '#ecfdf5' : '#f4f0e8',
@@ -356,13 +343,8 @@ export default function AdvancedBiometricSettings({
               <span className="golden-os-avatar" style={{ background: '#faf5ea', border: '1px solid #dfcfaf', color: '#785927' }}>
                 <Eye size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  Liveness &amp; Blink Verification
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Anti-spoofing eye-blink gate &amp; EAR sensitivity
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                Liveness &amp; Blink Verification
               </span>
               <span style={{
                 background: livenessBypass ? '#fffbeb' : '#ecfdf5',
@@ -386,17 +368,12 @@ export default function AdvancedBiometricSettings({
               <span className="golden-os-avatar" style={{ background: '#f5f3ff', border: '1px solid #ddd6fe', color: '#7c3aed' }}>
                 <Cpu size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  AI Copilot &amp; Diagnostics
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Analysis mode, log verbosity &amp; JSON export
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                AI Copilot &amp; Diagnostics
               </span>
               <span style={{
                 background: '#f5f3ff',
-                border: '1px solid #ddd6fe',
+                border: `1px solid #ddd6fe`,
                 color: '#7c3aed',
                 fontSize: '0.7rem',
                 fontWeight: 800,

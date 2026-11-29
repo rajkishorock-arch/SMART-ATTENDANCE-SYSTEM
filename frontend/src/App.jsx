@@ -9034,21 +9034,142 @@ export default function App() {
 
   if (token && lockdownActive) {
     return (
-      <main className="campus-pause">
-        <section className="campus-pause-card" aria-labelledby="pause-heading">
-          <span className="campus-pause-seal" aria-hidden="true"><ShieldCheck size={32} /></span>
-          <div role="status">
-            <h1 id="pause-heading">Campus access paused</h1>
-            <p>Lockdown is active. Access will resume automatically when your administrator restores it.</p>
+      <main
+        className="campus-pause"
+        style={{
+          minHeight: '100dvh',
+          width: '100%',
+          background: 'linear-gradient(155deg, #fbf8f1 0%, #f3ecdc 55%, #f9f6ef 100%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '20px 14px',
+          boxSizing: 'border-box'
+        }}
+      >
+        <section
+          className="golden-os-window"
+          aria-labelledby="pause-heading"
+          style={{
+            width: '100%',
+            maxWidth: '430px',
+            borderRadius: '22px',
+            border: '1px solid #dfd4be',
+            boxShadow: '0 22px 48px rgba(72, 56, 26, 0.10)',
+            overflow: 'hidden'
+          }}
+        >
+          <div className="golden-os-body" style={{ padding: '24px 20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                <span style={{
+                  width: '40px',
+                  height: '40px',
+                  borderRadius: '12px',
+                  background: '#fef2f2',
+                  border: '1px solid #fecaca',
+                  color: '#dc2626',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0
+                }} aria-hidden="true">
+                  <ShieldAlert size={20} />
+                </span>
+                <div>
+                  <h1 id="pause-heading" style={{ margin: 0, fontSize: '1.22rem', fontWeight: 800, color: '#25231f', lineHeight: 1.2 }}>
+                    Campus Access Paused
+                  </h1>
+                </div>
+              </div>
+              <span style={{
+                background: '#fef2f2',
+                border: '1px solid #fecaca',
+                color: '#dc2626',
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                padding: '4px 10px',
+                borderRadius: '999px',
+                flexShrink: 0
+              }}>
+                LOCKED
+              </span>
+            </div>
+
+            <div className="golden-os-list-shell">
+              <div className="golden-os-list-row" style={{ cursor: 'default' }}>
+                <span style={{ color: '#696358', fontSize: '0.82rem' }}>Live Scanners</span>
+                <strong style={{ color: '#dc2626', fontSize: '0.82rem' }}>Suspended</strong>
+              </div>
+              <div className="golden-os-list-row" style={{ cursor: 'default' }}>
+                <span style={{ color: '#696358', fontSize: '0.82rem' }}>Account</span>
+                <strong style={{ color: '#25231f', fontSize: '0.82rem', textTransform: 'capitalize' }}>
+                  {currentUser?.name || currentUser?.email || userRole}
+                </strong>
+              </div>
+              <div className="golden-os-list-row" style={{ cursor: 'default' }}>
+                <span style={{ color: '#696358', fontSize: '0.82rem' }}>Campus</span>
+                <strong style={{ color: '#785927', fontSize: '0.82rem' }}>
+                  {currentUser?.institution_name || tenantBranding?.name || 'Smart Attendance'}
+                </strong>
+              </div>
+            </div>
+
+            {policyMessage && policyMessage !== 'Campus policy saved.' && (
+              <div className="feedback-banner success" role="status">
+                <span>{policyMessage}</span>
+              </div>
+            )}
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+              {userRole === 'admin' && (
+                <button
+                  type="button"
+                  className="golden-os-primary-action"
+                  style={{ width: '100%', justifyContent: 'center' }}
+                  disabled={savingPolicy}
+                  onClick={() => {
+                    playCyberSound('click');
+                    saveCampusPolicy({ locked: false });
+                  }}
+                >
+                  {savingPolicy ? 'Restoring access…' : 'Restore Campus Access'}
+                </button>
+              )}
+
+              <div style={{ display: 'flex', gap: '10px' }}>
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  style={{ flex: 1, justifyContent: 'center', padding: '10px 12px' }}
+                  onClick={async () => {
+                    playCyberSound('click');
+                    try {
+                      const res = await fetch(`${API_BASE_URL}/settings/campus-policy`, {
+                        headers: { Authorization: `Bearer ${token}` },
+                        cache: 'no-store'
+                      });
+                      if (res.ok) {
+                        const pol = await res.json();
+                        setLockdownActive(Boolean(pol?.locked));
+                        if (!pol?.locked) setPolicyMessage('');
+                      }
+                    } catch { /* ignore */ }
+                  }}
+                >
+                  Check Status
+                </button>
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  style={{ flex: 1, justifyContent: 'center', padding: '10px 12px', color: '#dc2626', borderColor: '#fecaca', background: '#fef2f2' }}
+                  onClick={() => handleLogout()}
+                >
+                  Sign Out
+                </button>
+              </div>
+            </div>
           </div>
-          {userRole === 'admin' && (
-            <button type="button" disabled={savingPolicy} onClick={() => saveCampusPolicy({locked:false})}>
-              {savingPolicy ? 'Restoring access…' : 'Restore campus access'}
-            </button>
-          )}
-          {policyMessage && policyMessage !== 'Campus policy saved.' && (
-            <p role="status">{policyMessage}</p>
-          )}
         </section>
       </main>
     );
@@ -10113,48 +10234,6 @@ export default function App() {
                   {activeTab === 'notifications' && (notificationRoute === 'preferences' ? 'Notification Preferences' : 'Notifications')}
                   {(activeTab === 'control' || activeTab === 'all-features') && 'Control Center'}
                 </h1>
-                {userRole !== 'student' && userRole !== 'teacher' && !['disputes', 'face-review', 'broadcast', 'logs', 'session-history', 'calendar', 'reports', 'student-profile', 'about', 'ai-assistant', 'notifications', 'devices', 'interventions', 'lms', 'payroll', 'attendance', 'manual-register', 'control', 'all-features'].includes(activeTab) && !(activeTab === 'settings' && (!activeSubSetting || settingsDetailRoute?.sub === activeSubSetting || ['departments', 'leave_management', 'multitenant', 'admins', 'geofencing', 'advanced', 'profile', 'app_version', 'release_updates'].includes(activeSubSetting))) && (
-                  <p style={{ color: '#696358', fontSize: '0.84rem', fontWeight: 500, margin: '4px 0 0', lineHeight: 1.4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {activeTab === 'dashboard' && (() => {
-                      if (activeDashboardSubTab) return 'Detailed analytics and operational telemetry';
-                      return 'Real-time attendance overview and telemetry';
-                    })()}
-                    {activeTab === 'students' && 'Registered students and face enrollments'}
-                    {activeTab === 'teachers' && 'Faculty directory and subject timetables'}
-                    {activeTab === 'logs' && 'Daily scan registers and export logs'}
-                    {activeTab === 'attendance' && 'Face scan, manual register, ID card & kiosk check-in'}
-                    {activeTab === 'reports' && 'Shortage defaulters, exports, and alerts'}
-                    {activeTab === 'session-history' && 'Class-wise daily session registers'}
-                    {activeTab === 'disputes' && 'Student disputes and attendance corrections'}
-                    {activeTab === 'face-review' && 'Low-confidence face detection review'}
-                    {activeTab === 'calendar' && 'Campus schedule, holidays, and events'}
-                    {activeTab === 'devices' && 'Hardware kiosks and camera sensors'}
-                    {activeTab === 'interventions' && 'Shortage alerts and counseling workflows'}
-                    {activeTab === 'lms' && 'Canvas, Moodle, and ERP roster sync'}
-                    {activeTab === 'payroll' && 'Staff punches, hours, and disbursements'}
-                    {activeTab === 'broadcast' && 'Official circulars, announcements, and downloadable certified PDF circulars'}
-                    {activeTab === 'student-attendance' && 'Attendance progress and subject breakdown'}
-                    {activeTab === 'student-profile' && 'Personal profile and account credentials'}
-                    {activeTab === 'settings' && (() => {
-                      if (!activeSubSetting) return 'Security, biometrics, and administration';
-                      const subDescs = {
-                        geofencing: 'Perimeter boundaries, Wi-Fi subnet gates & emergency lockdown',
-                        advanced: 'Biometrics, liveness detection, and anti-spoofing parameters',
-                        profile: 'Personal profile, security credentials, and preferences',
-                        admins: 'Manage administrative staff, teachers, and system access',
-                        departments: 'Academic departments, faculties, and degree branches',
-                        leave_management: 'Student leave applications, approvals, and history',
-                        app_version: 'Application version, release telemetry, and system updates',
-                        multitenant: 'Tenant registry and campus multi-institution management',
-                        release_updates: 'Software release pipeline and version changelogs',
-                        features_folder: 'Enterprise modules and extended system tools'
-                      };
-                      return subDescs[activeSubSetting] || 'Configure security, perimeter, and preferences';
-                    })()}
-                    {activeTab === 'ai-assistant' && 'Campus AI assistant for queries and actions'}
-                    {(activeTab === 'control' || activeTab === 'all-features') && 'All campus operations, services, and system utilities'}
-                  </p>
-                )}
               </div>
             </div>
 

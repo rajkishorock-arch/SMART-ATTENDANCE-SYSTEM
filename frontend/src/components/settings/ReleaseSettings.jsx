@@ -564,15 +564,6 @@ export default function ReleaseSettings({
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Status Strip */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
-            <span>App: <strong style={{ color: '#25231f' }}>v{APP_VERSION}</strong></span>
-            <span>• Published: <strong style={{ color: '#059669' }}>{activeReleaseVersion ? `v${activeReleaseVersion}` : `v${APP_VERSION}`}</strong></span>
-            <span style={{ color: currentUpdateActive ? '#059669' : '#696358' }}>
-              • {currentUpdateActive ? 'Banner Live' : 'Banner Hidden'}
-            </span>
-          </div>
-
           <div className="golden-os-list-shell">
             <button
               type="button"

@@ -19,8 +19,7 @@ export default function SettingsDirectoryHub({
   currentUser,
   getActiveTenantSlug,
   fetchAdminLeaves,
-  adminLeaveRequests = [],
-  appVersion = '1.0.18'
+  adminLeaveRequests = []
 }) {
   const activeTenantSlug = getActiveTenantSlug ? getActiveTenantSlug() : getTenantSlugUtil();
   const pendingLeavesCount = (adminLeaveRequests || []).filter(r => r?.status === 'Pending').length;
@@ -156,10 +155,6 @@ export default function SettingsDirectoryHub({
           iconColor: '#684c20',
           iconBg: '#faf5ea',
           iconBorder: '#dfcfaf',
-          badge: `v${appVersion}`,
-          badgeBg: '#faf5ea',
-          badgeColor: '#684c20',
-          badgeBorder: '#dfcfaf',
           visible: true,
           onClick: () => {
             setActiveSubSetting('app_version');

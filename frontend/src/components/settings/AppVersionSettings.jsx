@@ -157,16 +157,6 @@ export default function AppVersionSettings({
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Status Strip */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#58534a' }}>
-              Version <strong style={{ color: '#25231f' }}>v{APP_VERSION}</strong> •{' '}
-              <span style={{ color: hasPendingManualRelease ? '#d97706' : '#059669' }}>
-                {hasPendingManualRelease ? `Release v${serverLatestVersion} Ready` : 'Synced'}
-              </span>
-            </div>
-          </div>
-
           <div className="golden-os-list-shell">
             <button
               type="button"

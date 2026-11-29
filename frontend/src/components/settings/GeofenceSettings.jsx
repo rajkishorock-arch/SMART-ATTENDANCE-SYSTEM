@@ -6,7 +6,6 @@ import {
   Crosshair,
   Save,
   ChevronRight,
-  ShieldCheck,
   Lock,
   Unlock,
   CheckCircle2,
@@ -346,16 +345,7 @@ export default function GeofenceSettings({
   return (
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          <div className="golden-os-inset-card" style={{ padding: '10px 14px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontWeight: 700, color: '#25231f' }}>
-              <ShieldCheck size={16} color={lockdownActive ? '#dc2626' : '#785927'} />
-              <span>
-                {lockdownActive ? 'Lockdown Active' : 'Perimeter Normal'} • GPS {settingsGeoEnabled ? `${settingsRadius || 200}m` : 'Off'} • IP {settingsIpEnabled ? 'Active' : 'Off'}
-              </span>
-            </div>
-          </div>
-
+        <div className="golden-os-body">
           <div className="golden-os-list-shell">
             <button
               type="button"
@@ -365,13 +355,8 @@ export default function GeofenceSettings({
               <span className="golden-os-avatar" style={{ background: '#faf5ea', border: '1px solid #dfcfaf', color: '#785927' }}>
                 <MapPin size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  GPS Geofence Boundary
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Restrict check-in within campus coordinates &amp; radius
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                GPS Geofence Boundary
               </span>
               <span style={{
                 background: settingsGeoEnabled ? '#ecfdf5' : '#f4f0e8',
@@ -395,13 +380,8 @@ export default function GeofenceSettings({
               <span className="golden-os-avatar" style={{ background: '#eff6ff', border: '1px solid #bfdbfe', color: '#2563eb' }}>
                 <Wifi size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  Wi-Fi / IP Subnet Gate
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Allow check-in only from authorized campus networks
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                Wi-Fi / IP Subnet Gate
               </span>
               <span style={{
                 background: settingsIpEnabled ? '#ecfdf5' : '#f4f0e8',
@@ -425,13 +405,8 @@ export default function GeofenceSettings({
               <span className="golden-os-avatar" style={{ background: lockdownActive ? '#fef2f2' : '#fffbeb', border: `1px solid ${lockdownActive ? '#fecaca' : '#fde68a'}`, color: lockdownActive ? '#dc2626' : '#d97706' }}>
                 <AlertTriangle size={17} />
               </span>
-              <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
-                <span style={{ display: 'block', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
-                  Emergency Campus Lockdown
-                </span>
-                <span style={{ display: 'block', fontSize: '0.76rem', color: '#696358' }}>
-                  Suspend all live attendance scanners campus-wide
-                </span>
+              <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
+                Emergency Campus Lockdown
               </span>
               <span style={{
                 background: lockdownActive ? '#fef2f2' : '#ecfdf5',
