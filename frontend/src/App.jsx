@@ -9317,7 +9317,7 @@ export default function App() {
         isWakingOnSubmit={isWakingOnSubmit}
         serverWarmingUp={serverWarmingUp}
         onWakeServer={async () => {
-          const ok = await wakeBackend(API_BASE_URL, 15000);
+          const ok = await wakeBackend(API_BASE_URL, 45000);
           if (ok) setServerWarmingUp(false);
         }}
         onSubmit={handleLogin}

@@ -146,16 +146,20 @@ export function estimateFaceBox(landmarks, canvasW, canvasH) {
 }
 
 let _inFlightWakePromise = null;
+let _inFlightWakeDeadline = 0;
 
-export async function wakeBackend(apiBaseUrl, timeoutMs = 12000) {
+export async function wakeBackend(apiBaseUrl, timeoutMs = 45000) {
   if (!apiBaseUrl) return false;
-  if (_inFlightWakePromise) return _inFlightWakePromise;
+  const requestedDeadline = Date.now() + Math.max(timeoutMs, 2500);
+  if (_inFlightWakePromise && _inFlightWakeDeadline >= requestedDeadline - 2000) {
+    return _inFlightWakePromise;
+  }
+  _inFlightWakeDeadline = Math.max(_inFlightWakeDeadline, requestedDeadline);
 
-  _inFlightWakePromise = (async () => {
-    const deadline = Date.now() + Math.max(timeoutMs, 2500);
-    while (Date.now() < deadline) {
-      const remaining = deadline - Date.now();
-      const attemptTimeout = Math.min(remaining, 9000);
+  const runWake = async () => {
+    while (Date.now() < _inFlightWakeDeadline) {
+      const remaining = _inFlightWakeDeadline - Date.now();
+      const attemptTimeout = Math.min(remaining, 22000);
       const controller = new AbortController();
       const t = setTimeout(() => controller.abort(), attemptTimeout);
       try {
@@ -169,15 +173,23 @@ export async function wakeBackend(apiBaseUrl, timeoutMs = 12000) {
       } catch {
         clearTimeout(t);
       }
-      if (Date.now() + 1200 >= deadline) break;
+      if (Date.now() + 1200 >= _inFlightWakeDeadline) break;
       await new Promise((r) => setTimeout(r, 1200));
     }
     return false;
-  })();
+  };
 
+  if (_inFlightWakePromise) {
+    // Previous shorter wake is still running; await it first, then continue to our extended deadline if needed
+    const prevOk = await _inFlightWakePromise.catch(() => false);
+    if (prevOk) return true;
+  }
+
+  _inFlightWakePromise = runWake();
   try {
     return await _inFlightWakePromise;
   } finally {
     _inFlightWakePromise = null;
+    _inFlightWakeDeadline = 0;
   }
 }

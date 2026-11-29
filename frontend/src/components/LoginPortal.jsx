@@ -485,6 +485,25 @@ export default function LoginPortal({
                 </button>
               )}
             </div>
+          ) : isLoading && isWakingOnSubmit && !isRegister ? (
+            <div
+              style={{
+                padding: '9px 12px',
+                borderRadius: '11px',
+                background: 'linear-gradient(135deg, #fffbeb 0%, #fef9c3 100%)',
+                border: '1px solid #fde68a',
+                color: '#78350f',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '9px',
+                fontSize: '0.78rem',
+                fontWeight: 600,
+                lineHeight: 1.35
+              }}
+            >
+              <RefreshCw size={14} style={{ flexShrink: 0 }} />
+              <span>Waking up campus server — your sign-in will complete automatically.</span>
+            </div>
           ) : null}
 
           {/* Registration Success Views */}

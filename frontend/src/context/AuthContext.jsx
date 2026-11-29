@@ -34,6 +34,37 @@ const syncStoredTenantSlug = (slug) => {
   localStorage.setItem('active_tenant_slug', normalized);
 };
 
+/** POST to an auth endpoint, automatically waking a sleeping Render backend and retrying on 502-504 or timeout. */
+const postWithColdStartRetry = async (apiBaseUrl, endpoint, requestOptions, onWaking) => {
+  const executeAttempt = async (timeoutMs) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(endpoint, { ...requestOptions, signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  };
+
+  try {
+    const res = await executeAttempt(35000);
+    if (res.status >= 502 && res.status <= 504) {
+      onWaking?.();
+      const woke = await wakeBackend(apiBaseUrl, 60000).catch(() => false);
+      if (!woke) {
+        throw new Error('Server is still starting up. Please wait a few seconds and tap Sign In again.');
+      }
+      return await executeAttempt(45000);
+    }
+    return res;
+  } catch (firstErr) {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) throw firstErr;
+    onWaking?.();
+    const woke = await wakeBackend(apiBaseUrl, 60000).catch(() => false);
+    return await executeAttempt(woke ? 45000 : 35000);
+  }
+};
+
 export function AuthProvider({ children }) {
   // Authentication State
   const [token, setToken] = useState(() => localStorage.getItem('token') || '');
@@ -187,7 +218,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     if (!token) {
       const API_BASE_URL = getApiBaseUrl();
-      wakeBackend(API_BASE_URL, 15000).then((ok) => {
+      wakeBackend(API_BASE_URL, 45000).then((ok) => {
         if (ok) setServerWarmingUp(false);
       }).catch(() => {});
     }
@@ -232,40 +263,13 @@ export function AuthProvider({ children }) {
       setIsWakingOnSubmit(true);
     }, 4500);
 
-    const executeLoginRequest = async (timeoutMs) => {
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(loginEndpoint, {
-          method: 'POST',
-          headers: loginHeaders,
-          body: loginBody,
-          signal: controller.signal,
-        });
-      } finally {
-        clearTimeout(timeoutId);
-      }
-    };
-
     try {
-      let res;
-      try {
-        res = await executeLoginRequest(28000);
-        if (res.status >= 502 && res.status <= 504) {
-          setIsWakingOnSubmit(true);
-          const woke = await wakeBackend(API_BASE_URL, 35000).catch(() => false);
-          if (!woke) {
-            throw new Error('Server is starting up. Please try again in a few seconds.');
-          }
-          res = await executeLoginRequest(25000);
-        }
-      } catch (firstErr) {
-        if (!navigator.onLine) throw firstErr;
-        setIsWakingOnSubmit(true);
-        const woke = await wakeBackend(API_BASE_URL, 35000).catch(() => false);
-        if (!woke) throw firstErr;
-        res = await executeLoginRequest(25000);
-      }
+      const res = await postWithColdStartRetry(
+        API_BASE_URL,
+        loginEndpoint,
+        { method: 'POST', headers: loginHeaders, body: loginBody },
+        () => setIsWakingOnSubmit(true)
+      );
 
       let data = {};
       const raw = await res.text();
@@ -279,7 +283,7 @@ export function AuthProvider({ children }) {
         let meData = data.user;
         if (!meData) {
           const meController = new AbortController();
-          const meTimer = setTimeout(() => meController.abort(), 15000);
+          const meTimer = setTimeout(() => meController.abort(), 25000);
           try {
             const meRes = await fetch(`${API_BASE_URL}/auth/me`, {
               headers: { Authorization: `Bearer ${data.access_token}` },
@@ -349,6 +353,7 @@ export function AuthProvider({ children }) {
     playSound('click');
     setAuthError('');
     setIsLoading(true);
+    setIsWakingOnSubmit(false);
 
     const { targetSlug, isImplicitDefault } = resolveLoginTenantSlug(loginWorkspaceSlug);
     if (isImplicitDefault) {
@@ -357,14 +362,19 @@ export function AuthProvider({ children }) {
 
     const API_BASE_URL = getApiBaseUrl();
     try {
-      const res = await fetch(`${API_BASE_URL}/sso/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Tenant-Slug': targetSlug,
+      const res = await postWithColdStartRetry(
+        API_BASE_URL,
+        `${API_BASE_URL}/sso/login`,
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Tenant-Slug': targetSlug,
+          },
+          body: JSON.stringify({ provider, email_hint: emailHint }),
         },
-        body: JSON.stringify({ provider, email_hint: emailHint }),
-      });
+        () => setIsWakingOnSubmit(true)
+      );
 
       if (!res.ok) {
         let msg = 'SSO login failed';
@@ -380,8 +390,18 @@ export function AuthProvider({ children }) {
         throw new Error('SSO login failed (no access token)');
       }
 
-      const meRes = await fetch(`${API_BASE_URL}/auth/me`, { headers: { Authorization: `Bearer ${data.access_token}` } });
-      const meData = meRes.ok ? await meRes.json() : { role: data.role, email: emailHint };
+      const meController = new AbortController();
+      const meTimer = setTimeout(() => meController.abort(), 25000);
+      let meData;
+      try {
+        const meRes = await fetch(`${API_BASE_URL}/auth/me`, {
+          headers: { Authorization: `Bearer ${data.access_token}` },
+          signal: meController.signal,
+        });
+        meData = meRes.ok ? await meRes.json() : { role: data.role, email: emailHint };
+      } finally {
+        clearTimeout(meTimer);
+      }
 
       localStorage.setItem('token', data.access_token);
       localStorage.setItem('userRole', meData.role);
@@ -396,9 +416,14 @@ export function AuthProvider({ children }) {
         onSuccess({ token: data.access_token, userRole: meData.role, currentUser: meData });
       }
     } catch (e) {
-      setAuthError(e.message || 'SSO login failed');
+      setAuthError(
+        e.name === 'AbortError'
+          ? 'Connection timed out while contacting the server. Please try again.'
+          : (e.message || 'SSO login failed')
+      );
       playSound('error');
     } finally {
+      setIsWakingOnSubmit(false);
       setIsLoading(false);
     }
   }, [loginWorkspaceSlug]);

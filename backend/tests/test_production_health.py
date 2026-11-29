@@ -90,3 +90,10 @@ def test_system_backup_endpoint(client):
     good_res = client.post("/api/v1/system/backup", headers=admin_headers)
     assert good_res.status_code == 200
     assert good_res.json()["success"] is True
+
+
+def test_update_schema_idempotent():
+    from app.core.lifecycle import update_schema
+    # Must succeed cleanly without raising on repetitive runs (e.g. cold restart)
+    update_schema()
+    update_schema()

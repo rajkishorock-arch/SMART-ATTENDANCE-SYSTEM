@@ -46,16 +46,38 @@ def update_schema():
     """
     db = SessionLocal()
     try:
+        db_dialect = engine.dialect.name
         inspector = inspect(engine)
         existing_tables = set(inspector.get_table_names())
         table_columns_cache = {}
 
+        # Batch-load all existing columns in 1 single metadata query on MySQL/PostgreSQL
+        # instead of 20+ sequential remote network roundtrips during cold boot.
+        try:
+            if db_dialect == 'mysql':
+                meta_rows = db.execute(text(
+                    "SELECT table_name, column_name FROM information_schema.columns "
+                    "WHERE table_schema = DATABASE()"
+                )).fetchall()
+                for tname, cname in meta_rows:
+                    table_columns_cache.setdefault(str(tname).lower(), set()).add(str(cname).lower())
+            elif db_dialect == 'postgresql':
+                meta_rows = db.execute(text(
+                    "SELECT table_name, column_name FROM information_schema.columns "
+                    "WHERE table_schema = current_schema()"
+                )).fetchall()
+                for tname, cname in meta_rows:
+                    table_columns_cache.setdefault(str(tname).lower(), set()).add(str(cname).lower())
+        except Exception:
+            table_columns_cache = {}
+
         def _get_table_cols(table_name):
-            if table_name not in table_columns_cache:
-                table_columns_cache[table_name] = {
+            tkey = table_name.lower()
+            if tkey not in table_columns_cache:
+                table_columns_cache[tkey] = {
                     c['name'].lower() for c in inspector.get_columns(table_name)
                 }
-            return table_columns_cache[table_name]
+            return table_columns_cache[tkey]
 
         def safe_add_column(table_name, column_name, col_def):
             try:
@@ -931,7 +953,7 @@ def _background_startup_init():
         db.close()
 
     # Schedule heavy ONNX/dispute/embedding tasks after initial HTTP login path is uncontested
-    t = threading.Timer(4.0, _deferred_heavy_warmup)
+    t = threading.Timer(15.0, _deferred_heavy_warmup)
     t.daemon = True
     t.start()
 
