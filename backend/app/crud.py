@@ -169,6 +169,21 @@ def delete_student(db: Session, student_id: int, institution_id: Optional[int] =
         if target_inst_id is not None:
             attn_query = attn_query.filter(models.AttendanceModel.institution_id == target_inst_id)
         attn_query.delete(synchronize_session=False)
+        for child_model, col_name in (
+            (models.FaceEnrollmentSample, "student_id"),
+            (models.ReEnrollmentRequest, "student_id"),
+            (models.AttendanceIntervention, "student_id"),
+            (models.LeaveRequest, "student_id"),
+            (models.AttendanceDispute, "student_id"),
+            (models.LowConfidenceReview, "candidate_student_id"),
+        ):
+            try:
+                q = db.query(child_model).filter(getattr(child_model, col_name) == student_id)
+                if target_inst_id is not None and hasattr(child_model, "institution_id"):
+                    q = q.filter(child_model.institution_id == target_inst_id)
+                q.delete(synchronize_session=False)
+            except Exception:
+                pass
         db.delete(db_student)
         db.commit()
 

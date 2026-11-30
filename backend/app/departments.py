@@ -110,11 +110,23 @@ def create_department(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Department '{name_clean}' already exists."
         )
-        
+
+    code_clean = payload.code.strip() if payload.code else None
+    if code_clean:
+        existing_code = db.query(models.Department).filter(
+            models.Department.institution_id == current_user.institution_id,
+            models.Department.code.ilike(code_clean)
+        ).first()
+        if existing_code:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Department code '{code_clean}' is already used by '{existing_code.name}'."
+            )
+
     new_dept = models.Department(
         institution_id=current_user.institution_id,
         name=name_clean,
-        code=payload.code.strip() if payload.code else None
+        code=code_clean
     )
     db.add(new_dept)
     db.commit()

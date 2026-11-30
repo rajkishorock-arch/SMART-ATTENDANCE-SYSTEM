@@ -99,15 +99,20 @@ def create_new_subject(
             detail="Only administrators can register new subjects."
         )
     crud.validate_department(db, current_user.institution_id, subject.department)
-    # Check if subject code already exists within that institution
+    subject.name = (subject.name or "").strip()
+    subject.code = (subject.code or "").strip()
+    if not subject.name or not subject.code:
+        raise HTTPException(status_code=400, detail="Subject name and code are required.")
+    # Case-insensitive check if subject code already exists within that institution
+    from sqlalchemy import func as _sql_func
     existing = db.query(models.Subject).filter(
-        models.Subject.code == subject.code,
+        _sql_func.lower(models.Subject.code) == subject.code.lower(),
         models.Subject.institution_id == current_user.institution_id
     ).first()
     if existing:
         raise HTTPException(
             status_code=400,
-            detail="Subject code already registered."
+            detail=f"Subject code '{subject.code}' is already registered ({existing.name})."
         )
     return crud.create_subject(db, subject, institution_id=current_user.institution_id)
 
@@ -387,6 +392,16 @@ def create_new_schedule(
         schedule.subject_id,
         schedule.title,
     )
+    dup_slot = db.query(models.Schedule).filter(
+        models.Schedule.institution_id == current_user.institution_id,
+        models.Schedule.day_of_week == cleaned["day_of_week"],
+        models.Schedule.start_time == cleaned["start_time"],
+        models.Schedule.end_time == cleaned["end_time"],
+        models.Schedule.slot_type == cleaned["slot_type"],
+        models.Schedule.subject_id == cleaned["subject_id"],
+    ).first()
+    if dup_slot:
+        raise HTTPException(status_code=400, detail="This timetable slot already exists.")
     created = crud.create_schedule(db, schemas.ScheduleCreate(**cleaned), institution_id=current_user.institution_id)
     return _serialize_schedule(db, created, current_user.institution_id)
 
