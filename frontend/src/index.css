@@ -9995,11 +9995,22 @@ html.dark-mode .golden-os-form-section,
 html.dark-mode .golden-os-hero-card,
 html.dark-mode .card,
 html.dark-mode .glass-card,
+html.dark-mode .glass-panel,
 html.dark-mode .modal-content {
   background: #17171a !important;
   border-color: #26262a !important;
   color: #f4f4f5 !important;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+}
+html.dark-mode .glass-panel button:not(.btn-primary):not(.golden-os-primary-action) {
+  background: #232329 !important;
+  border-color: #34343c !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .glass-panel button.btn-primary {
+  background: linear-gradient(135deg, #d4a853 0%, #b8892c 100%) !important;
+  color: #111114 !important;
+  border-color: #e2b866 !important;
 }
 
 html.dark-mode .golden-os-list-head {
