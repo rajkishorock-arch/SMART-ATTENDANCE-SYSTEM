@@ -482,6 +482,7 @@ export default function StudentsDirectoryView({
                 />
               </button>
               {openDetailSection === 'identity' && (
+                <>
                 <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Student ID</label>
@@ -557,6 +558,7 @@ export default function StudentsDirectoryView({
                   </select>
                 </div>
               </div>
+              </>
               )}
             </div>
 
