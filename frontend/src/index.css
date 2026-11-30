@@ -10264,13 +10264,84 @@ html.dark-mode .qr-camera-status-card * {
 }
 html.dark-mode .golden-os-feedback-card,
 html.dark-mode .golden-os-feedback-filters,
+html.dark-mode .golden-os-panel,
+html.dark-mode .golden-os-panel-head,
+html.dark-mode .golden-os-kpi-tile,
+html.dark-mode .golden-os-kpi-tile.is-compact,
+html.dark-mode .feedback-admin-reply-box,
+html.dark-mode .recharts-default-tooltip,
 html.dark-mode .stat-card,
 html.dark-mode .metric-card,
 html.dark-mode .pulse-card,
 html.dark-mode .chart-card {
   background: #17171a !important;
+  background-color: #17171a !important;
   border-color: #26262a !important;
   color: #f4f4f5 !important;
+}
+html.dark-mode .golden-os-panel-head,
+html.dark-mode .golden-os-panel-head *,
+html.dark-mode .golden-os-kpi-value,
+html.dark-mode .golden-os-kpi-label,
+html.dark-mode .golden-os-field-label,
+html.dark-mode .ticker-live-badge,
+html.dark-mode .ticker-live-badge span,
+html.dark-mode .feedback-banner,
+html.dark-mode .feedback-banner span {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .golden-os-kpi-label {
+  color: #a1a1aa !important;
+}
+html.dark-mode .golden-os-segmented {
+  background: #1c1c21 !important;
+  border-color: #2e2e35 !important;
+}
+html.dark-mode .golden-os-segmented-btn {
+  background: transparent !important;
+  color: #a1a1aa !important;
+}
+html.dark-mode .golden-os-segmented-btn.active {
+  background: #d4a853 !important;
+  color: #111114 !important;
+  box-shadow: none !important;
+}
+html.dark-mode .golden-os-segmented-btn.active span {
+  color: #111114 !important;
+}
+html.dark-mode [style*="background: rgb(252, 250, 244)"],
+html.dark-mode [style*="background: rgb(239, 230, 211)"] {
+  background: #1f1f24 !important;
+  background-color: #1f1f24 !important;
+  border-color: #2e2e36 !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode [style*="color: rgb(4, 120, 87)"] {
+  color: #34d399 !important;
+}
+html.dark-mode [style*="color: rgb(180, 83, 9)"] {
+  color: #fbbf24 !important;
+}
+html.dark-mode [style*="color: rgb(110, 78, 28)"],
+html.dark-mode [style*="color: rgb(71, 55, 26)"] {
+  color: #e2b866 !important;
+}
+html.dark-mode .golden-os-window span:not([style*="color"]),
+html.dark-mode .golden-os-panel span:not([style*="color"]),
+html.dark-mode .golden-os-inset-card span:not([style*="color"]),
+html.dark-mode .recharts-tooltip-wrapper span {
+  color: #e4e4e7 !important;
+}
+html.dark-mode .golden-os-primary-action span {
+  color: #ffffff !important;
+}
+html.dark-mode .golden-os-chip.active span,
+html.dark-mode .golden-os-segmented-btn.active span,
+html.dark-mode .golden-os-feedback-filter-btn.active span {
+  color: #111114 !important;
+}
+html.dark-mode .recharts-text tspan {
+  fill: #a1a1aa !important;
 }
 html.dark-mode .recharts-text,
 html.dark-mode .recharts-cartesian-axis-tick-value {
