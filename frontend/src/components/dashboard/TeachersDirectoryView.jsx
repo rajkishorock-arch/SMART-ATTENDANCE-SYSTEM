@@ -34,6 +34,7 @@ export default function TeachersDirectoryView({
   subjectError,
   subjectSuccess,
   handleAddSubject,
+  handleDeleteSubject,
   newSubject,
   setNewSubject,
   scheduleError,
@@ -941,23 +942,47 @@ export default function TeachersDirectoryView({
                       </div>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNewSchedule(prev => ({ ...prev, subject_id: selectedSubjectDetail.id.toString() }));
-                        if (onOpenScheduleFromSubject) {
-                          onOpenScheduleFromSubject();
-                        } else {
-                          setTimetableSubTab('planner');
-                          setShowScheduleForm(true);
-                        }
-                      }}
-                      className="golden-os-primary-action"
-                      style={{ width: 'auto', padding: '9px 14px', borderRadius: '10px', fontSize: '0.8rem', gap: '6px' }}
-                    >
-                      <Calendar size={14} />
-                      <span>Add Class Schedule</span>
-                    </button>
+                    <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNewSchedule(prev => ({ ...prev, subject_id: selectedSubjectDetail.id.toString() }));
+                          if (onOpenScheduleFromSubject) {
+                            onOpenScheduleFromSubject();
+                          } else {
+                            setTimetableSubTab('planner');
+                            setShowScheduleForm(true);
+                          }
+                        }}
+                        className="golden-os-primary-action"
+                        style={{ width: 'auto', padding: '9px 14px', borderRadius: '10px', fontSize: '0.8rem', gap: '6px' }}
+                      >
+                        <Calendar size={14} />
+                        <span>Add Class Schedule</span>
+                      </button>
+                      {userRole === 'admin' && handleDeleteSubject && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteSubject(selectedSubjectDetail.id)}
+                          style={{
+                            padding: '9px 14px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(220, 38, 38, 0.35)',
+                            background: 'rgba(220, 38, 38, 0.12)',
+                            color: '#ef4444',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <Trash2 size={14} />
+                          <span>Delete Subject</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
 
                   <div className="golden-os-form-section">

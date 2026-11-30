@@ -167,6 +167,13 @@ export const systemApi = {
   },
 
   /**
+   * Delete subject (/subjects/{id})
+   */
+  async deleteSubject(token, id) {
+    return apiDelete(`/subjects/${id}`, { token });
+  },
+
+  /**
    * Fetch timetable schedules (/schedules)
    */
   async fetchSchedules(token) {

@@ -8739,6 +8739,34 @@ export default function App() {
     }
   };
 
+  const handleDeleteSubject = async (subjectId) => {
+    if (!subjectId) return;
+    if (!window.confirm('Delete this subject? Its weekly timetable slots will also be removed, while past attendance logs are preserved.')) return;
+    setSubjectError('');
+    setSubjectSuccess('');
+    if (isDemoMode) {
+      setSubjects(prev => prev.filter(s => s.id !== subjectId));
+      setSchedules(prev => prev.filter(sc => sc.subject_id !== subjectId));
+      setSelectedSubjectDetail(null);
+      setSubjectFormView('list');
+      setSubjectSuccess('SIMULATOR ACTION: Subject deleted locally.');
+      return;
+    }
+    try {
+      const res = await systemApi.deleteSubject(token, subjectId);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Failed to delete subject.');
+      }
+      await Promise.all([fetchSubjects(), fetchSchedules()]);
+      setSelectedSubjectDetail(null);
+      setSubjectFormView('list');
+      setSubjectSuccess('Subject deleted successfully.');
+    } catch (err) {
+      setSubjectError(err.message || 'Failed to delete subject.');
+    }
+  };
+
   const EMPTY_SCHEDULE_FORM = {
     id: null,
     slot_type: 'class',
@@ -10882,6 +10910,7 @@ export default function App() {
             subjectError={subjectError}
             subjectSuccess={subjectSuccess}
             handleAddSubject={handleAddSubject}
+            handleDeleteSubject={handleDeleteSubject}
             newSubject={newSubject}
             setNewSubject={setNewSubject}
             scheduleError={scheduleError}

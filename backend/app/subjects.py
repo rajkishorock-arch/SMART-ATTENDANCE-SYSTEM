@@ -273,6 +273,50 @@ def unassign_subject_from_teacher(
     db.commit()
     return {"status": "removed", "teacher_id": teacher_id, "subject_id": subject_id}
 
+
+@router.delete("/subjects/{subject_id}")
+def delete_subject(
+    subject_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Delete a subject and unlink its schedules/assignments safely (Admins only)."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only administrators can delete subjects.",
+        )
+    subject = db.query(models.Subject).filter(
+        models.Subject.id == subject_id,
+        models.Subject.institution_id == current_user.institution_id,
+    ).first()
+    if not subject:
+        raise HTTPException(status_code=404, detail="Subject not found.")
+
+    db.query(models.TeacherSubjectAssignment).filter(
+        models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+        models.TeacherSubjectAssignment.subject_id == subject_id,
+    ).delete(synchronize_session=False)
+    db.query(models.Schedule).filter(
+        models.Schedule.institution_id == current_user.institution_id,
+        models.Schedule.subject_id == subject_id,
+    ).delete(synchronize_session=False)
+    db.query(models.AttendanceModel).filter(
+        models.AttendanceModel.institution_id == current_user.institution_id,
+        models.AttendanceModel.subject_id == subject_id,
+    ).update({"subject_id": None}, synchronize_session=False)
+    for model_cls in (models.LowConfidenceReview, models.AttendanceDispute, models.SubstituteAssignment):
+        try:
+            db.query(model_cls).filter(
+                model_cls.institution_id == current_user.institution_id,
+                model_cls.subject_id == subject_id,
+            ).update({"subject_id": None}, synchronize_session=False)
+        except Exception:
+            pass
+    db.delete(subject)
+    db.commit()
+    return {"status": "deleted", "id": subject_id}
+
 def _validate_schedule_inputs(
     db: Session,
     institution_id: int,
