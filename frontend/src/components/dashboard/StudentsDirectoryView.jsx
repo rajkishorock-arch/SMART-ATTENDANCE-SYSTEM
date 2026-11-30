@@ -184,14 +184,13 @@ export default function StudentsDirectoryView({
               <div className="golden-os-form-section-title">Identity &amp; Enrollment</div>
               <div className="golden-os-fields-2">
                 <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Student ID *</label>
+                  <label className="form-label">Student ID (Auto)</label>
                   <input
                     type="number"
                     className="form-input"
                     value={newStudent.id}
                     onChange={e => setNewStudent({ ...newStudent, id: e.target.value })}
-                    placeholder="e.g. 101"
-                    required
+                    placeholder="Auto-generated if blank"
                   />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>

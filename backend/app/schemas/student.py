@@ -24,7 +24,7 @@ class StudentBase(BaseModel):
 
 
 class StudentCreate(StudentBase):
-    pass
+    id: Optional[int] = None
 
 
 class Student(_OrmBase, StudentBase):

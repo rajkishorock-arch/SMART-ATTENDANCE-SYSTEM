@@ -8234,8 +8234,8 @@ export default function App() {
     setStudentError('');
 
     // Quick validation
-    if (!newStudent.id || !newStudent.name || !newStudent.roll || !newStudent.email) {
-      const msg = 'ID, Name, Roll, and Email are required.';
+    if (!newStudent.name || !newStudent.roll || !newStudent.email) {
+      const msg = 'Name, Roll Number, and Email are required.';
       setFormError(msg);
       setStudentError(msg);
       return;
@@ -8244,7 +8244,7 @@ export default function App() {
     setIsSubmittingStudent(true);
 
     if (isDemoMode) {
-      const added = { ...newStudent, id: parseInt(newStudent.id) };
+      const added = { ...newStudent, id: newStudent.id ? parseInt(newStudent.id, 10) : Date.now() };
       setStudents(prev => [...prev, added]);
       setShowAddModal(false);
       // Reset form
@@ -8271,7 +8271,7 @@ export default function App() {
     try {
       const payload = {
         ...newStudent,
-        id: parseInt(newStudent.id)
+        id: newStudent.id ? parseInt(newStudent.id, 10) : null
       };
       const res = await studentApi.createStudent(token, payload);
       if (!res.ok) {

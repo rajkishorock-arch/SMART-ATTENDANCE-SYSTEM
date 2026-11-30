@@ -50,7 +50,8 @@ class StudentModel(Base):
     estimated_age = Column(Integer, nullable=True)
 
     __table_args__ = (
-        UniqueConstraint('institution_id', 'roll', name='_institution_roll_uc'),
+        UniqueConstraint('institution_id', 'dep', 'semester', 'roll', name='_inst_dep_sem_roll_uc'),
+        Index('ix_student_inst_dep_sem', 'institution_id', 'dep', 'semester'),
     )
 
 

@@ -258,6 +258,21 @@ def update_schema():
             else:
                 print("Constraint uq_institution_subject_code already exists — skipped.")
 
+        # Update unique constraint on student table: (institution_id, dep, semester, roll)
+        if db_dialect == 'mysql':
+            safe_execute("ALTER TABLE student DROP INDEX _institution_roll_uc", "Dropped legacy _institution_roll_uc")
+            safe_execute(
+                "ALTER TABLE student ADD UNIQUE KEY _inst_dep_sem_roll_uc (institution_id, dep, semester, roll)",
+                "Added composite unique key on student (institution_id, dep, semester, roll)"
+            )
+        else:
+            safe_execute("ALTER TABLE student DROP CONSTRAINT IF EXISTS _institution_roll_uc", "Dropped legacy _institution_roll_uc")
+            if not constraint_exists("_inst_dep_sem_roll_uc"):
+                safe_execute(
+                    "ALTER TABLE student ADD CONSTRAINT _inst_dep_sem_roll_uc UNIQUE (institution_id, dep, semester, roll)",
+                    "Added composite unique constraint on student (institution_id, dep, semester, roll)"
+                )
+
         # --- Advanced feature columns (idempotent migrations) ---
         safe_add_column('subjects', 'semester', 'VARCHAR(45) NULL')
         safe_add_column('system_settings', 'latest_version', 'VARCHAR(50) NULL')

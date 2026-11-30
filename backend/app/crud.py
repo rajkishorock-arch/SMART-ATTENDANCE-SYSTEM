@@ -140,10 +140,13 @@ def get_all_user_details_for_recognition(db: Session, institution_id: Optional[i
     }
 
 def create_student(db: Session, student: schemas.StudentCreate, institution_id: Optional[int] = None):
-    db_student = models.StudentModel(**student.dict())
+    data = student.dict(exclude_none=True) if student.id is None else student.dict()
+    if data.get("id") is None:
+        data.pop("id", None)
+    db_student = models.StudentModel(**data)
     db_student.institution_id = institution_id if institution_id is not None else 1
     if student.roll:
-        db_student.password_hash = security.get_password_hash(student.roll)
+        db_student.password_hash = security.get_password_hash(student.roll.strip())
     db.add(db_student)
     db.commit()
     db.refresh(db_student)
@@ -157,14 +160,12 @@ def delete_student(db: Session, student_id: int, institution_id: Optional[int] =
     db_student = query.first()
     if db_student:
         target_inst_id = db_student.institution_id
-        # Delete all attendance logs matching student ID (exact or compound id) or roll within institution
+        # Delete attendance logs strictly by student_id (never by roll, since different branches can share roll numbers)
         id_str = str(student_id)
         match_clauses = [
             models.AttendanceModel.id == id_str,
             models.AttendanceModel.id.like(f"{id_str}_%"),
         ]
-        if db_student.roll and str(db_student.roll).strip():
-            match_clauses.append(models.AttendanceModel.roll == str(db_student.roll).strip())
         attn_query = db.query(models.AttendanceModel).filter(or_(*match_clauses))
         if target_inst_id is not None:
             attn_query = attn_query.filter(models.AttendanceModel.institution_id == target_inst_id)

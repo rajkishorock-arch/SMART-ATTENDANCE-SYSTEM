@@ -1050,9 +1050,34 @@ def add_student(
             detail="Only teachers or administrators can register new students."
         )
     crud.validate_department(db, current_user.institution_id, student.dep)
-    db_student = crud.get_student_by_id(db, student_id=student.id, institution_id=current_user.institution_id)
-    if db_student:
-        raise HTTPException(status_code=400, detail=f"Student with ID #{student.id} already exists.")
+    student.roll = (student.roll or "").strip()
+    student.dep = (student.dep or "").strip()
+    student.semester = (student.semester or "1st").strip()
+    if not student.roll or not student.name.strip():
+        raise HTTPException(status_code=400, detail="Student Name and Roll Number are required.")
+
+    if student.id is not None:
+        db_student_same_inst = crud.get_student_by_id(db, student_id=student.id, institution_id=current_user.institution_id)
+        if db_student_same_inst:
+            raise HTTPException(status_code=400, detail=f"Student with ID #{student.id} already exists.")
+        # If ID is taken globally by another institution, auto-assign a fresh ID instead of throwing a false roll error
+        global_id_taken = db.query(models.StudentModel.id).filter(models.StudentModel.id == student.id).first()
+        if global_id_taken:
+            student.id = None
+
+    # Enforce roll uniqueness per (institution, branch, semester)
+    from sqlalchemy import func as _sql_func
+    existing_roll = db.query(models.StudentModel).filter(
+        models.StudentModel.institution_id == current_user.institution_id,
+        _sql_func.lower(models.StudentModel.dep) == student.dep.lower(),
+        _sql_func.lower(models.StudentModel.semester) == student.semester.lower(),
+        _sql_func.lower(models.StudentModel.roll) == student.roll.lower(),
+    ).first()
+    if existing_roll:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Roll Number '{student.roll}' is already registered in {student.dep} (Sem {student.semester})."
+        )
     
     clean_email = student.email.strip().lower() if student.email else ""
     if clean_email:
