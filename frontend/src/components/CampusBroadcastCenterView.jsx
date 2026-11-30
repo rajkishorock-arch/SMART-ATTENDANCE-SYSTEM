@@ -826,6 +826,11 @@ export default function CampusBroadcastCenterView({
           <div className="golden-os-list-shell">
             {filteredBroadcasts.map(notice => {
               const badge = getCategoryBadge(notice.category);
+              const dateLabel = notice.effective_date
+                || (notice.created_at
+                  ? new Date(notice.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                  : '');
+              const metaParts = [dateLabel, notice.target_audience ? String(notice.target_audience) : ''].filter(Boolean);
               return (
                 <button
                   key={notice.id}
@@ -837,18 +842,46 @@ export default function CampusBroadcastCenterView({
                     <div className="golden-os-avatar" style={{ background: badge.bg, borderColor: badge.border, color: badge.text }}>
                       {getNoticeInitials(notice.category)}
                     </div>
-                    <span style={{
-                      fontSize: '0.92rem',
-                      fontWeight: 700,
-                      color: '#25231f',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}>
-                      {notice.title}
-                    </span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        fontSize: '0.92rem',
+                        fontWeight: 700,
+                        color: '#25231f',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {notice.title}
+                      </div>
+                      {metaParts.length > 0 && (
+                        <div style={{
+                          fontSize: '0.75rem',
+                          color: '#6b5b3e',
+                          fontWeight: 600,
+                          marginTop: '2px',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
+                        }}>
+                          {metaParts.join(' · ')}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                  <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    <span style={{
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      background: badge.bg,
+                      color: badge.text,
+                      border: `1px solid ${badge.border}`,
+                    }}>
+                      {badge.label}
+                    </span>
+                    <ChevronRight size={16} color="#8c734b" />
+                  </div>
                 </button>
               );
             })}

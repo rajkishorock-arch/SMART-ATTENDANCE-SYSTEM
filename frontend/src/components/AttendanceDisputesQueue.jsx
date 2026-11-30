@@ -689,7 +689,14 @@ export default function AttendanceDisputesQueue({
           </div>
         ) : (
           <div className="golden-os-list-shell">
-            {filteredDisputes.map(d => (
+            {filteredDisputes.map(d => {
+              const badge = getStatusBadge(d.status);
+              const subParts = [
+                d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class',
+                d.date ? `${d.date}${d.session_time ? ` · ${d.session_time}` : ''}` : null,
+                d.requested_status ? `${d.original_status || 'Absent'} → ${d.requested_status}` : null,
+              ].filter(Boolean);
+              return (
                 <button
                   key={d.id}
                   type="button"
@@ -698,20 +705,47 @@ export default function AttendanceDisputesQueue({
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                     <div className="golden-os-avatar">{getInitials(d.student_name)}</div>
-                    <span style={{
-                      fontSize: '0.94rem',
-                      fontWeight: 700,
-                      color: '#25231f',
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                    }}>
-                      {d.student_name || `Student #${d.student_id}`}
-                    </span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{
+                        fontSize: '0.94rem',
+                        fontWeight: 700,
+                        color: '#25231f',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {d.student_name || `Student #${d.student_id}`}
+                      </div>
+                      <div style={{
+                        fontSize: '0.75rem',
+                        color: '#6b5b3e',
+                        fontWeight: 600,
+                        marginTop: '2px',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}>
+                        {subParts.join(' · ')}
+                      </div>
+                    </div>
                   </div>
-                  <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                    <span style={{
+                      padding: '3px 9px',
+                      borderRadius: '999px',
+                      fontSize: '0.7rem',
+                      fontWeight: 700,
+                      background: badge.bg,
+                      color: badge.color,
+                      border: `1px solid ${badge.border}`,
+                    }}>
+                      {badge.label}
+                    </span>
+                    <ChevronRight size={16} color="#8c734b" />
+                  </div>
                 </button>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

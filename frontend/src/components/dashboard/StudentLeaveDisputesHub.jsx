@@ -1387,6 +1387,9 @@ export default function StudentLeaveDisputesHub({
                           <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {req.leave_type || 'General'} Leave ({req.start_date} → {req.end_date})
                           </div>
+                          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: getStatusTextColor(req.status), marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {formatDisputeStatus(req.status)}{req.created_at ? ` · Applied ${new Date(req.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}
+                          </div>
                         </div>
                       </div>
                       <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
@@ -1433,6 +1436,9 @@ export default function StudentLeaveDisputesHub({
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class'} · {d.date}
+                          </div>
+                          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: getStatusTextColor(d.status), marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {formatDisputeStatus(d.status)} · {d.original_status || 'Absent'} → {d.requested_status || 'Present'}{d.session_time ? ` · ${d.session_time}` : ''}
                           </div>
                         </div>
                       </div>
