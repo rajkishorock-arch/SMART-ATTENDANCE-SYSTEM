@@ -626,6 +626,38 @@ def get_active_users_count(
     }
 
 
+def _ensure_email_unique_across_roles(db: Session, institution_id: int, email_clean: str) -> None:
+    """Reject registration if an email is already bound to any role (admin/teacher/student/parent)."""
+    existing_user = db.query(models.User).filter(
+        func.lower(models.User.email) == email_clean
+    ).first()
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"This email is already registered as a {existing_user.role}. One email cannot be used for multiple accounts."
+        )
+
+    existing_student = db.query(models.StudentModel).filter(
+        models.StudentModel.institution_id == institution_id,
+        func.lower(models.StudentModel.email) == email_clean
+    ).first()
+    if existing_student:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This email is already registered as a student under this institution."
+        )
+
+    existing_parent = db.query(models.ParentAccount).filter(
+        models.ParentAccount.institution_id == institution_id,
+        func.lower(models.ParentAccount.email) == email_clean
+    ).first()
+    if existing_parent:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This email is already registered as a parent under this institution."
+        )
+
+
 @router.post("/register/student", status_code=status.HTTP_201_CREATED)
 def register_student_self(
     payload: schemas.StudentPublicRegister,
@@ -640,18 +672,9 @@ def register_student_self(
             detail="Invalid Institution Code or Slug! Please check the code provided by your college."
         )
         
-    # Check if email already registered
+    # Check if email already registered across any role
     email_clean = payload.email.strip().lower()
-    existing_student_email = db.query(models.StudentModel).filter(
-        models.StudentModel.institution_id == inst.id,
-        func.lower(models.StudentModel.email) == email_clean
-    ).first()
-    
-    if existing_student_email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A student with this Email is already registered under this institution."
-        )
+    _ensure_email_unique_across_roles(db, inst.id, email_clean)
         
     # Check if roll number already registered
     roll_clean = payload.roll.strip().lower()
@@ -717,18 +740,9 @@ def register_teacher_self(
             detail="Invalid Institution Code or Slug! Please check the code provided by your college."
         )
         
-    # Check if email already registered
+    # Check if email already registered across any role
     email_clean = payload.email.strip().lower()
-    existing_user_email = db.query(models.User).filter(
-        models.User.institution_id == inst.id,
-        func.lower(models.User.email) == email_clean
-    ).first()
-    
-    if existing_user_email:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A user with this Email is already registered under this institution."
-        )
+    _ensure_email_unique_across_roles(db, inst.id, email_clean)
         
     hashed_pw = security.get_password_hash(payload.password)
     db_user = models.User(

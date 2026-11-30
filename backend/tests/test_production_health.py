@@ -234,3 +234,59 @@ def test_delete_department_with_reassign_and_force(client, test_db):
     assert test_db.get(models.Department, 11) is None
     assert test_db.get(models.StudentModel, 701).dep == "Unassigned"
     assert test_db.get(models.Subject, 99).department == "Unassigned"
+
+
+def test_cross_role_signup_blocks_duplicate_email(client, test_db):
+    inst = test_db.get(models.Institution, 1)
+    teacher = models.User(
+        institution_id=1,
+        name="Babli Teacher",
+        email="babli@gmail.com",
+        password_hash=security.get_password_hash("Pass1234!"),
+        role="teacher",
+        department="CSE",
+        is_active=True,
+    )
+    student = models.StudentModel(
+        id=801,
+        institution_id=1,
+        name="Existing Student",
+        email="onlystudent@apex.edu",
+        roll="S-801",
+        dep="CSE",
+        photo="no",
+    )
+    test_db.add_all([teacher, student])
+    test_db.commit()
+
+    # Teacher email must NOT be allowed to register as a student
+    res_st = client.post(
+        "/api/v1/auth/register/student",
+        json={
+            "institution_code": inst.slug,
+            "name": "Duplicate Student",
+            "email": "Babli@gmail.com",
+            "password": "Password123!",
+            "roll": "S-802",
+            "dep": "CSE",
+            "course": "B.Tech",
+            "year": "1st Year",
+            "semester": "1st",
+        },
+    )
+    assert res_st.status_code == 400
+    assert test_db.query(models.StudentModel).filter(models.StudentModel.email == "babli@gmail.com").count() == 0
+
+    # Student email must NOT be allowed to register as a teacher
+    res_tc = client.post(
+        "/api/v1/auth/register/teacher",
+        json={
+            "institution_code": inst.slug,
+            "name": "Duplicate Teacher",
+            "email": "onlystudent@apex.edu",
+            "password": "Password123!",
+            "department": "CSE",
+        },
+    )
+    assert res_tc.status_code == 400
+    assert test_db.query(models.User).filter(models.User.email == "onlystudent@apex.edu").count() == 0
