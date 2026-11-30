@@ -594,7 +594,8 @@ export default function StudentsDirectoryView({
                 />
               </button>
               {openDetailSection === 'contact' && (
-              <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
+                <>
+                <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Email Address *</label>
                   <input
@@ -670,6 +671,7 @@ export default function StudentsDirectoryView({
                   />
                 </div>
               </div>
+              </>
               )}
             </div>
 
