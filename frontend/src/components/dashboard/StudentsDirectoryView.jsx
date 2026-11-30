@@ -90,6 +90,7 @@ export default function StudentsDirectoryView({
 }) {
   const { userRole, currentUser } = useAuth();
   const [deletingStudentId, setDeletingStudentId] = useState(null);
+  const [openDetailSection, setOpenDetailSection] = useState(null); // 'identity' | 'contact' | null
 
   const handleOpenRegisterPage = () => {
     if (serverWarmingUp) return;
@@ -111,6 +112,7 @@ export default function StudentsDirectoryView({
   const handleOpenStudentDetail = (student) => {
     if (setEditStudentError) setEditStudentError('');
     if (setEditStudentSuccess) setEditStudentSuccess('');
+    setOpenDetailSection(null);
     setShowAddModal?.(false);
     setEditingStudent?.({
       ...student,
@@ -447,10 +449,40 @@ export default function StudentsDirectoryView({
             </div>
           )}
 
-          <form onSubmit={handleUpdateStudent} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <form onSubmit={handleUpdateStudent} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <div className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Identity &amp; Academics</div>
-              <div className="golden-os-fields-2">
+              <button
+                type="button"
+                onClick={() => setOpenDetailSection(prev => (prev === 'identity' ? null : 'identity'))}
+                style={{
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="golden-os-form-section-title" style={{ marginBottom: '2px', borderBottom: 'none', paddingBottom: 0 }}>
+                    Identity &amp; Academics
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600 }}>
+                    Roll {editingStudent.roll} · {editingStudent.dep} · {editingStudent.course || 'B.Tech'} · Sem {editingStudent.semester || '1st'}
+                  </div>
+                </div>
+                <ChevronRight
+                  size={17}
+                  color="#8c734b"
+                  style={{ flexShrink: 0, transform: openDetailSection === 'identity' ? 'rotate(90deg)' : 'none', transition: 'transform 0.18s ease' }}
+                />
+              </button>
+              {openDetailSection === 'identity' && (
+                <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Student ID</label>
                   <input type="number" className="form-input" value={editingStudent.id} disabled />
@@ -525,11 +557,42 @@ export default function StudentsDirectoryView({
                   </select>
                 </div>
               </div>
+              )}
             </div>
 
             <div className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Contact, Guidance &amp; Credentials</div>
-              <div className="golden-os-fields-2">
+              <button
+                type="button"
+                onClick={() => setOpenDetailSection(prev => (prev === 'contact' ? null : 'contact'))}
+                style={{
+                  width: '100%',
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ minWidth: 0 }}>
+                  <div className="golden-os-form-section-title" style={{ marginBottom: '2px', borderBottom: 'none', paddingBottom: 0 }}>
+                    Contact, Guidance &amp; Credentials
+                  </div>
+                  <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {editingStudent.email || 'No email'} · {editingStudent.phone || 'No phone'}
+                  </div>
+                </div>
+                <ChevronRight
+                  size={17}
+                  color="#8c734b"
+                  style={{ flexShrink: 0, transform: openDetailSection === 'contact' ? 'rotate(90deg)' : 'none', transition: 'transform 0.18s ease' }}
+                />
+              </button>
+              {openDetailSection === 'contact' && (
+              <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Email Address *</label>
                   <input
@@ -605,6 +668,7 @@ export default function StudentsDirectoryView({
                   />
                 </div>
               </div>
+              )}
             </div>
 
             {/* Biometric Security Card (Golden Gate macOS) */}
