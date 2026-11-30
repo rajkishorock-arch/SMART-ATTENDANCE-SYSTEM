@@ -10343,6 +10343,102 @@ html.dark-mode .golden-os-feedback-filter-btn.active span {
 html.dark-mode .recharts-text tspan {
   fill: #a1a1aa !important;
 }
+
+/* Toggle Switches: unmistakable ON (gold) vs OFF (charcoal) in Dark Mode */
+html.dark-mode .gg-switch {
+  background: #27272e !important;
+  border: 1px solid #3f3f46 !important;
+}
+html.dark-mode .gg-switch-thumb {
+  background: #a1a1aa !important;
+}
+html.dark-mode .gg-switch.is-on {
+  background: #d4a853 !important;
+  border-color: #e2b866 !important;
+  box-shadow: 0 0 10px rgba(212, 168, 83, 0.35) !important;
+}
+html.dark-mode .gg-switch.is-on .gg-switch-thumb {
+  background: #111114 !important;
+}
+
+/* QR Scanner Modal Header Icon & Action Buttons */
+html.dark-mode .qr-camera-badge-icon,
+html.dark-mode .qr-camera-actions button {
+  background: #232329 !important;
+  border: 1px solid #34343c !important;
+  color: #e2b866 !important;
+}
+html.dark-mode .qr-camera-actions button svg,
+html.dark-mode .qr-camera-badge-icon svg {
+  color: #f4f4f5 !important;
+}
+
+/* Weekly Timetable & Session History Active/Data Pills */
+html.dark-mode [style*="background: rgb(241, 228, 198)"] {
+  background: #2a2416 !important;
+  border-color: #d4a853 !important;
+  color: #facc15 !important;
+}
+html.dark-mode [style*="background: rgb(255, 246, 222)"] {
+  background: #231f17 !important;
+  border-color: #4a3d24 !important;
+  color: #e2b866 !important;
+}
+html.dark-mode [style*="background: rgb(250, 243, 227)"] {
+  background: #262116 !important;
+  border-color: #4a3d24 !important;
+  color: #e2b866 !important;
+}
+html.dark-mode [style*="background: rgb(120, 89, 39)"] {
+  background: #d4a853 !important;
+  border-color: #e2b866 !important;
+  color: #111114 !important;
+}
+
+/* Full-Page AI Assistant (CyberBotWidget / .gg-ai-*) in Dark Mode */
+html.dark-mode .gg-ai-workspace,
+html.dark-mode .gg-ai-messages {
+  background: #0d0d0f !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-topbar,
+html.dark-mode .gg-ai-composer,
+html.dark-mode .gg-ai-composer-box,
+html.dark-mode .gg-ai-input-wrap {
+  background: #111114 !important;
+  border-color: #26262a !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-top-btn,
+html.dark-mode .gg-ai-empty-badge,
+html.dark-mode .gg-ai-starter-card,
+html.dark-mode .gg-ai-model-card,
+html.dark-mode .gg-ai-action-chip,
+html.dark-mode .gg-ai-mode-select,
+html.dark-mode .ai-diagram-card {
+  background: #17171a !important;
+  border-color: #26262a !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-starter-icon,
+html.dark-mode .gg-ai-user-bubble,
+html.dark-mode .gg-ai-inline-code {
+  background: #1f1f24 !important;
+  border-color: #2e2e36 !important;
+  color: #e2b866 !important;
+}
+html.dark-mode .gg-ai-greeting,
+html.dark-mode .gg-ai-starter-title,
+html.dark-mode .gg-ai-model-label,
+html.dark-mode .gg-ai-prose,
+html.dark-mode .gg-ai-prose *,
+html.dark-mode .ai-diagram-title {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-subgreeting,
+html.dark-mode .gg-ai-starter-desc {
+  color: #a1a1aa !important;
+}
 html.dark-mode .recharts-text,
 html.dark-mode .recharts-cartesian-axis-tick-value {
   fill: #a1a1aa !important;
