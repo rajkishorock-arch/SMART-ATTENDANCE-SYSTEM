@@ -153,6 +153,13 @@ export default function ManualAttendanceRegisterView({
             </div>
           )}
 
+          {selectedSubject && !selectedSubject.teacher_id && (!Array.isArray(selectedSubject.assigned_teachers) || selectedSubject.assigned_teachers.length === 0) && (
+            <div role="status" className="feedback-banner is-error">
+              <AlertCircle size={16} />
+              <span>&ldquo;{selectedSubject.name}&rdquo; has no teacher assigned yet. Assign a teacher before marking attendance.</span>
+            </div>
+          )}
+
           {/* Session Controls */}
           <div className="golden-os-form-section">
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))', gap: '12px' }}>

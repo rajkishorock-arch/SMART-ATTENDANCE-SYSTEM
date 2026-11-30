@@ -146,7 +146,7 @@ def test_mark_present_student_absent_and_restore(client, test_db):
 def test_bulk_manual_attendance_and_fast_rehash(client, test_db):
     from datetime import datetime
     today_iso = datetime.now().strftime("%Y-%m-%d")
-    sub = models.Subject(id=88, institution_id=1, name="Networks", code="CS-88", department="CSE")
+    sub = models.Subject(id=88, institution_id=1, name="Networks", code="CS-88", department="CSE", teacher_id=1)
     st1 = models.StudentModel(id=601, institution_id=1, name="Bulk One", roll="B-601", dep="CSE", photo="yes")
     st2 = models.StudentModel(id=602, institution_id=1, name="Bulk Two", roll="B-602", dep="CSE", photo="yes")
     test_db.add_all([sub, st1, st2])

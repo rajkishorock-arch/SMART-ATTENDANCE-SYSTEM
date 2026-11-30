@@ -110,6 +110,15 @@ export default function LiveScannerSessionHubView({
       if (playCyberSound) playCyberSound('error');
       return;
     }
+    if (
+      selectedSubjectObj &&
+      !selectedSubjectObj.teacher_id &&
+      (!Array.isArray(selectedSubjectObj.assigned_teachers) || selectedSubjectObj.assigned_teachers.length === 0)
+    ) {
+      setValidationError(`"${selectedSubjectObj.name}" has no teacher assigned yet. Please assign a teacher first.`);
+      if (playCyberSound) playCyberSound('error');
+      return;
+    }
     if (effectiveSelectedSubjectId !== selectedSubjectId) {
       setSelectedSubjectId(effectiveSelectedSubjectId);
     }

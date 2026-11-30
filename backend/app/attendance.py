@@ -247,6 +247,22 @@ async def recognize_and_mark_attendance(
         if first_sub:
             subject_id = first_sub.id
 
+    if subject_id is not None:
+        sub_check = db.query(models.Subject).filter(
+            models.Subject.id == subject_id,
+            models.Subject.institution_id == current_user.institution_id,
+        ).first()
+        if sub_check and not sub_check.teacher_id:
+            has_tsa = db.query(models.TeacherSubjectAssignment.id).filter(
+                models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+                models.TeacherSubjectAssignment.subject_id == sub_check.id,
+            ).first()
+            if not has_tsa:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"Attendance blocked: '{sub_check.name}' has no teacher assigned yet. Assign a teacher first."
+                )
+
     if not custom_time:
         custom_time = resolve_period_name(datetime.now(IST).strftime("%H:%M:%S"))
     if not custom_date:
@@ -1078,6 +1094,16 @@ def mark_manual_attendance_bulk(
             fail_count += 1
             errors.append("Selected subject was not found in this institution.")
             continue
+
+        if not subject.teacher_id:
+            has_tsa = db.query(models.TeacherSubjectAssignment.id).filter(
+                models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+                models.TeacherSubjectAssignment.subject_id == subject.id,
+            ).first()
+            if not has_tsa:
+                fail_count += 1
+                errors.append(f"Subject '{subject.name}' has no teacher assigned yet. Assign a teacher before marking attendance.")
+                continue
 
         if current_user.role == "teacher":
             t_key = (subject.id, date_str)
