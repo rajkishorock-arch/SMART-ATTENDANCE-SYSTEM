@@ -466,12 +466,17 @@ export default function StudentsDirectoryView({
                   textAlign: 'left',
                 }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div className="golden-os-form-section-title" style={{ marginBottom: '2px', borderBottom: 'none', paddingBottom: 0 }}>
-                    Identity &amp; Academics
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                  <div className="golden-os-avatar" style={{ width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0 }}>
+                    <BookOpen size={16} />
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600 }}>
-                    Roll {editingStudent.roll} · {editingStudent.dep} · {editingStudent.course || 'B.Tech'} · Sem {editingStudent.semester || '1st'}
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', letterSpacing: '-0.01em' }}>
+                      Identity &amp; Academics
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      Roll {editingStudent.roll} · {editingStudent.dep} · {editingStudent.course || 'B.Tech'} · Sem {editingStudent.semester || '1st'}
+                    </div>
                   </div>
                 </div>
                 <ChevronRight
@@ -578,12 +583,17 @@ export default function StudentsDirectoryView({
                   textAlign: 'left',
                 }}
               >
-                <div style={{ minWidth: 0 }}>
-                  <div className="golden-os-form-section-title" style={{ marginBottom: '2px', borderBottom: 'none', paddingBottom: 0 }}>
-                    Contact, Guidance &amp; Credentials
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                  <div className="golden-os-avatar" style={{ width: '36px', height: '36px', borderRadius: '10px', flexShrink: 0 }}>
+                    <UserPlus size={16} />
                   </div>
-                  <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {editingStudent.email || 'No email'} · {editingStudent.phone || 'No phone'}
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', letterSpacing: '-0.01em' }}>
+                      Contact, Guidance &amp; Credentials
+                    </div>
+                    <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {editingStudent.email || 'No email'} · {editingStudent.phone || 'No phone'}
+                    </div>
                   </div>
                 </div>
                 <ChevronRight
@@ -718,34 +728,12 @@ export default function StudentsDirectoryView({
               </button>
             </div>
 
-            {/* Actions Footer */}
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', paddingTop: '4px' }}>
-              <button
-                type="button"
-                onClick={() => handleDeleteStudentClick(editingStudent.id)}
-                disabled={deletingStudentId === editingStudent.id}
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '10px',
-                  background: '#fef2f2',
-                  color: '#b91c1c',
-                  border: '1px solid #fecaca',
-                  fontSize: '0.82rem',
-                  fontWeight: 700,
-                  cursor: deletingStudentId === editingStudent.id ? 'not-allowed' : 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                }}
-              >
-                <Trash2 size={14} />
-                <span>{deletingStudentId === editingStudent.id ? 'Deleting...' : 'Delete Student'}</span>
-              </button>
-
-              <div style={{ display: 'flex', gap: '10px', flex: '1 1 200px', justifyContent: 'flex-end' }}>
+            {/* Actions Footer (shown when an edit section is expanded) */}
+            {openDetailSection !== null && (
+              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end', paddingTop: '4px' }}>
                 <button
                   type="button"
-                  onClick={handleCloseSubView}
+                  onClick={() => setOpenDetailSection(null)}
                   className="golden-os-feedback-filter-btn"
                   style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
                 >
@@ -759,7 +747,7 @@ export default function StudentsDirectoryView({
                   <span>Save Changes</span>
                 </button>
               </div>
-            </div>
+            )}
           </form>
         </div>
       </div>
