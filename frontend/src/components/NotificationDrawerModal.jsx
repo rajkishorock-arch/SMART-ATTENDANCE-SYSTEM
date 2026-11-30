@@ -297,7 +297,7 @@ export default function NotificationDrawerModal({
       </div>
 
       <div
-        className="gg-notif-filters"
+        className="gg-notif-filters golden-os-mobile-hide"
         style={{ padding: 0, borderBottom: 'none', background: 'transparent', width: '100%' }}
       >
         {CATEGORY_TABS.map(tab => (

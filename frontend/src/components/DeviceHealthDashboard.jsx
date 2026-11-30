@@ -430,7 +430,7 @@ export default function DeviceHealthDashboard({
           {/* Compact Top Action Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {summary ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
+              <div className="golden-os-mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
                 <span>{summary.total_devices} Total</span>
                 <span style={{ color: '#059669' }}>• {summary.online_count} Online</span>
                 <span style={{ color: summary.offline_count > 0 ? '#dc2626' : '#696358' }}>• {summary.offline_count} Offline</span>

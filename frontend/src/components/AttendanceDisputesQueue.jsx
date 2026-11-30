@@ -643,7 +643,7 @@ export default function AttendanceDisputesQueue({
         </div>
 
         {/* Status Filter Pills (Instant 0ms Client-Side Filtering) */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="golden-os-mobile-hide" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {STATUS_TABS.map(tab => {
             const active = statusFilter === tab.key;
             const count = tab.key === 'ALL'

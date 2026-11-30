@@ -448,7 +448,7 @@ export default function LmsSyncIntegrationView({
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Concise Status Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
+            <div className="golden-os-mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
               <span style={{ color: '#25231f' }}>Connector: {provider.replace('_', ' ')}</span>
               <span style={{ color: autoSyncEnabled ? '#059669' : '#696358' }}>
                 • {autoSyncEnabled ? `Auto-Sync (${syncCron})` : 'Auto-Sync Off'}

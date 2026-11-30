@@ -22,6 +22,13 @@ const STATUS_TABS = [
   { key: 'ALL', label: 'All' },
 ];
 
+const REVIEW_STATUS_BADGES = {
+  PENDING: { label: 'Pending', bg: '#fffbeb', color: '#b45309', border: '#fde68a' },
+  CONFIRMED: { label: 'Confirmed', bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' },
+  REASSIGNED: { label: 'Reassigned', bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' },
+  REJECTED: { label: 'Rejected', bg: '#fef2f2', color: '#dc2626', border: '#fecaca' },
+};
+
 const DEMO_REVIEWS = [
   {
     id: 1,
@@ -450,7 +457,7 @@ export default function LowConfidenceReviewQueue({
         <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Clean Filter Strip & Refresh */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <div className="golden-os-feedback-filters" style={{ flex: 1, minWidth: 0 }}>
+            <div className="golden-os-feedback-filters golden-os-mobile-hide" style={{ flex: 1, minWidth: 0 }}>
               {STATUS_TABS.map(tab => (
                 <button
                   key={tab.key}
@@ -503,27 +510,51 @@ export default function LowConfidenceReviewQueue({
             </div>
           ) : (
             <div className="golden-os-list-shell">
-              {filteredReviews.map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => {
-                    playCyberSound('click');
-                    if (setRouteView) {
-                      setRouteView({ mode: 'detail', id: item.id, item });
-                    }
-                  }}
-                  className="golden-os-list-row"
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <div className="golden-os-avatar">{getInitials(item.candidate_name, 'FM')}</div>
-                    <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {item.candidate_name}{item.date ? ` · ${item.date}` : ''}
+              {filteredReviews.map(item => {
+                const stKey = String(item.status || 'PENDING').toUpperCase();
+                const badge = REVIEW_STATUS_BADGES[stKey] || REVIEW_STATUS_BADGES.PENDING;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      playCyberSound('click');
+                      if (setRouteView) {
+                        setRouteView({ mode: 'detail', id: item.id, item });
+                      }
+                    }}
+                    className="golden-os-list-row"
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                      <div className="golden-os-avatar">{getInitials(item.candidate_name, 'FM')}</div>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {item.candidate_name}
+                        </div>
+                        {item.date && (
+                          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6b5b3e', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {item.date}{item.session_time ? ` · ${item.session_time}` : ''}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                  <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                </button>
-              ))}
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                      <span style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        fontSize: '0.7rem',
+                        fontWeight: 700,
+                        background: badge.bg,
+                        color: badge.color,
+                        border: `1px solid ${badge.border}`,
+                      }}>
+                        {badge.label}
+                      </span>
+                      <ChevronRight size={17} style={{ color: '#8f7b58' }} />
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           )}
         </div>

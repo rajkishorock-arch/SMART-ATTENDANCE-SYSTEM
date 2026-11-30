@@ -484,7 +484,7 @@ export default function InterventionsManagementView({
           {/* Compact Status + Primary Controls */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {summary ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
+              <div className="golden-os-mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
                 <span style={{ color: '#dc2626' }}>{summary.tier3_debarment_risk_count} Critical</span>
                 <span style={{ color: '#ea580c' }}>• {summary.tier2_parent_alert_count} Parent Alert</span>
                 <span style={{ color: '#d97706' }}>• {summary.tier1_warning_count} Warning</span>
@@ -530,7 +530,7 @@ export default function InterventionsManagementView({
           )}
 
           {/* Tier Filter Pills */}
-          <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
+          <div className="golden-os-mobile-hide" style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
             {[
               { key: 'ALL', label: 'All Cases' },
               { key: 'DEBARMENT_RISK', label: 'Critical (<60%)' },

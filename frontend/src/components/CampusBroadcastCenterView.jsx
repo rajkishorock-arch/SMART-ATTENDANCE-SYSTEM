@@ -784,7 +784,7 @@ export default function CampusBroadcastCenterView({
         </div>
 
         {/* Clean Filter Pills */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+        <div className="golden-os-mobile-hide" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
           {CATEGORY_FILTER_PILLS.map(cat => {
             const isActive = selectedCategoryFilter === cat;
             return (

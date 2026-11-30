@@ -368,7 +368,7 @@ export default function AttendanceReportsView({
         </div>
 
         {/* Single-Line Filter Chips */}
-        <div className="golden-os-pill-row hide-on-print" style={{ flexWrap: 'wrap' }}>
+        <div className="golden-os-pill-row hide-on-print golden-os-mobile-hide" style={{ flexWrap: 'wrap' }}>
           {FILTER_TABS.map((tab) => {
             const count = tab.id === 'ALL' ? students.length : tab.id === 'SHORTAGE' ? shortageCount : safeCount;
             return (

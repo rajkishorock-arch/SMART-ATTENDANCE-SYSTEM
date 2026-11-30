@@ -896,7 +896,7 @@ export default function AcademicCalendarView({
                 </div>
               </div>
 
-              <div className="golden-os-pill-row" style={{ flexWrap: 'wrap' }}>
+              <div className="golden-os-pill-row golden-os-mobile-hide" style={{ flexWrap: 'wrap' }}>
                 {SCHEDULE_FILTER_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}

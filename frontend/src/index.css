@@ -9703,6 +9703,9 @@ button,
 }
 
 @media (max-width: 768px) {
+  .golden-os-mobile-hide {
+    display: none !important;
+  }
   .gg-ai-workspace {
     height: calc(100dvh - 88px) !important;
     min-height: 420px !important;
