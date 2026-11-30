@@ -10171,20 +10171,42 @@ html.dark-mode [style*="background: rgb(245, 243, 255)"] {
   color: #a78bfa !important;
 }
 
-/* Bottom Nav Active Tab in Dark Mode */
+/* Bottom Nav & Control Center Highlight in Dark Mode */
+html.dark-mode .mobile-bottom-nav,
+html.dark-mode .bottom-nav {
+  background: #141418 !important;
+  border-top: 1px solid #303038 !important;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65) !important;
+}
+html.dark-mode .bottom-nav-item {
+  color: #b4b4be !important;
+}
+html.dark-mode .bottom-nav-item svg,
+html.dark-mode .bottom-nav-item span {
+  color: #b4b4be !important;
+}
 html.dark-mode .bottom-nav-item.active,
+html.dark-mode .bottom-nav-item.is-active,
 html.dark-mode .bottom-nav-pill,
 html.dark-mode .mobile-bottom-nav .bottom-nav-item.active {
-  background: #25252b !important;
-  border-color: #3a3a42 !important;
+  background: #242016 !important;
+  border: 1px solid rgba(212, 168, 83, 0.55) !important;
   color: #ffffff !important;
-  box-shadow: none !important;
+  box-shadow: 0 0 12px rgba(212, 168, 83, 0.22) !important;
 }
-html.dark-mode .bottom-nav-item.active svg {
+html.dark-mode .bottom-nav-item.active svg,
+html.dark-mode .bottom-nav-item.is-active svg {
   color: #facc15 !important;
 }
-html.dark-mode .bottom-nav-item.active span {
+html.dark-mode .bottom-nav-item.active span,
+html.dark-mode .bottom-nav-item.is-active span {
   color: #ffffff !important;
+  font-weight: 800 !important;
+}
+html.dark-mode .bottom-nav-center-btn,
+html.dark-mode .mobile-bottom-nav .camera-btn {
+  box-shadow: 0 0 16px rgba(212, 168, 83, 0.45) !important;
+  border: 2px solid #e2b866 !important;
 }
 
 /* Inputs placed last with highest specificity so line 165 :not() and inline #fff never win */
@@ -10402,12 +10424,42 @@ html.dark-mode .gg-ai-messages {
   color: #f4f4f5 !important;
 }
 html.dark-mode .gg-ai-topbar,
+html.dark-mode .gg-ai-composer-wrap,
+html.dark-mode .gg-ai-composer-shell,
 html.dark-mode .gg-ai-composer,
+html.dark-mode form.gg-ai-composer,
 html.dark-mode .gg-ai-composer-box,
 html.dark-mode .gg-ai-input-wrap {
-  background: #111114 !important;
-  border-color: #26262a !important;
+  background: #141418 !important;
+  background-color: #141418 !important;
+  border-color: #2e2e36 !important;
   color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-composer-btn {
+  background: #1f1f24 !important;
+  border-color: #34343c !important;
+  color: #e4e4e7 !important;
+}
+html.dark-mode .gg-ai-composer-btn svg {
+  color: #e4e4e7 !important;
+}
+html.dark-mode .gg-ai-send-btn {
+  background: linear-gradient(135deg, #d4a853 0%, #b8892c 100%) !important;
+  color: #111114 !important;
+}
+html.dark-mode .gg-ai-send-btn:disabled {
+  background: #232329 !important;
+  color: #71717a !important;
+}
+html.dark-mode .gg-ai-textarea {
+  background: transparent !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-ai-empty-badge,
+html.dark-mode .gg-ai-empty-badge * {
+  background: #1c1c21 !important;
+  border-color: #34343c !important;
+  color: #e2b866 !important;
 }
 html.dark-mode .gg-ai-top-btn,
 html.dark-mode .gg-ai-empty-badge,
