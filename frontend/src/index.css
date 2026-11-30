@@ -9868,11 +9868,17 @@ html.dark-mode {
   --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.72);
 }
 
+html.dark-mode,
 html.dark-mode body,
+html.dark-mode #root,
 html.dark-mode .app-container,
-html.dark-mode .main-content {
+html.dark-mode .main-content,
+html.dark-mode .golden-os-page-bottom-safe,
+html.dark-mode .settings-section {
   background: #0d0d0f !important;
+  background-color: #0d0d0f !important;
   color: #f4f4f5 !important;
+  min-height: 100dvh;
 }
 
 /* Sidebar */
@@ -10025,7 +10031,9 @@ html.dark-mode .golden-os-list-row:hover {
 html.dark-mode .golden-os-window button:not(.golden-os-primary-action):not(.golden-os-action-pill):not(.golden-os-chip.active):not(.golden-os-feedback-filter-btn.active),
 html.dark-mode .golden-os-window button:not(.golden-os-primary-action):not(.golden-os-action-pill):not(.golden-os-chip.active):not(.golden-os-feedback-filter-btn.active) span,
 html.dark-mode .golden-os-hero-card button:not(.golden-os-primary-action):not(.golden-os-action-pill),
-html.dark-mode .golden-os-hero-card button:not(.golden-os-primary-action):not(.golden-os-action-pill) span {
+html.dark-mode .golden-os-hero-card button:not(.golden-os-primary-action):not(.golden-os-action-pill) span,
+html.dark-mode .app-container button:not(.golden-os-primary-action):not(.golden-os-action-pill):not(.golden-os-chip.active):not(.golden-os-feedback-filter-btn.active),
+html.dark-mode .app-container button:not(.golden-os-primary-action):not(.golden-os-action-pill):not(.golden-os-chip.active):not(.golden-os-feedback-filter-btn.active) span {
   color: #f4f4f5 !important;
 }
 
@@ -10083,29 +10091,107 @@ html.dark-mode h3,
 html.dark-mode h4,
 html.dark-mode .page-title,
 html.dark-mode .gg-pref-title,
-html.dark-mode .golden-os-form-section-title {
+html.dark-mode .golden-os-form-section-title,
+html.dark-mode .golden-os-form-section-title span {
   color: #f4f4f5 !important;
+  border-color: #26262a !important;
 }
 
 html.dark-mode .gg-pref-desc {
   color: #a1a1aa !important;
 }
 
-/* Override React inline light surfaces & dark text */
+/* Override React inline light surfaces, semantic pills & dark text */
 html.dark-mode [style*="background: rgb(255, 255, 255)"],
 html.dark-mode [style*="background-color: rgb(255, 255, 255)"],
 html.dark-mode [style*="background: rgba(255, 255, 255"],
+html.dark-mode [style*="background: rgb(250, 248, 242)"],
 html.dark-mode [style*="background: rgb(250, 245, 234)"],
+html.dark-mode [style*="background: rgb(249, 246, 238)"],
+html.dark-mode [style*="background: rgb(248, 244, 236)"],
 html.dark-mode [style*="background: rgb(247, 245, 240)"],
 html.dark-mode [style*="background: rgb(253, 250, 243)"],
-html.dark-mode [style*="background: rgb(255, 253, 249)"] {
-  background: #1c1c21 !important;
+html.dark-mode [style*="background: rgb(255, 253, 249)"],
+html.dark-mode [style*="background: rgb(255, 250, 240)"],
+html.dark-mode [style*="background: rgb(245, 236, 218)"],
+html.dark-mode [style*="background: rgb(242, 234, 217)"] {
+  background: #1f1f24 !important;
+  background-color: #1f1f24 !important;
+  border-color: #2e2e36 !important;
+  color: #f4f4f5 !important;
+}
+
+/* Semantic Status Pills (Approved/Pending/Rejected/Info/Purple) in Dark Mode */
+html.dark-mode [style*="background: rgb(236, 253, 245)"] {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  color: #34d399 !important;
+}
+html.dark-mode [style*="background: rgb(254, 242, 242)"] {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.32) !important;
+  color: #f87171 !important;
+}
+html.dark-mode [style*="background: rgb(255, 251, 235)"] {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.32) !important;
+  color: #fbbf24 !important;
+}
+html.dark-mode [style*="background: rgb(239, 246, 255)"] {
+  background: rgba(59, 130, 246, 0.14) !important;
+  border-color: rgba(59, 130, 246, 0.32) !important;
+  color: #60a5fa !important;
+}
+html.dark-mode [style*="background: rgb(245, 243, 255)"] {
+  background: rgba(139, 92, 246, 0.14) !important;
+  border-color: rgba(139, 92, 246, 0.32) !important;
+  color: #a78bfa !important;
+}
+
+/* Bottom Nav Active Tab in Dark Mode */
+html.dark-mode .bottom-nav-item.active,
+html.dark-mode .bottom-nav-pill,
+html.dark-mode .mobile-bottom-nav .bottom-nav-item.active {
+  background: #25252b !important;
+  border-color: #3a3a42 !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+html.dark-mode .bottom-nav-item.active svg {
+  color: #facc15 !important;
+}
+html.dark-mode .bottom-nav-item.active span {
+  color: #ffffff !important;
+}
+
+/* Inputs placed last with highest specificity so line 165 :not() and inline #fff never win */
+html.dark-mode input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]):not([type="button"]),
+html.dark-mode .main-content .form-group > input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),
+html.dark-mode body .golden-os-window input,
+html.dark-mode body .golden-os-window input.form-input,
+html.dark-mode body input[type="search"],
+html.dark-mode body input[type="text"],
+html.dark-mode body input[type="email"],
+html.dark-mode body input[type="password"],
+html.dark-mode body input,
+html.dark-mode body input.form-input,
+html.dark-mode body select,
+html.dark-mode body textarea,
+html.dark-mode body .golden-os-input {
+  background: #111114 !important;
+  background-color: #111114 !important;
   border-color: #2e2e35 !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+  color: #71717a !important;
 }
 
 html.dark-mode [style*="color: rgb(37, 35, 31)"],
 html.dark-mode [style*="color: rgb(43, 33, 18)"],
 html.dark-mode [style*="color: rgb(28, 23, 15)"],
+html.dark-mode [style*="color: rgb(59, 51, 36)"],
 html.dark-mode [style*="color: rgb(70, 66, 59)"],
 html.dark-mode [style*="color: rgb(92, 66, 24)"] {
   color: #f4f4f5 !important;
@@ -10114,8 +10200,14 @@ html.dark-mode [style*="color: rgb(92, 66, 24)"] {
 html.dark-mode [style*="color: rgb(107, 91, 62)"],
 html.dark-mode [style*="color: rgb(105, 99, 88)"],
 html.dark-mode [style*="color: rgb(120, 89, 39)"],
+html.dark-mode [style*="color: rgb(120, 103, 75)"],
 html.dark-mode [style*="color: rgb(140, 122, 91)"] {
   color: #a1a1aa !important;
+}
+
+html.dark-mode [style*="border-bottom: 1px solid rgb(242, 234, 217)"],
+html.dark-mode [style*="border-bottom: 1px solid rgb(231, 218, 192)"] {
+  border-bottom-color: #26262a !important;
 }
 
 html.dark-mode table,
