@@ -51,8 +51,17 @@ export default function ManualAttendanceRegisterView({
   const activeManualSubId = manualSubjectId || (subjects.length > 0 ? String(subjects[0].id) : '');
   const selectedSubject = subjects.find(sub => String(sub.id) === String(activeManualSubId));
   const subjectDept = selectedSubject ? selectedSubject.department : '';
+  const subjectSem = selectedSubject ? (selectedSubject.semester || '') : '';
+  const normSemTok = (val) => {
+    const m = String(val || '').match(/(\d+)/);
+    return m ? m[1] : String(val || '').trim().toLowerCase();
+  };
 
-  const deptStudents = students.filter(s => !subjectDept || departmentsMatch(s.dep || s.department, subjectDept));
+  const deptStudents = students.filter(s => {
+    const depOk = !subjectDept || departmentsMatch(s.dep || s.department, subjectDept);
+    const semOk = !subjectSem || !s.semester || normSemTok(s.semester) === normSemTok(subjectSem);
+    return depOk && semOk;
+  });
   const classStudents = deptStudents.filter(s => {
     if (!manualSearchQuery) return true;
     const q = manualSearchQuery.toLowerCase();

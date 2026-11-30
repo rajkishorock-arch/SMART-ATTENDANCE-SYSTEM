@@ -304,6 +304,20 @@ async def recognize_and_mark_attendance(
             face_details["status"] = f"Branch mismatch ({dep or 'Unassigned'} vs {active_subject.department})"
             marked_students.append(face_details)
             continue
+
+        if active_subject and getattr(active_subject, "semester", None):
+            matched_st = db.get(models.StudentModel, user_id)
+            if matched_st and (matched_st.semester or "").strip():
+                if crud._normalize_semester_token(matched_st.semester) != crud._normalize_semester_token(active_subject.semester):
+                    face_details = face.copy()
+                    face_details["newly_marked"] = False
+                    face_details["already_marked"] = False
+                    face_details["branch_mismatch"] = True
+                    face_details["semester_mismatch"] = True
+                    face_details["expected_semester"] = active_subject.semester
+                    face_details["status"] = f"Semester mismatch ({matched_st.name} is Sem {matched_st.semester}, subject is Sem {active_subject.semester})"
+                    marked_students.append(face_details)
+                    continue
         
         # Phase 5: Stage borderline / low-confidence face matches into review queue.
         # Map 0.80..0.99 policy similarity slider cleanly onto strict SFace FR_COSINE scale (0.46..0.612).
@@ -558,11 +572,17 @@ def send_absentee_alerts(
         if current_user.role == "teacher" and not crud.teacher_can_access_subject(db, current_user, subject, target_date=today_str):
             raise HTTPException(status_code=403, detail="Unauthorized access to this subject.")
         
-        # Get students belonging to that subject's department/branch
+        # Get students belonging to that subject's department/branch (and semester if set)
         students = db.query(models.StudentModel).filter(
             models.StudentModel.dep == subject.department,
             models.StudentModel.institution_id == current_user.institution_id
         ).all()
+        subj_sem_tok = crud._normalize_semester_token(getattr(subject, "semester", None))
+        if subj_sem_tok:
+            students = [
+                st for st in students
+                if not (st.semester or "").strip() or crud._normalize_semester_token(st.semester) == subj_sem_tok
+            ]
         
         # Get student IDs who checked in for this specific subject today
         present_logs = db.query(models.AttendanceModel.id).filter(
@@ -1085,6 +1105,14 @@ def mark_manual_attendance_bulk(
                 fail_count += 1
                 errors.append(
                     f"{student.name}: branch '{student.dep or 'Unassigned'}' does not match subject branch '{subject.department}'."
+                )
+                continue
+
+        if getattr(subject, "semester", None) and (student.semester or "").strip():
+            if crud._normalize_semester_token(subject.semester) != crud._normalize_semester_token(student.semester):
+                fail_count += 1
+                errors.append(
+                    f"{student.name}: semester '{student.semester}' does not match subject semester '{subject.semester}'."
                 )
                 continue
 
