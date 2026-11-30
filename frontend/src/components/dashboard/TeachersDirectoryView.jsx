@@ -89,6 +89,8 @@ export default function TeachersDirectoryView({
   const [assignBranch, setAssignBranch] = useState('');
   const [assignSemester, setAssignSemester] = useState('');
   const [assignSubjectId, setAssignSubjectId] = useState('');
+  const [subjectBranchFilter, setSubjectBranchFilter] = useState('');
+  const [subjectSemesterFilter, setSubjectSemesterFilter] = useState('');
   const [isSubmittingSchedule, setIsSubmittingSchedule] = useState(false);
 
   const query = search.trim().toLowerCase();
@@ -96,7 +98,17 @@ export default function TeachersDirectoryView({
   const visibleTeachers = teachers
     .filter(t => t.role === 'teacher' && matches(t.name, t.email))
     .sort((a, b) => Number(Boolean(a.is_active)) - Number(Boolean(b.is_active)));
-  const visibleSubjects = subjects.filter(s => matches(s.name, s.code, s.department, s.teacher_name));
+  const normSemTok = (val) => {
+    const m = String(val || '').match(/(\d+)/);
+    return m ? m[1] : String(val || '').trim().toLowerCase();
+  };
+  const visibleSubjects = subjects.filter(s => {
+    if (!matches(s.name, s.code, s.department, s.semester, s.teacher_name)) return false;
+    if (subjectBranchFilter && String(s.department || '').trim().toLowerCase() !== subjectBranchFilter.trim().toLowerCase()) return false;
+    if (subjectSemesterFilter && s.semester && normSemTok(s.semester) !== normSemTok(subjectSemesterFilter)) return false;
+    if (subjectSemesterFilter && !s.semester) return false;
+    return true;
+  });
 
   const openTeacherRegister = () => {
     if (playCyberSound) playCyberSound('click');
@@ -741,6 +753,33 @@ export default function TeachersDirectoryView({
               </button>
             </div>
 
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+              <select
+                className="form-input"
+                aria-label="Filter subjects by branch"
+                value={subjectBranchFilter}
+                onChange={e => setSubjectBranchFilter(e.target.value)}
+                style={{ fontSize: '0.8rem', padding: '8px 10px' }}
+              >
+                <option value="">All Branches</option>
+                {departments.map(dept => (
+                  <option key={dept} value={dept}>{dept}</option>
+                ))}
+              </select>
+              <select
+                className="form-input"
+                aria-label="Filter subjects by semester"
+                value={subjectSemesterFilter}
+                onChange={e => setSubjectSemesterFilter(e.target.value)}
+                style={{ fontSize: '0.8rem', padding: '8px 10px' }}
+              >
+                <option value="">All Semesters</option>
+                {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                  <option key={sem} value={sem}>Sem {sem}</option>
+                ))}
+              </select>
+            </div>
+
             {subjectError && (
               <div className="feedback-banner is-error">
                 <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -785,7 +824,7 @@ export default function TeachersDirectoryView({
                             {subject.name}
                           </div>
                           <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {subject.code} · {subject.department} · {teacherName}
+                            {subject.code} · {subject.department}{subject.semester ? ` · Sem ${subject.semester}` : ''} · {teacherName}
                           </div>
                         </div>
                       </div>
@@ -988,16 +1027,20 @@ export default function TeachersDirectoryView({
                   <div className="golden-os-form-section">
                     <div className="golden-os-form-section-title">Subject Overview</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
-                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Assigned Faculty</span>
-                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.teacher_name || subTeacher?.name || 'Not assigned'}</span>
+                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Subject Code</span>
+                      <span style={{ color: '#25231f', fontWeight: 700, fontFamily: 'monospace' }}>{selectedSubjectDetail.code}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
-                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Department</span>
+                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Branch / Department</span>
                       <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.department}</span>
                     </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
+                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Semester</span>
+                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.semester ? `Sem ${selectedSubjectDetail.semester}` : 'All Semesters'}</span>
+                    </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.86rem' }}>
-                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Subject ID</span>
-                      <span style={{ color: '#6e4e1c', fontWeight: 700, fontFamily: 'monospace' }}>#{selectedSubjectDetail.id}</span>
+                      <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Assigned Faculty</span>
+                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.teacher_name || subTeacher?.name || 'Not Assigned'}</span>
                     </div>
                   </div>
 
