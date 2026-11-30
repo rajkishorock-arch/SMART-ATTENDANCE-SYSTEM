@@ -358,11 +358,12 @@ export default function AttendanceRegistersView({
                 ].map(({ status: targetStatus, label, Icon: StatusIcon, activeBg, activeBorder, idleBg, idleColor, idleBorder }) => {
                   const isCurrent = statusLower === targetStatus.toLowerCase();
                   const isBusy = updatingStatus === targetStatus;
+                  const isDisabled = Boolean(updatingStatus) || (isCurrent && targetStatus !== 'Absent');
                   return (
                     <button
                       key={targetStatus}
                       type="button"
-                      disabled={Boolean(updatingStatus) || isCurrent}
+                      disabled={isDisabled}
                       onClick={() => handleStatusChange(targetStatus)}
                       style={{
                         padding: '10px 8px',
@@ -373,7 +374,7 @@ export default function AttendanceRegistersView({
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '6px',
-                        cursor: Boolean(updatingStatus) || isCurrent ? 'default' : 'pointer',
+                        cursor: isDisabled ? 'default' : 'pointer',
                         background: isCurrent ? activeBg : idleBg,
                         color: isCurrent ? '#ffffff' : idleColor,
                         border: `1.5px solid ${isCurrent ? activeBorder : idleBorder}`,

@@ -1089,6 +1089,26 @@ def mark_manual_attendance_bulk(
         s_key = generate_session_key(current_user.institution_id, student_id, date_str, period, subject_id)
         comp_key = (student_id, date_str, period, subject_id)
         existing = existing_by_skey.get(s_key) or existing_by_composite.get(comp_key)
+        if attendance_status == "Absent":
+            if existing is not None:
+                db.delete(existing)
+                existing_by_skey.pop(s_key, None)
+                existing_by_composite.pop(comp_key, None)
+                notice = models.NotificationModel(
+                    institution_id=current_user.institution_id,
+                    recipient_id=student.id,
+                    recipient_email=student.email,
+                    recipient_role="student",
+                    category="ATTENDANCE",
+                    title="Attendance marked absent",
+                    message=f"{subject.name} · {date_str} · {period} · Absent (record removed)",
+                    action_url="/#/student-attendance",
+                )
+                db.add(notice)
+                new_notices.append(notice)
+            success_count += 1
+            continue
+
         changed = existing is None or existing.attendance != attendance_status
         if not existing:
             existing = models.AttendanceModel(

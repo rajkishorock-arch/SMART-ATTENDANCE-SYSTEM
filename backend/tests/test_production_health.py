@@ -172,6 +172,23 @@ def test_bulk_manual_attendance_and_fast_rehash(client, test_db):
     assert body["success_count"] == 2
     assert body["fail_count"] == 0
 
+    # Student 601 (Present) exists; Student 602 (Absent) must not create a history row
+    assert test_db.query(models.AttendanceModel).filter(models.AttendanceModel.id == 601).count() == 1
+    assert test_db.query(models.AttendanceModel).filter(models.AttendanceModel.id == 602).count() == 0
+
+    # Now mark Student 601 Absent via bulk /manual -> existing Present record must be deleted
+    res_del = client.post(
+        "/api/v1/attendance/manual",
+        json={
+            "records": [
+                {"student_id": 601, "attendance_status": "Absent", "subject_id": 88, "custom_date": today_iso, "period": "Period 1"},
+            ]
+        },
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert res_del.status_code == 200
+    assert test_db.query(models.AttendanceModel).filter(models.AttendanceModel.id == 601).count() == 0
+
     # Verify legacy 600k hash still validates and signals rehash to PBKDF2_ITERATIONS
     import hashlib
     salt = b"\x01" * 16
