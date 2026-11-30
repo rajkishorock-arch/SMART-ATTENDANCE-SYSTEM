@@ -965,44 +965,41 @@ def list_students(
             detail="Only teachers or administrators can view the student list."
         )
     if current_user.role == "teacher":
-        teacher_subjects = db.query(models.Subject).filter(
-            models.Subject.teacher_id == current_user.id,
-            models.Subject.institution_id == current_user.institution_id
-        ).all()
-        if not teacher_subjects:
-            # No subject assigned to teacher yet - return all students as fallback
-            return crud.get_students(db, skip=skip, limit=limit, institution_id=current_user.institution_id)
-        teacher_aliases = set()
-        for s in teacher_subjects:
-            if s.department:
-                teacher_aliases.update(crud.get_department_aliases(db, current_user.institution_id, s.department))
+        teacher_subjects = crud.get_teacher_accessible_subjects(db, current_user)
+        teacher_depts = [s.department for s in teacher_subjects if s.department]
+        if current_user.department and current_user.department not in teacher_depts:
+            teacher_depts.append(current_user.department)
 
-        # Primary: filter by department name or code aliases
+        teacher_aliases = set()
+        for dept in teacher_depts:
+            teacher_aliases.update(crud.get_department_aliases(db, current_user.institution_id, dept))
+
+        if not teacher_aliases and not teacher_subjects:
+            return []
+
         all_inst_students = crud.get_students(db, skip=0, limit=max(limit, 500), institution_id=current_user.institution_id)
-        students = [
-            st for st in all_inst_students
-            if not teacher_aliases or (st.dep or "").strip().casefold() in teacher_aliases
-        ][skip:skip + limit]
-        
-        # Fallback: if no students found by dept (mismatch), return students who attended teacher's sessions
-        if not students:
+        if teacher_aliases:
+            students = [
+                st for st in all_inst_students
+                if (st.dep or "").strip().casefold() in teacher_aliases
+            ][skip:skip + limit]
+        else:
+            students = []
+
+        # If no students matched by branch yet, include students who attended this teacher's assigned subjects
+        if not students and teacher_subjects:
             subject_ids = [s.id for s in teacher_subjects]
-            from sqlalchemy import or_
             attended_ids_raw = db.query(models.AttendanceModel.id).filter(
                 models.AttendanceModel.subject_id.in_(subject_ids),
                 models.AttendanceModel.institution_id == current_user.institution_id
             ).distinct().all()
-            attended_ids = [int(r[0]) for r in attended_ids_raw if r[0] and r[0].isdigit()]
+            attended_ids = [int(r[0]) for r in attended_ids_raw if r[0] and str(r[0]).isdigit()]
             if attended_ids:
                 students = db.query(models.StudentModel).filter(
                     models.StudentModel.id.in_(attended_ids),
                     models.StudentModel.institution_id == current_user.institution_id
                 ).offset(skip).limit(limit).all()
-        
-        # Last resort fallback: return all students if still empty
-        if not students:
-            return crud.get_students(db, skip=skip, limit=limit, institution_id=current_user.institution_id)
-            
+
         return students
         
     return crud.get_students(db, skip=skip, limit=limit, institution_id=current_user.institution_id)

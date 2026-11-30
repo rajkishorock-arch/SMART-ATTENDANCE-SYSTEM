@@ -338,3 +338,44 @@ def test_teacher_signup_requires_admin_approval(client, test_db):
     )
     assert login_after.status_code == 200
     assert "access_token" in login_after.json()
+
+
+def test_teacher_student_directory_strict_branch_scoping(client, test_db):
+    aiml_teacher = models.User(
+        institution_id=1,
+        name="AIML Teacher",
+        email="aiml.teacher@apex.edu",
+        password_hash=security.get_password_hash("Pass1234!"),
+        role="teacher",
+        department="CSE(AI&ML)",
+        is_active=True,
+    )
+    mech_teacher = models.User(
+        institution_id=1,
+        name="MECH Teacher",
+        email="mech.teacher@apex.edu",
+        password_hash=security.get_password_hash("Pass1234!"),
+        role="teacher",
+        department="MECH",
+        is_active=True,
+    )
+    st_aiml = models.StudentModel(id=901, institution_id=1, name="AIML Student", roll="AI-901", dep="CSE(AI&ML)", course="B.Tech", year="1st Year", semester="1st", email="aiml.st@apex.edu", photo="no")
+    st_iot = models.StudentModel(id=902, institution_id=1, name="IOT Student", roll="IO-902", dep="CSE(IOT)", course="B.Tech", year="1st Year", semester="1st", email="iot.st@apex.edu", photo="no")
+    test_db.add_all([aiml_teacher, mech_teacher, st_aiml, st_iot])
+    test_db.commit()
+
+    aiml_token = security.create_access_token(
+        data={"sub": "aiml.teacher@apex.edu", "role": "teacher", "institution_id": 1}
+    )
+    res_aiml = client.get("/api/v1/users/students", headers={"Authorization": f"Bearer {aiml_token}"})
+    assert res_aiml.status_code == 200
+    names_aiml = [s["name"] for s in res_aiml.json()]
+    assert "AIML Student" in names_aiml
+    assert "IOT Student" not in names_aiml
+
+    mech_token = security.create_access_token(
+        data={"sub": "mech.teacher@apex.edu", "role": "teacher", "institution_id": 1}
+    )
+    res_mech = client.get("/api/v1/users/students", headers={"Authorization": f"Bearer {mech_token}"})
+    assert res_mech.status_code == 200
+    assert res_mech.json() == []
