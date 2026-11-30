@@ -272,13 +272,16 @@ class RecognitionService:
             t_match_start = time.perf_counter()
             best_id = None
             best_score = -1.0
+            second_best_score = -1.0
             best_student = None
 
             if idx_service and idx_service.is_built and len(idx_service.students) > 0:
-                matches = idx_service.query(feat, top_k=1)
+                matches = idx_service.query(feat, top_k=2)
                 if matches:
                     best_student, best_score = matches[0]
                     best_id = best_student["user_id"]
+                    if len(matches) > 1:
+                        second_best_score = float(matches[1][1])
             else:
                 inst_cache = self._institution_matrices.get(institution_id)
                 if inst_cache and len(inst_cache["students"]) > 0:
@@ -292,6 +295,9 @@ class RecognitionService:
                     best_score = float(scores[best_idx])
                     best_student = students_list[best_idx]
                     best_id = best_student["user_id"]
+                    if len(scores) > 1:
+                        sorted_scores = np.sort(scores)
+                        second_best_score = float(sorted_scores[-2])
                 else:
                     # Fallback: single comparison loop
                     for student_id, record in self.student_records.items():
@@ -300,18 +306,23 @@ class RecognitionService:
                         ref_emb = record["embedding"]
                         score = self.recognizer.match(feat, ref_emb, cv2.FaceRecognizerSF_FR_COSINE)
                         if score > best_score:
+                            second_best_score = best_score
                             best_score = score
                             best_id = student_id
+                        elif score > second_best_score:
+                            second_best_score = score
                     if best_id is not None:
                         best_student = self.student_records[best_id]
 
             total_match_time += (time.perf_counter() - t_match_start)
 
-            # Two-tier confidence threshold aligned with OpenCV SFace FR_COSINE (>= 0.363):
-            # >= 0.42: High confidence auto-attendance
-            # 0.34 <= score < 0.42: Borderline staged for human review
-            if best_id is not None and best_score >= 0.34 and best_student is not None:
-                match_quality = "HIGH" if best_score >= 0.42 else "BORDERLINE"
+            # Strict two-tier SFace FR_COSINE thresholds to prevent false positives on unenrolled faces:
+            # >= 0.50 (with >= 0.04 margin over runner-up if < 0.56): High confidence auto-attendance
+            # 0.40 <= score < 0.50 (or ambiguous tie): Borderline staged for human review
+            # < 0.40: Rejected (unenrolled / impostor face)
+            if best_id is not None and best_score >= 0.40 and best_student is not None:
+                is_ambiguous = second_best_score > 0 and best_score < 0.56 and (best_score - second_best_score) < 0.04
+                match_quality = "HIGH" if (best_score >= 0.50 and not is_ambiguous) else "BORDERLINE"
                 recognized_faces.append({
                     "user_id": best_id,
                     "name": best_student["name"],

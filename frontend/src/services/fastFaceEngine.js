@@ -216,7 +216,7 @@ class FastFaceEngine {
    * @param {number} borderlineThreshold - default 0.35
    * @returns {Object|null} Best match result with timing metrics
    */
-  matchVector(targetEmbedding, highConfidenceThreshold = 0.50, borderlineThreshold = 0.35) {
+  matchVector(targetEmbedding, highConfidenceThreshold = 0.52, borderlineThreshold = 0.42) {
     if (!this.isReady || !this.embeddingMatrix || this.studentsList.length === 0) {
       return null;
     }

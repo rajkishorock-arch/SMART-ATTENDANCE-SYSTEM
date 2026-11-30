@@ -4671,8 +4671,8 @@ export default function App() {
           const data = await res.json();
           if (data.results && data.results.length > 0) {
             const minRawThreshold = biometricMatchThreshold >= 0.80
-              ? 0.36 + (biometricMatchThreshold - 0.80) * 0.80
-              : biometricMatchThreshold;
+              ? 0.46 + (biometricMatchThreshold - 0.80) * 0.80
+              : Math.max(0.48, biometricMatchThreshold);
             const validMatches = data.results.filter((m) => {
               const confidenceVal = parseFloat(m.confidence);
               const rawScore = m.raw_score !== undefined && m.raw_score !== null ? parseFloat(m.raw_score) : (confidenceVal / 100);

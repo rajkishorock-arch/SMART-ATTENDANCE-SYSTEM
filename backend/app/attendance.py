@@ -306,13 +306,15 @@ async def recognize_and_mark_attendance(
             continue
         
         # Phase 5: Stage borderline / low-confidence face matches into review queue.
-        # Map 0.80..0.99 policy similarity slider cleanly onto SFace FR_COSINE scale (0.36..0.512).
-        raw_similarity = float(getattr(policy, "similarity", 0.42) or 0.42) if policy else 0.42
+        # Map 0.80..0.99 policy similarity slider cleanly onto strict SFace FR_COSINE scale (0.46..0.612).
+        raw_similarity = float(getattr(policy, "similarity", 0.50) or 0.50) if policy else 0.50
         effective_similarity_floor = (
-            0.36 + (raw_similarity - 0.80) * 0.80
+            0.46 + (raw_similarity - 0.80) * 0.80
             if raw_similarity >= 0.80
-            else raw_similarity
+            else max(0.48, raw_similarity)
         )
+        if float(face.get("raw_score") or 0) < 0.40:
+            continue
         if face.get("match_quality") == "BORDERLINE" or (policy and policy.confidence_filter and float(face.get("raw_score") or 0) < effective_similarity_floor):
             today_str = custom_date or datetime.now().strftime("%d/%m/%Y")
             try:
