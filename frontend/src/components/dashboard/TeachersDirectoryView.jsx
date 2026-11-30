@@ -24,6 +24,8 @@ export default function TeachersDirectoryView({
   handleUpdateTeacher,
   handleAddTeacher,
   handleApproveTeacher,
+  handleAssignTeacherSubject,
+  handleUnassignTeacherSubject,
   departments,
   teachers,
   subjects,
@@ -83,6 +85,9 @@ export default function TeachersDirectoryView({
   const [deletingTeacherId, setDeletingTeacherId] = useState(null);
   const [isSubmittingTeacher, setIsSubmittingTeacher] = useState(false);
   const [isSubmittingSubject, setIsSubmittingSubject] = useState(false);
+  const [assignBranch, setAssignBranch] = useState('');
+  const [assignSemester, setAssignSemester] = useState('');
+  const [assignSubjectId, setAssignSubjectId] = useState('');
   const [isSubmittingSchedule, setIsSubmittingSchedule] = useState(false);
 
   const query = search.trim().toLowerCase();
@@ -358,15 +363,100 @@ export default function TeachersDirectoryView({
               </div>
 
               {teacherView === 'detail' && editingTeacher && (() => {
-                const mappedSubs = subjects.filter(s => s.teacher_id === editingTeacher.id);
-                if (mappedSubs.length === 0) return null;
+                const mappedSubs = subjects.filter(s =>
+                  s.teacher_id === editingTeacher.id ||
+                  (Array.isArray(s.assigned_teachers) && s.assigned_teachers.some(a => a.teacher_id === editingTeacher.id))
+                );
+                const activeBranch = assignBranch || editingTeacher.department || departments[0] || '';
+                const normSem = (val) => {
+                  const m = String(val || '').match(/(\d+)/);
+                  return m ? m[1] : String(val || '').trim().toLowerCase();
+                };
+                const filteredAssignSubjects = subjects.filter(s => {
+                  const depMatch = !activeBranch || String(s.department || '').trim().toLowerCase() === String(activeBranch).trim().toLowerCase();
+                  const semMatch = !assignSemester || !s.semester || normSem(s.semester) === normSem(assignSemester);
+                  return depMatch && semMatch;
+                });
                 return (
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {mappedSubs.map(sub => (
-                      <span key={sub.id} className="golden-os-badge-muted">
-                        {sub.code} · {sub.name}
-                      </span>
-                    ))}
+                  <div className="golden-os-form-section" style={{ gap: '10px' }}>
+                    <div className="golden-os-form-section-title">Assigned Subjects ({mappedSubs.length})</div>
+                    {mappedSubs.length > 0 ? (
+                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                        {mappedSubs.map(sub => (
+                          <span key={sub.id} className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                            <span>{sub.department}{sub.semester ? ` · Sem ${sub.semester}` : ''} · {sub.code} ({sub.name})</span>
+                            {handleUnassignTeacherSubject && (
+                              <button
+                                type="button"
+                                title="Unassign subject"
+                                onClick={() => handleUnassignTeacherSubject(editingTeacher.id, sub.id)}
+                                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px', fontWeight: 800, color: '#dc2626', fontSize: '0.85rem' }}
+                              >
+                                ×
+                              </button>
+                            )}
+                          </span>
+                        ))}
+                      </div>
+                    ) : (
+                      <div style={{ fontSize: '0.78rem', color: '#8c7a5b' }}>No subjects assigned yet. Use the cascading selector below to assign.</div>
+                    )}
+                    {handleAssignTeacherSubject && (
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px', alignItems: 'end', marginTop: '4px' }}>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '0.72rem' }}>1. Branch</label>
+                          <select
+                            className="form-input"
+                            value={activeBranch}
+                            onChange={e => { setAssignBranch(e.target.value); setAssignSubjectId(''); }}
+                          >
+                            {departments.map(d => (
+                              <option key={d} value={d}>{d}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '0.72rem' }}>2. Semester</label>
+                          <select
+                            className="form-input"
+                            value={assignSemester}
+                            onChange={e => { setAssignSemester(e.target.value); setAssignSubjectId(''); }}
+                          >
+                            <option value="">All Semesters</option>
+                            {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                              <option key={sem} value={sem}>{sem}</option>
+                            ))}
+                          </select>
+                        </div>
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label" style={{ fontSize: '0.72rem' }}>3. Subject</label>
+                          <select
+                            className="form-input"
+                            value={assignSubjectId}
+                            onChange={e => setAssignSubjectId(e.target.value)}
+                          >
+                            <option value="">-- Select Subject ({filteredAssignSubjects.length}) --</option>
+                            {filteredAssignSubjects.map(s => (
+                              <option key={s.id} value={String(s.id)}>
+                                {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                        <button
+                          type="button"
+                          disabled={!assignSubjectId}
+                          onClick={() => {
+                            handleAssignTeacherSubject(editingTeacher.id, assignSubjectId);
+                            setAssignSubjectId('');
+                          }}
+                          className="golden-os-primary-action"
+                          style={{ width: 'auto', padding: '9px 14px', borderRadius: '10px', fontSize: '0.8rem', fontWeight: 700, opacity: assignSubjectId ? 1 : 0.55 }}
+                        >
+                          <span>+ Assign</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 );
               })()}
@@ -779,13 +869,26 @@ export default function TeachersDirectoryView({
                       </select>
                     </div>
                     <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">Assigned Teacher</label>
+                      <label className="form-label">Semester</label>
+                      <select
+                        className="form-input"
+                        value={newSubject.semester || ''}
+                        onChange={e => setNewSubject({ ...newSubject, semester: e.target.value })}
+                      >
+                        <option value="">All Semesters</option>
+                        {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                          <option key={sem} value={sem}>{sem}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="form-group" style={{ margin: 0 }}>
+                      <label className="form-label">Assigned Teacher (Optional)</label>
                       <select
                         className="form-input"
                         value={newSubject.teacher_id}
                         onChange={e => setNewSubject({ ...newSubject, teacher_id: e.target.value })}
                       >
-                        <option value="">-- Select Teacher --</option>
+                        <option value="">-- Assign Later (Optional) --</option>
                         {teachers.filter(t => t.role === 'teacher').map(t => (
                           <option key={t.id} value={t.id.toString()}>{t.name}</option>
                         ))}

@@ -259,6 +259,7 @@ def update_schema():
                 print("Constraint uq_institution_subject_code already exists — skipped.")
 
         # --- Advanced feature columns (idempotent migrations) ---
+        safe_add_column('subjects', 'semester', 'VARCHAR(45) NULL')
         safe_add_column('system_settings', 'latest_version', 'VARCHAR(50) NULL')
         safe_add_column('system_settings', 'update_download_url', 'TEXT NULL')
         safe_add_column('system_settings', 'update_active', 'BOOLEAN DEFAULT FALSE')

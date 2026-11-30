@@ -113,6 +113,8 @@ def create_new_subject(
 
 @router.get("/subjects", response_model=List[schemas.SubjectResponse])
 def read_subjects(
+    branch: Optional[str] = None,
+    semester: Optional[str] = None,
     db: Session = Depends(get_db),
     token: str = Depends(security.oauth2_scheme)
 ):
@@ -156,30 +158,120 @@ def read_subjects(
             from datetime import datetime, timezone, timedelta
             today_str = datetime.now(timezone(timedelta(hours=5, minutes=30))).strftime("%d/%m/%Y")
             db_subjects = crud.get_teacher_accessible_subjects(db, user, target_date=today_str)
+            if branch:
+                db_subjects = [s for s in db_subjects if crud.departments_match(db, institution_id, s.department, branch)]
+            sem_tok = crud._normalize_semester_token(semester)
+            if sem_tok:
+                db_subjects = [
+                    s for s in db_subjects
+                    if not (getattr(s, "semester", None) or "").strip()
+                    or crud._normalize_semester_token(s.semester) == sem_tok
+                ]
         else:  # admin
-            db_subjects = crud.get_subjects(db, institution_id=institution_id)
-            
+            db_subjects = crud.get_subjects(
+                db,
+                department=branch,
+                institution_id=institution_id,
+                semester=semester,
+            )
+
+    all_teachers = {
+        u.id: u.name
+        for u in db.query(models.User.id, models.User.name).filter(
+            models.User.institution_id == institution_id,
+            models.User.role.in_(["teacher", "admin"]),
+        ).all()
+    }
+    tsa_rows = db.query(models.TeacherSubjectAssignment).filter(
+        models.TeacherSubjectAssignment.institution_id == institution_id
+    ).all()
+    tsa_by_sub = {}
+    for row in tsa_rows:
+        tsa_by_sub.setdefault(row.subject_id, []).append({
+            "teacher_id": row.teacher_id,
+            "teacher_name": all_teachers.get(row.teacher_id, f"Teacher #{row.teacher_id}"),
+        })
+
     res = []
     for s in db_subjects:
         if role == "student" and student.dep and (not s.department or not crud.departments_match(db, institution_id, s.department, student.dep)):
             continue
-        teacher_name = "Not Assigned"
-        if s.teacher_id:
-            teacher = db.query(models.User).filter(
-                models.User.id == s.teacher_id,
-                models.User.institution_id == institution_id
-            ).first()
-            if teacher:
-                teacher_name = teacher.name
+        assigned_list = list(tsa_by_sub.get(s.id, []))
+        if s.teacher_id and not any(a["teacher_id"] == s.teacher_id for a in assigned_list):
+            assigned_list.insert(0, {
+                "teacher_id": s.teacher_id,
+                "teacher_name": all_teachers.get(s.teacher_id, "Assigned Teacher"),
+            })
+        teacher_name = ", ".join(a["teacher_name"] for a in assigned_list) if assigned_list else "Not Assigned"
         res.append({
             "id": s.id,
             "name": s.name,
             "code": s.code,
             "department": s.department,
+            "semester": getattr(s, "semester", None),
             "teacher_id": s.teacher_id,
-            "teacher_name": teacher_name
+            "teacher_name": teacher_name,
+            "assigned_teachers": assigned_list,
         })
     return res
+
+
+@router.post("/teachers/assign-subjects")
+def assign_subjects_to_teacher(
+    payload: schemas.TeacherSubjectAssignRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Assign one or more branch+semester subjects to a teacher (Admins only)."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only administrators can assign subjects to teachers.")
+    teacher = db.query(models.User).filter(
+        models.User.id == payload.teacher_id,
+        models.User.institution_id == current_user.institution_id,
+    ).first()
+    if not teacher:
+        raise HTTPException(status_code=404, detail="Teacher not found in your institution.")
+    assigned = []
+    for sub_id in payload.subject_ids:
+        sub = db.query(models.Subject).filter(
+            models.Subject.id == sub_id,
+            models.Subject.institution_id == current_user.institution_id,
+        ).first()
+        if not sub:
+            continue
+        crud.assign_teacher_to_subject(db, current_user.institution_id, teacher.id, sub)
+        assigned.append(sub.id)
+    return {"status": "ok", "teacher_id": teacher.id, "assigned_subject_ids": assigned}
+
+
+@router.delete("/teachers/{teacher_id}/assign-subjects/{subject_id}")
+def unassign_subject_from_teacher(
+    teacher_id: int,
+    subject_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user),
+):
+    """Remove a subject assignment from a teacher (Admins only)."""
+    if current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Only administrators can unassign subjects.")
+    db.query(models.TeacherSubjectAssignment).filter(
+        models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+        models.TeacherSubjectAssignment.teacher_id == teacher_id,
+        models.TeacherSubjectAssignment.subject_id == subject_id,
+    ).delete(synchronize_session=False)
+    sub = db.query(models.Subject).filter(
+        models.Subject.id == subject_id,
+        models.Subject.institution_id == current_user.institution_id,
+        models.Subject.teacher_id == teacher_id,
+    ).first()
+    if sub:
+        next_mapping = db.query(models.TeacherSubjectAssignment).filter(
+            models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+            models.TeacherSubjectAssignment.subject_id == subject_id,
+        ).first()
+        sub.teacher_id = next_mapping.teacher_id if next_mapping else None
+    db.commit()
+    return {"status": "removed", "teacher_id": teacher_id, "subject_id": subject_id}
 
 def _validate_schedule_inputs(
     db: Session,

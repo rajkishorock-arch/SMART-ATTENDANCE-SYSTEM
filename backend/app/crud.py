@@ -568,18 +568,59 @@ def update_system_settings(db: Session, update_data: schemas.SystemSettingsUpdat
     return SettingsRepository.update_system_settings(db=db, settings_in=update_data, institution_id=institution_id)
 
 
+def _normalize_semester_token(raw_sem: Optional[str]) -> str:
+    s = (raw_sem or "").strip().casefold()
+    if not s or s in ("all", "all semesters"):
+        return ""
+    import re as _re
+    m = _re.search(r"(\d+)", s)
+    return m.group(1) if m else s
+
+
 def create_subject(db: Session, subject: schemas.SubjectCreate, institution_id: Optional[int] = None) -> models.Subject:
+    clean_sem = (getattr(subject, "semester", None) or "").strip() or None
     db_subject = models.Subject(
         name=subject.name,
         code=subject.code,
         department=subject.department,
+        semester=clean_sem,
         teacher_id=subject.teacher_id,
         institution_id=institution_id
     )
     db.add(db_subject)
     db.commit()
     db.refresh(db_subject)
+    if subject.teacher_id and institution_id is not None:
+        assign_teacher_to_subject(db, institution_id, subject.teacher_id, db_subject)
     return db_subject
+
+
+def assign_teacher_to_subject(
+    db: Session,
+    institution_id: int,
+    teacher_id: int,
+    subject: models.Subject,
+) -> models.TeacherSubjectAssignment:
+    existing = db.query(models.TeacherSubjectAssignment).filter(
+        models.TeacherSubjectAssignment.institution_id == institution_id,
+        models.TeacherSubjectAssignment.teacher_id == teacher_id,
+        models.TeacherSubjectAssignment.subject_id == subject.id,
+    ).first()
+    if existing:
+        return existing
+    mapping = models.TeacherSubjectAssignment(
+        institution_id=institution_id,
+        teacher_id=teacher_id,
+        subject_id=subject.id,
+        branch=subject.department,
+        semester=subject.semester,
+    )
+    db.add(mapping)
+    if not subject.teacher_id:
+        subject.teacher_id = teacher_id
+    db.commit()
+    db.refresh(mapping)
+    return mapping
 
 def _get_institution_department_pairs(db: Session, institution_id: int):
     """Return cached (name, code) branch pairs scoped by DB engine & institution for 30s."""
@@ -681,11 +722,15 @@ def get_teacher_accessible_subjects(
 ) -> list:
     inst_id = user.institution_id
     owned = get_subjects(db, teacher_id=user.id, institution_id=inst_id)
+    mapped_ids = {
+        row.subject_id
+        for row in db.query(models.TeacherSubjectAssignment.subject_id).filter(
+            models.TeacherSubjectAssignment.institution_id == inst_id,
+            models.TeacherSubjectAssignment.teacher_id == user.id,
+        ).all()
+    }
     sub_ids = get_teacher_substitute_subject_ids(db, user, target_date=target_date)
-    if not sub_ids:
-        return owned
-    owned_ids = {s.id for s in owned}
-    extra_ids = sub_ids - owned_ids
+    extra_ids = (mapped_ids | sub_ids) - {s.id for s in owned}
     if not extra_ids:
         return owned
     all_inst_subjects = get_subjects(db, institution_id=inst_id)
@@ -706,22 +751,45 @@ def teacher_can_access_subject(
         return False
     if subject.teacher_id == user.id:
         return True
+    has_mapping = db.query(models.TeacherSubjectAssignment.id).filter(
+        models.TeacherSubjectAssignment.institution_id == subject.institution_id,
+        models.TeacherSubjectAssignment.teacher_id == user.id,
+        models.TeacherSubjectAssignment.subject_id == subject.id,
+    ).first()
+    if has_mapping:
+        return True
     return subject.id in get_teacher_substitute_subject_ids(db, user, target_date=target_date)
 
 
-def get_subjects(db: Session, department: str = None, teacher_id: int = None, institution_id: Optional[int] = None):
+def get_subjects(
+    db: Session,
+    department: str = None,
+    teacher_id: int = None,
+    institution_id: Optional[int] = None,
+    semester: str = None,
+):
     query = db.query(models.Subject)
+    aliases = set()
     if institution_id is not None:
         query = query.filter(models.Subject.institution_id == institution_id)
         branches = db.query(models.Department.name, models.Department.code).filter_by(institution_id=institution_id).all()
         aliases = {alias.strip().casefold() for branch in branches for alias in branch if alias}
-    if department:
-        query = query.filter(models.Subject.department == department)
     if teacher_id:
         query = query.filter(models.Subject.teacher_id == teacher_id)
     subjects = query.all()
     if institution_id is not None and aliases:
-        return [subject for subject in subjects if (subject.department or "").strip().casefold() in aliases]
+        subjects = [subject for subject in subjects if (subject.department or "").strip().casefold() in aliases]
+    if department:
+        subjects = [
+            s for s in subjects
+            if departments_match(db, institution_id, s.department, department)
+        ]
+    sem_tok = _normalize_semester_token(semester)
+    if sem_tok:
+        subjects = [
+            s for s in subjects
+            if not (s.semester or "").strip() or _normalize_semester_token(s.semester) == sem_tok
+        ]
     return subjects
 
 def create_schedule(db: Session, schedule: schemas.ScheduleCreate, institution_id: Optional[int] = None) -> models.Schedule:

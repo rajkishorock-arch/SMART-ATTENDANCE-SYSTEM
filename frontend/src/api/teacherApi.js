@@ -34,6 +34,20 @@ export const teacherApi = {
   },
 
   /**
+   * Assign one or more subjects to a teacher (/teachers/assign-subjects)
+   */
+  async assignSubjects(token, teacherId, subjectIds) {
+    return apiPost('/teachers/assign-subjects', { teacher_id: teacherId, subject_ids: subjectIds }, { token });
+  },
+
+  /**
+   * Unassign a subject from a teacher (/teachers/{teacherId}/assign-subjects/{subjectId})
+   */
+  async unassignSubject(token, teacherId, subjectId) {
+    return apiDelete(`/teachers/${teacherId}/assign-subjects/${subjectId}`, { token });
+  },
+
+  /**
    * Delete teacher record (/users/{id})
    */
   async deleteTeacher(token, id) {

@@ -21,10 +21,29 @@ class Subject(Base):
     name = Column(String(100), nullable=False)
     code = Column(String(50), nullable=False)
     department = Column(String(100), nullable=False)
+    semester = Column(String(45), nullable=True, index=True)
     teacher_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     __table_args__ = (
         UniqueConstraint('institution_id', 'code', name='_institution_subject_code_uc'),
+        Index('ix_subjects_inst_dep_sem', 'institution_id', 'department', 'semester'),
+    )
+
+
+class TeacherSubjectAssignment(Base):
+    """Many-to-many assignment allowing one teacher to teach multiple subjects across branches & semesters."""
+    __tablename__ = "teacher_subject_assignments"
+    id = Column(Integer, primary_key=True, index=True)
+    institution_id = Column(Integer, ForeignKey("institutions.id", ondelete="CASCADE"), nullable=False, index=True)
+    teacher_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    subject_id = Column(Integer, ForeignKey("subjects.id", ondelete="CASCADE"), nullable=False, index=True)
+    branch = Column(String(100), nullable=False, index=True)
+    semester = Column(String(45), nullable=True, index=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint('institution_id', 'teacher_id', 'subject_id', name='_inst_teacher_subject_uc'),
+        Index('ix_tsa_inst_teacher_branch_sem', 'institution_id', 'teacher_id', 'branch', 'semester'),
     )
 
 
@@ -58,6 +77,7 @@ class AttendanceModel(Base):
 
     __table_args__ = (
         Index('ix_attendence_inst_date_sub', 'institution_id', 'date', 'subject_id'),
+        Index('ix_attendence_inst_sub_date_dept', 'institution_id', 'subject_id', 'date', 'department'),
     )
 
 

@@ -3010,7 +3010,7 @@ export default function App() {
   const [selectedHistorySubjectId, setSelectedHistorySubjectId] = useState('');
   
   // Forms to create subjects/schedules
-  const [newSubject, setNewSubject] = useState({ name: '', code: '', department: '', teacher_id: '' });
+  const [newSubject, setNewSubject] = useState({ name: '', code: '', department: '', semester: '', teacher_id: '' });
   const [newSchedule, setNewSchedule] = useState({
     id: null,
     slot_type: 'class',
@@ -8680,7 +8680,7 @@ export default function App() {
       const added = { ...newSubject, id: Date.now(), teacher_id: newSubject.teacher_id ? parseInt(newSubject.teacher_id) : null };
       setSubjects(prev => [...prev, added]);
       setSubjectSuccess('SIMULATOR ACTION: Subject registered locally.');
-      setNewSubject({ name: '', code: '', department: departments[0] || '', teacher_id: '' });
+      setNewSubject({ name: '', code: '', department: departments[0] || '', semester: '', teacher_id: '' });
       return;
     }
 
@@ -8689,6 +8689,7 @@ export default function App() {
         name: newSubject.name,
         code: newSubject.code,
         department: newSubject.department,
+        semester: newSubject.semester || null,
         teacher_id: newSubject.teacher_id ? parseInt(newSubject.teacher_id) : null
       };
       const res = await systemApi.createSubject(token, payload);
@@ -8698,9 +8699,43 @@ export default function App() {
       }
       setSubjectSuccess('Subject registered successfully!');
       await fetchSubjects();
-      setNewSubject({ name: '', code: '', department: departments[0] || '', teacher_id: '' });
+      setNewSubject({ name: '', code: '', department: departments[0] || '', semester: '', teacher_id: '' });
     } catch (err) {
       setSubjectError(err.message || 'Failed to register subject.');
+    }
+  };
+
+  const handleAssignTeacherSubject = async (teacherId, subjectId) => {
+    if (!teacherId || !subjectId) return;
+    setTeacherError('');
+    setTeacherSuccess('');
+    try {
+      const res = await teacherApi.assignSubjects(token, Number(teacherId), [Number(subjectId)]);
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Failed to assign subject.');
+      }
+      await fetchSubjects();
+      setTeacherSuccess('Subject assigned to teacher!');
+    } catch (err) {
+      setTeacherError(err.message || 'Failed to assign subject.');
+    }
+  };
+
+  const handleUnassignTeacherSubject = async (teacherId, subjectId) => {
+    if (!teacherId || !subjectId) return;
+    setTeacherError('');
+    setTeacherSuccess('');
+    try {
+      const res = await teacherApi.unassignSubject(token, Number(teacherId), Number(subjectId));
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.detail || 'Failed to unassign subject.');
+      }
+      await fetchSubjects();
+      setTeacherSuccess('Subject unassigned.');
+    } catch (err) {
+      setTeacherError(err.message || 'Failed to unassign subject.');
     }
   };
 
@@ -8900,18 +8935,27 @@ export default function App() {
                       (normFilter.length >= 3 && normSDept.includes(normFilter)) || 
                       (normSDept.length >= 3 && normFilter.includes(normSDept));
       } else if (userRole === 'teacher') {
-        // If subjects haven't loaded yet, show all students (don't hide them)
+        const normSemTok = (val) => {
+          const m = String(val || '').match(/(\d+)/);
+          return m ? m[1] : String(val || '').trim().toLowerCase();
+        };
+        const isAssignedToMe = (s) =>
+          s.teacher_id === currentUser?.details?.id ||
+          (Array.isArray(s.assigned_teachers) && s.assigned_teachers.some(a => a.teacher_id === currentUser?.details?.id));
         if (subjects.length === 0) {
           matchesDept = true;
         } else if (selectedTeacherSubjectId) {
-          const sub = subjects.find(s => s.id === parseInt(selectedTeacherSubjectId));
-          matchesDept = sub ? (!sub.department || departmentsMatch(sDept, sub.department)) : true;
+          const sub = subjects.find(s => s.id === parseInt(selectedTeacherSubjectId, 10));
+          const deptOk = sub ? (!sub.department || departmentsMatch(sDept, sub.department)) : true;
+          const semOk = sub && sub.semester && student.semester
+            ? normSemTok(sub.semester) === normSemTok(student.semester)
+            : true;
+          matchesDept = deptOk && semOk;
         } else {
           const teacherDepts = subjects
-            .filter(s => s.teacher_id === currentUser?.details?.id)
+            .filter(isAssignedToMe)
             .map(s => s.department)
             .filter(Boolean);
-          // If no dept found (subjects not assigned), show all
           matchesDept = teacherDepts.length === 0 ? true : teacherDepts.some(td => departmentsMatch(sDept, td));
         }
       }
@@ -8943,14 +8987,18 @@ export default function App() {
               departmentsMatch(candidateDept, logDeptFilter);
           }
         } else if (userRole === 'teacher') {
+          const isAssignedToMe = (s) =>
+            s.teacher_id === currentUser?.details?.id ||
+            (Array.isArray(s.assigned_teachers) && s.assigned_teachers.some(a => a.teacher_id === currentUser?.details?.id));
           const teacherSubjectIds = subjects
-            .filter(s => s.teacher_id === currentUser?.details?.id)
+            .filter(isAssignedToMe)
             .map(s => s.id);
-          if (selectedTeacherLogSubjectId) {
-            matchesDept = log.subject_id === parseInt(selectedTeacherLogSubjectId, 10);
+          const activeSubId = selectedTeacherLogSubjectId || selectedTeacherSubjectId;
+          if (activeSubId) {
+            matchesDept = log.subject_id === parseInt(activeSubId, 10);
           } else if (teacherSubjectIds.length > 0) {
             const teacherDepts = subjects
-              .filter(s => s.teacher_id === currentUser?.details?.id)
+              .filter(isAssignedToMe)
               .map(s => s.department);
             matchesDept =
               teacherSubjectIds.includes(log.subject_id) ||
@@ -10731,6 +10779,8 @@ export default function App() {
               appLang={appLang}
               stats={stats}
               scopedDashboardStats={scopedDashboardStats}
+              selectedTeacherSubjectId={selectedTeacherSubjectId}
+              setSelectedTeacherSubjectId={setSelectedTeacherSubjectId}
               isMobileView={isMobileView}
               setSelectedAuditLog={(log) => {
                 if (log) {
@@ -10819,6 +10869,8 @@ export default function App() {
             handleUpdateTeacher={handleUpdateTeacher}
             handleAddTeacher={handleAddTeacher}
             handleApproveTeacher={handleApproveTeacher}
+            handleAssignTeacherSubject={handleAssignTeacherSubject}
+            handleUnassignTeacherSubject={handleUnassignTeacherSubject}
             departments={departments}
             selectedTeacherIds={selectedTeacherIds}
             setSelectedTeacherIds={setSelectedTeacherIds}

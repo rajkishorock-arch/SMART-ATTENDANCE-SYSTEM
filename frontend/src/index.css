@@ -10037,9 +10037,13 @@ html.dark-mode .app-container button:not(.golden-os-primary-action):not(.golden-
   color: #f4f4f5 !important;
 }
 
-html.dark-mode li,
-html.dark-mode p,
-html.dark-mode label {
+html.dark-mode body li,
+html.dark-mode body p,
+html.dark-mode body label,
+html.dark-mode .golden-os-window label,
+html.dark-mode .golden-os-form-section label,
+html.dark-mode .golden-os-form-group label,
+html.dark-mode .form-group label {
   color: #d4d4d8 !important;
 }
 
@@ -10092,7 +10096,12 @@ html.dark-mode h4,
 html.dark-mode .page-title,
 html.dark-mode .gg-pref-title,
 html.dark-mode .golden-os-form-section-title,
-html.dark-mode .golden-os-form-section-title span {
+html.dark-mode .golden-os-form-section-title span,
+html.dark-mode .golden-os-form-section-title *,
+html.dark-mode .golden-os-window h1,
+html.dark-mode .golden-os-window h2,
+html.dark-mode .golden-os-window h3,
+html.dark-mode .golden-os-window h4 {
   color: #f4f4f5 !important;
   border-color: #26262a !important;
 }
@@ -10105,16 +10114,30 @@ html.dark-mode .gg-pref-desc {
 html.dark-mode [style*="background: rgb(255, 255, 255)"],
 html.dark-mode [style*="background-color: rgb(255, 255, 255)"],
 html.dark-mode [style*="background: rgba(255, 255, 255"],
+html.dark-mode [style*="background-color: rgba(255, 255, 255"],
+html.dark-mode [style*="background: rgb(255, 252, 245)"],
+html.dark-mode [style*="background: rgb(255, 253, 249)"],
+html.dark-mode [style*="background: rgb(255, 250, 240)"],
+html.dark-mode [style*="background: rgb(253, 250, 243)"],
+html.dark-mode [style*="background: rgb(252, 250, 245)"],
 html.dark-mode [style*="background: rgb(250, 248, 242)"],
+html.dark-mode [style*="background: rgb(250, 246, 236)"],
 html.dark-mode [style*="background: rgb(250, 245, 234)"],
+html.dark-mode [style*="background: rgb(250, 245, 232)"],
+html.dark-mode [style*="background: rgb(250, 244, 230)"],
 html.dark-mode [style*="background: rgb(249, 246, 238)"],
 html.dark-mode [style*="background: rgb(248, 244, 236)"],
 html.dark-mode [style*="background: rgb(247, 245, 240)"],
-html.dark-mode [style*="background: rgb(253, 250, 243)"],
-html.dark-mode [style*="background: rgb(255, 253, 249)"],
-html.dark-mode [style*="background: rgb(255, 250, 240)"],
+html.dark-mode [style*="background: rgb(245, 253, 248)"],
+html.dark-mode [style*="background: rgb(245, 240, 229)"],
+html.dark-mode [style*="background: rgb(245, 239, 226)"],
 html.dark-mode [style*="background: rgb(245, 236, 218)"],
-html.dark-mode [style*="background: rgb(242, 234, 217)"] {
+html.dark-mode [style*="background: rgb(242, 234, 217)"],
+html.dark-mode [style*="background: rgb(248, 250, 252)"],
+html.dark-mode [style*="background: rgb(241, 245, 249)"],
+html.dark-mode [style*="background: rgb(243, 244, 246)"],
+html.dark-mode [style*="background: rgb(229, 231, 235)"],
+html.dark-mode [style*="background: rgb(243, 232, 255)"] {
   background: #1f1f24 !important;
   background-color: #1f1f24 !important;
   border-color: #2e2e36 !important;
@@ -10193,7 +10216,12 @@ html.dark-mode [style*="color: rgb(43, 33, 18)"],
 html.dark-mode [style*="color: rgb(28, 23, 15)"],
 html.dark-mode [style*="color: rgb(59, 51, 36)"],
 html.dark-mode [style*="color: rgb(70, 66, 59)"],
-html.dark-mode [style*="color: rgb(92, 66, 24)"] {
+html.dark-mode [style*="color: rgb(92, 66, 24)"],
+html.dark-mode [style*="color: rgb(55, 65, 81)"],
+html.dark-mode [style*="color: rgb(31, 41, 55)"],
+html.dark-mode [style*="color: rgb(17, 24, 39)"],
+html.dark-mode [style*="color: rgb(15, 23, 42)"],
+html.dark-mode [style*="color: rgb(51, 65, 85)"] {
   color: #f4f4f5 !important;
 }
 
@@ -10201,8 +10229,55 @@ html.dark-mode [style*="color: rgb(107, 91, 62)"],
 html.dark-mode [style*="color: rgb(105, 99, 88)"],
 html.dark-mode [style*="color: rgb(120, 89, 39)"],
 html.dark-mode [style*="color: rgb(120, 103, 75)"],
-html.dark-mode [style*="color: rgb(140, 122, 91)"] {
+html.dark-mode [style*="color: rgb(140, 122, 91)"],
+html.dark-mode [style*="color: rgb(100, 116, 139)"],
+html.dark-mode [style*="color: rgb(71, 85, 105)"],
+html.dark-mode [style*="color: rgb(107, 114, 128)"] {
   color: #a1a1aa !important;
+}
+
+/* Live Ticker, QR Modal, Feedback Cards, Charts & Metrics */
+html.dark-mode .glass-ticker-container {
+  background: #17171a !important;
+  border-color: #26262a !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .ticker-item-text {
+  color: #e4e4e7 !important;
+}
+html.dark-mode .ticker-avatar-bubble {
+  background: #232329 !important;
+  color: #e2b866 !important;
+  border-color: #34343c !important;
+}
+html.dark-mode .qr-camera,
+html.dark-mode .qr-camera-header,
+html.dark-mode .qr-camera-controls,
+html.dark-mode .qr-camera-status-card {
+  background: #17171a !important;
+  border-color: #26262a !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .qr-camera-header *,
+html.dark-mode .qr-camera-status-card * {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .golden-os-feedback-card,
+html.dark-mode .golden-os-feedback-filters,
+html.dark-mode .stat-card,
+html.dark-mode .metric-card,
+html.dark-mode .pulse-card,
+html.dark-mode .chart-card {
+  background: #17171a !important;
+  border-color: #26262a !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .recharts-text,
+html.dark-mode .recharts-cartesian-axis-tick-value {
+  fill: #a1a1aa !important;
+}
+html.dark-mode .recharts-cartesian-grid line {
+  stroke: #26262a !important;
 }
 
 html.dark-mode [style*="border-bottom: 1px solid rgb(242, 234, 217)"],

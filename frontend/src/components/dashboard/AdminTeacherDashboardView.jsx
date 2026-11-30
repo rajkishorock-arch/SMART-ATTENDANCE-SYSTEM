@@ -46,6 +46,8 @@ export default function AdminTeacherDashboardView({
   appLang,
   stats,
   scopedDashboardStats,
+  selectedTeacherSubjectId = '',
+  setSelectedTeacherSubjectId = null,
   isMobileView,
   setSelectedAuditLog,
   liveActivities,
@@ -116,6 +118,43 @@ export default function AdminTeacherDashboardView({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '100%', overflowX: 'hidden' }}>
             {userRole === 'teacher' ? (
               <>
+                {Array.isArray(subjects) && subjects.length > 0 && setSelectedTeacherSubjectId && (
+                  <div className="golden-os-window" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8c7a5b' }}>
+                        Active Subject Context
+                      </span>
+                      <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#25231f' }}>
+                        {selectedTeacherSubjectId
+                          ? (() => {
+                              const activeSub = subjects.find(s => String(s.id) === String(selectedTeacherSubjectId));
+                              return activeSub
+                                ? `${activeSub.department}${activeSub.semester ? ` • Sem ${activeSub.semester}` : ''} • ${activeSub.name} (${activeSub.code})`
+                                : 'Selected Subject';
+                            })()
+                          : `All Assigned Subjects (${subjects.length})`}
+                      </span>
+                    </div>
+                    <select
+                      className="form-input"
+                      aria-label="Switch Active Subject"
+                      value={selectedTeacherSubjectId || ''}
+                      onChange={e => {
+                        const val = e.target.value;
+                        setSelectedTeacherSubjectId(val);
+                        if (val && setSelectedSubjectId) setSelectedSubjectId(val);
+                      }}
+                      style={{ minWidth: '240px', maxWidth: '100%', padding: '8px 12px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 600 }}
+                    >
+                      <option value="">All Assigned Subjects ({subjects.length})</option>
+                      {subjects.map(sub => (
+                        <option key={sub.id} value={String(sub.id)}>
+                          {sub.department}{sub.semester ? ` • Sem ${sub.semester}` : ''} — {sub.name} ({sub.code})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <TodaySessionHub
                   teacherName={currentUser?.name || 'Teacher'}
                   subjects={subjects}

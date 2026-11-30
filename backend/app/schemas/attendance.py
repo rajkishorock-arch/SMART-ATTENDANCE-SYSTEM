@@ -43,6 +43,7 @@ class SubjectBase(BaseModel):
     name: str
     code: str
     department: str
+    semester: Optional[str] = None
     teacher_id: Optional[int] = None
 
 
@@ -53,6 +54,12 @@ class SubjectCreate(SubjectBase):
 class SubjectResponse(_OrmBase, SubjectBase):
     id: int
     teacher_name: Optional[str] = None
+    assigned_teachers: Optional[List[Dict[str, Any]]] = None
+
+
+class TeacherSubjectAssignRequest(BaseModel):
+    teacher_id: int
+    subject_ids: List[int]
 
 
 class ScheduleBase(BaseModel):

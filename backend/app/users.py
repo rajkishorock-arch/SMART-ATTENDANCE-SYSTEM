@@ -953,6 +953,7 @@ async def upload_student_selfie(
 def list_students(
     skip: int = Query(0, ge=0, description="Offset for pagination"),
     limit: int = Query(100, ge=1, le=500, description="Max number of students to return (max 500)"),
+    subject_id: Optional[int] = Query(None, description="Optional subject ID to strictly scope students by branch and semester"),
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user)
 ):
@@ -964,6 +965,31 @@ def list_students(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only teachers or administrators can view the student list."
         )
+    if subject_id is not None:
+        target_subject = db.query(models.Subject).filter(
+            models.Subject.id == subject_id,
+            models.Subject.institution_id == current_user.institution_id,
+        ).first()
+        if not target_subject:
+            raise HTTPException(status_code=404, detail="Subject not found.")
+        if current_user.role == "teacher" and not crud.teacher_can_access_subject(db, current_user, target_subject):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Access denied: this subject is not assigned to you."
+            )
+        subj_aliases = crud.get_department_aliases(db, current_user.institution_id, target_subject.department)
+        sem_tok = crud._normalize_semester_token(getattr(target_subject, "semester", None))
+        all_inst_students = crud.get_students(db, skip=0, limit=max(limit, 500), institution_id=current_user.institution_id)
+        filtered = []
+        for st in all_inst_students:
+            if subj_aliases and (st.dep or "").strip().casefold() not in subj_aliases:
+                continue
+            if sem_tok and (st.semester or "").strip():
+                if crud._normalize_semester_token(st.semester) != sem_tok:
+                    continue
+            filtered.append(st)
+        return filtered[skip:skip + limit]
+
     if current_user.role == "teacher":
         teacher_subjects = crud.get_teacher_accessible_subjects(db, current_user)
         teacher_depts = [s.department for s in teacher_subjects if s.department]
