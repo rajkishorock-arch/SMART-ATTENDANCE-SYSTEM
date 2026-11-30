@@ -807,30 +807,34 @@ export default function TeachersDirectoryView({
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', width: '100%' }}>
-              <select
-                className="form-input"
-                aria-label="Filter subjects by branch"
-                value={subjectBranchFilter}
-                onChange={e => setSubjectBranchFilter(e.target.value)}
-                style={{ flex: 1, minWidth: 0, width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
-              >
-                <option value="">All Branches</option>
-                {departments.map(dept => (
-                  <option key={dept} value={dept}>{dept}</option>
-                ))}
-              </select>
-              <select
-                className="form-input"
-                aria-label="Filter subjects by semester"
-                value={subjectSemesterFilter}
-                onChange={e => setSubjectSemesterFilter(e.target.value)}
-                style={{ flex: 1, minWidth: 0, width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
-              >
-                <option value="">All Semesters</option>
-                {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
-                  <option key={sem} value={sem}>Sem {sem}</option>
-                ))}
-              </select>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <select
+                  className="form-input"
+                  aria-label="Filter subjects by branch"
+                  value={subjectBranchFilter}
+                  onChange={e => setSubjectBranchFilter(e.target.value)}
+                  style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
+                >
+                  <option value="">All Branches</option>
+                  {departments.map(dept => (
+                    <option key={dept} value={dept}>{dept}</option>
+                  ))}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <select
+                  className="form-input"
+                  aria-label="Filter subjects by semester"
+                  value={subjectSemesterFilter}
+                  onChange={e => setSubjectSemesterFilter(e.target.value)}
+                  style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
+                >
+                  <option value="">All Semesters</option>
+                  {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                    <option key={sem} value={sem}>Sem {sem}</option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {subjectError && (
