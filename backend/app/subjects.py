@@ -244,6 +244,23 @@ def assign_subjects_to_teacher(
         ).first()
         if not sub:
             continue
+        other_mapping = db.query(models.TeacherSubjectAssignment).filter(
+            models.TeacherSubjectAssignment.institution_id == current_user.institution_id,
+            models.TeacherSubjectAssignment.subject_id == sub.id,
+            models.TeacherSubjectAssignment.teacher_id != teacher.id,
+        ).first()
+        other_teacher_id = None
+        if other_mapping:
+            other_teacher_id = other_mapping.teacher_id
+        elif sub.teacher_id and sub.teacher_id != teacher.id:
+            other_teacher_id = sub.teacher_id
+        if other_teacher_id is not None:
+            other_user = db.query(models.User).filter(models.User.id == other_teacher_id).first()
+            other_name = other_user.name if other_user else f"Teacher #{other_teacher_id}"
+            raise HTTPException(
+                status_code=400,
+                detail=f"{sub.name} ({sub.code}) is already assigned to {other_name}. Unassign it first before assigning to another teacher.",
+            )
         crud.assign_teacher_to_subject(db, current_user.institution_id, teacher.id, sub)
         assigned.append(sub.id)
     return {"status": "ok", "teacher_id": teacher.id, "assigned_subject_ids": assigned}

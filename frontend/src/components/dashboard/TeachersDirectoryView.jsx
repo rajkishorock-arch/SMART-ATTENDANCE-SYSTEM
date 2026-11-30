@@ -395,21 +395,56 @@ export default function TeachersDirectoryView({
                   <div className="golden-os-form-section" style={{ gap: '10px' }}>
                     <div className="golden-os-form-section-title">Assigned Subjects ({mappedSubs.length})</div>
                     {mappedSubs.length > 0 ? (
-                      <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                      <div className="golden-os-list-shell">
                         {mappedSubs.map(sub => (
-                          <span key={sub.id} className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                            <span>{sub.department}{sub.semester ? ` · Sem ${sub.semester}` : ''} · {sub.code} ({sub.name})</span>
-                            {handleUnassignTeacherSubject && (
-                              <button
-                                type="button"
-                                title="Unassign subject"
-                                onClick={() => handleUnassignTeacherSubject(editingTeacher.id, sub.id)}
-                                style={{ background: 'none', border: 'none', cursor: 'pointer', padding: '0 2px', fontWeight: 800, color: '#dc2626', fontSize: '0.85rem' }}
-                              >
-                                ×
-                              </button>
-                            )}
-                          </span>
+                          <div
+                            key={sub.id}
+                            className="golden-os-list-row"
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => openSubjectDetail(sub)}
+                            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') openSubjectDetail(sub); }}
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+                              <div className="golden-os-avatar" style={{ fontSize: '0.72rem', fontFamily: 'monospace' }}>
+                                {String(sub.code || 'SUB').slice(0, 4).toUpperCase()}
+                              </div>
+                              <div style={{ minWidth: 0, flex: 1 }}>
+                                <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {sub.name}
+                                </div>
+                                <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {sub.code} · {sub.department}{sub.semester ? ` · Sem ${sub.semester}` : ''}
+                                </div>
+                              </div>
+                            </div>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                              {handleUnassignTeacherSubject && (
+                                <button
+                                  type="button"
+                                  title="Unassign subject"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleUnassignTeacherSubject(editingTeacher.id, sub.id);
+                                  }}
+                                  style={{
+                                    background: 'rgba(220, 38, 38, 0.1)',
+                                    border: '1px solid rgba(220, 38, 38, 0.28)',
+                                    borderRadius: '8px',
+                                    padding: '5px 8px',
+                                    cursor: 'pointer',
+                                    color: '#ef4444',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                  }}
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              )}
+                              <ChevronRight size={16} color="#8c734b" />
+                            </div>
+                          </div>
                         ))}
                       </div>
                     ) : (
@@ -450,11 +485,18 @@ export default function TeachersDirectoryView({
                             onChange={e => setAssignSubjectId(e.target.value)}
                           >
                             <option value="">-- Select Subject ({filteredAssignSubjects.length}) --</option>
-                            {filteredAssignSubjects.map(s => (
-                              <option key={s.id} value={String(s.id)}>
-                                {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
-                              </option>
-                            ))}
+                            {filteredAssignSubjects.map(s => {
+                              const assignedToOther =
+                                (s.teacher_id && s.teacher_id !== editingTeacher.id) ||
+                                (Array.isArray(s.assigned_teachers) && s.assigned_teachers.some(a => a.teacher_id !== editingTeacher.id));
+                              const alreadyMine = mappedSubs.some(m => m.id === s.id);
+                              const ownerLabel = s.teacher_name && s.teacher_name !== 'Not Assigned' ? ` (Assigned: ${s.teacher_name})` : '';
+                              return (
+                                <option key={s.id} value={String(s.id)} disabled={assignedToOther || alreadyMine}>
+                                  {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}{alreadyMine ? ' ✓' : assignedToOther ? ownerLabel : ''}
+                                </option>
+                              );
+                            })}
                           </select>
                         </div>
                         <button
