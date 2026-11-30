@@ -148,6 +148,7 @@ export default function TeachersDirectoryView({
     if (playCyberSound) playCyberSound('click');
     setSelectedSubjectDetail(subjectObj);
     setSubjectView('detail');
+    if (setTimetableSubTab) setTimetableSubTab('subjects');
   };
 
   const backToSubjectDirectory = () => {
@@ -420,28 +421,6 @@ export default function TeachersDirectoryView({
                               </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-                              {handleUnassignTeacherSubject && (
-                                <button
-                                  type="button"
-                                  title="Unassign subject"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleUnassignTeacherSubject(editingTeacher.id, sub.id);
-                                  }}
-                                  style={{
-                                    background: 'rgba(220, 38, 38, 0.1)',
-                                    border: '1px solid rgba(220, 38, 38, 0.28)',
-                                    borderRadius: '8px',
-                                    padding: '5px 8px',
-                                    cursor: 'pointer',
-                                    color: '#ef4444',
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                  }}
-                                >
-                                  <Trash2 size={13} />
-                                </button>
-                              )}
                               <ChevronRight size={16} color="#8c734b" />
                             </div>
                           </div>
@@ -1098,6 +1077,33 @@ export default function TeachersDirectoryView({
                         <Calendar size={14} />
                         <span>Add Class Schedule</span>
                       </button>
+                      {userRole === 'admin' && handleUnassignTeacherSubject && (selectedSubjectDetail.teacher_id || (Array.isArray(selectedSubjectDetail.assigned_teachers) && selectedSubjectDetail.assigned_teachers.length > 0)) && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const targetTid = selectedSubjectDetail.teacher_id || selectedSubjectDetail.assigned_teachers[0]?.teacher_id;
+                            if (targetTid) {
+                              await handleUnassignTeacherSubject(targetTid, selectedSubjectDetail.id);
+                              setSelectedSubjectDetail(prev => prev ? { ...prev, teacher_id: null, teacher_name: 'Not Assigned', assigned_teachers: [] } : prev);
+                            }
+                          }}
+                          style={{
+                            padding: '9px 14px',
+                            borderRadius: '10px',
+                            border: '1px solid rgba(217, 119, 6, 0.35)',
+                            background: 'rgba(217, 119, 6, 0.12)',
+                            color: '#d97706',
+                            fontSize: '0.8rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                          }}
+                        >
+                          <span>Unassign Teacher</span>
+                        </button>
+                      )}
                       {userRole === 'admin' && handleDeleteSubject && (
                         <button
                           type="button"
