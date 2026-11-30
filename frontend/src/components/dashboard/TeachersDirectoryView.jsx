@@ -91,6 +91,7 @@ export default function TeachersDirectoryView({
   const [assignSubjectId, setAssignSubjectId] = useState('');
   const [subjectBranchFilter, setSubjectBranchFilter] = useState('');
   const [subjectSemesterFilter, setSubjectSemesterFilter] = useState('');
+  const [teacherFormSemesterFilter, setTeacherFormSemesterFilter] = useState('');
   const [isSubmittingSchedule, setIsSubmittingSchedule] = useState(false);
 
   const query = search.trim().toLowerCase();
@@ -596,68 +597,120 @@ export default function TeachersDirectoryView({
 
                 <div className="golden-os-form-section">
                   <div className="golden-os-form-section-title">Primary Subject &amp; Branch Mapping</div>
-                  <div className="golden-os-fields-2">
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">Assigned Subject Name *</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="e.g. Mathematics"
-                        value={teacherView === 'detail' && editingTeacher ? (editingTeacher.subject_name || '') : newTeacher.subject_name}
-                        onChange={e => {
-                          if (teacherView === 'detail' && editingTeacher) {
-                            setEditingTeacher({ ...editingTeacher, subject_name: e.target.value });
-                          } else {
-                            setNewTeacher({ ...newTeacher, subject_name: e.target.value });
-                          }
-                        }}
-                        required
-                      />
-                    </div>
-                    <div className="form-group" style={{ margin: 0 }}>
-                      <label className="form-label">Subject Code *</label>
-                      <input
-                        type="text"
-                        className="form-input"
-                        placeholder="e.g. MATH-101"
-                        value={teacherView === 'detail' && editingTeacher ? (editingTeacher.subject_code || '') : newTeacher.subject_code}
-                        onChange={e => {
-                          if (teacherView === 'detail' && editingTeacher) {
-                            setEditingTeacher({ ...editingTeacher, subject_code: e.target.value });
-                          } else {
-                            setNewTeacher({ ...newTeacher, subject_code: e.target.value });
-                          }
-                        }}
-                        required
-                      />
-                    </div>
-                  </div>
                   {(() => {
-                    const activeDeptVal = teacherView === 'detail' && editingTeacher
+                    const isDetail = teacherView === 'detail' && editingTeacher;
+                    const activeDeptVal = isDetail
                       ? (editingTeacher.subject_department || (departments[0] || 'Computer Science'))
                       : (newTeacher.subject_department || (departments[0] || 'Computer Science'));
+                    const activeSubName = isDetail ? (editingTeacher.subject_name || '') : (newTeacher.subject_name || '');
+                    const activeSubCode = isDetail ? (editingTeacher.subject_code || '') : (newTeacher.subject_code || '');
+
+                    const branchSubjects = subjects.filter(s => {
+                      const depMatch = !activeDeptVal || String(s.department || '').trim().toLowerCase() === String(activeDeptVal).trim().toLowerCase();
+                      const semMatch = !teacherFormSemesterFilter || !s.semester || normSemTok(s.semester) === normSemTok(teacherFormSemesterFilter);
+                      return depMatch && semMatch;
+                    });
+                    const matchedCatalogSub = branchSubjects.find(
+                      s => String(s.code || '').trim().toLowerCase() === String(activeSubCode || '').trim().toLowerCase()
+                    );
+
+                    const updateFields = (patch) => {
+                      if (isDetail) {
+                        setEditingTeacher({ ...editingTeacher, ...patch });
+                      } else {
+                        setNewTeacher({ ...newTeacher, ...patch });
+                      }
+                    };
+
                     return (
-                      <div className="form-group" style={{ margin: 0 }}>
-                        <label className="form-label">Department / Branch</label>
-                        <select
-                          className="form-input"
-                          value={activeDeptVal}
-                          onChange={e => {
-                            if (teacherView === 'detail' && editingTeacher) {
-                              setEditingTeacher({ ...editingTeacher, subject_department: e.target.value });
-                            } else {
-                              setNewTeacher({ ...newTeacher, subject_department: e.target.value });
-                            }
-                          }}
-                        >
-                          {activeDeptVal && !departments.includes(activeDeptVal) && (
-                            <option value={activeDeptVal}>{activeDeptVal}</option>
-                          )}
-                          {departments.map(dept => (
-                            <option key={dept} value={dept}>{dept}</option>
-                          ))}
-                        </select>
-                      </div>
+                      <>
+                        <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', width: '100%' }}>
+                          <div className="form-group" style={{ margin: 0, flex: 1, minWidth: 0 }}>
+                            <label className="form-label">1. Department / Branch</label>
+                            <select
+                              className="form-input"
+                              value={activeDeptVal}
+                              onChange={e => updateFields({ subject_department: e.target.value, subject_name: '', subject_code: '' })}
+                            >
+                              {activeDeptVal && !departments.includes(activeDeptVal) && (
+                                <option value={activeDeptVal}>{activeDeptVal}</option>
+                              )}
+                              {departments.map(dept => (
+                                <option key={dept} value={dept}>{dept}</option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="form-group" style={{ margin: 0, flex: 1, minWidth: 0 }}>
+                            <label className="form-label">2. Semester Filter</label>
+                            <select
+                              className="form-input"
+                              value={teacherFormSemesterFilter}
+                              onChange={e => setTeacherFormSemesterFilter(e.target.value)}
+                            >
+                              <option value="">All Semesters</option>
+                              {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                                <option key={sem} value={sem}>Sem {sem}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        <div className="form-group" style={{ margin: 0 }}>
+                          <label className="form-label">3. Select Subject ({branchSubjects.length} in {activeDeptVal})</label>
+                          <select
+                            className="form-input"
+                            value={matchedCatalogSub ? String(matchedCatalogSub.id) : ''}
+                            onChange={e => {
+                              const picked = branchSubjects.find(s => String(s.id) === e.target.value);
+                              if (picked) {
+                                updateFields({
+                                  subject_name: picked.name,
+                                  subject_code: picked.code,
+                                  subject_department: picked.department || activeDeptVal,
+                                });
+                              } else {
+                                updateFields({ subject_name: '', subject_code: '' });
+                              }
+                            }}
+                          >
+                            <option value="">
+                              {branchSubjects.length > 0
+                                ? `-- Choose Subject (${branchSubjects.length} available) --`
+                                : '-- No subjects in this branch (enter below) --'}
+                            </option>
+                            {branchSubjects.map(s => (
+                              <option key={s.id} value={String(s.id)}>
+                                {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div className="golden-os-fields-2">
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label">Assigned Subject Name *</label>
+                            <input
+                              type="text"
+                              className="form-input"
+                              placeholder="Auto-filled or custom..."
+                              value={activeSubName}
+                              onChange={e => updateFields({ subject_name: e.target.value })}
+                              required
+                            />
+                          </div>
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label">Subject Code *</label>
+                            <input
+                              type="text"
+                              className="form-input"
+                              placeholder="Auto-filled or custom..."
+                              value={activeSubCode}
+                              onChange={e => updateFields({ subject_code: e.target.value })}
+                              required
+                            />
+                          </div>
+                        </div>
+                      </>
                     );
                   })()}
                 </div>
