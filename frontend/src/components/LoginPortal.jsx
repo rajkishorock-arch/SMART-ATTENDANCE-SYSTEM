@@ -85,6 +85,7 @@ export default function LoginPortal({
 
   const [regError, setRegError] = useState('');
   const [regSuccessData, setRegSuccessData] = useState(null);
+  const [teacherPendingMsg, setTeacherPendingMsg] = useState('');
   const [copiedKey, setCopiedKey] = useState(false);
   const [isSubmittingReg, setIsSubmittingReg] = useState(false);
   const [showPostRegFaceEnroll, setShowPostRegFaceEnroll] = useState(false);
@@ -311,6 +312,17 @@ export default function LoginPortal({
           master_key: data.master_key
         });
         setIsRegister(false);
+      } else if (data?.pending_approval || (!isStudent && !isInstitution)) {
+        const resolvedCode = regInstitutionCode.trim().toLowerCase();
+        if (resolvedCode) {
+          localStorage.setItem('override_tenant', resolvedCode);
+          localStorage.setItem('active_tenant_slug', resolvedCode);
+          setLoginWorkspaceSlug?.(resolvedCode);
+          onTenantSwitch?.(resolvedCode);
+        }
+        setLoginRole('teacher');
+        setIsRegister(false);
+        setTeacherPendingMsg(data?.message || 'Registration submitted! Your teacher account is pending administrator approval.');
       } else {
         const resolvedCode = regInstitutionCode.trim().toLowerCase();
         if (resolvedCode) {
@@ -423,6 +435,28 @@ export default function LoginPortal({
               {isRegister ? 'Create Account' : 'Welcome back'}
             </h1>
           </div>
+
+          {teacherPendingMsg && !activeErrorMessage ? (
+            <div
+              role="status"
+              style={{
+                padding: '10px 12px',
+                borderRadius: '11px',
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                color: '#92400e',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '9px',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                lineHeight: 1.35
+              }}
+            >
+              <CheckCircle2 size={16} style={{ flexShrink: 0, color: '#b45309' }} />
+              <span style={{ flex: 1 }}>{teacherPendingMsg}</span>
+            </div>
+          ) : null}
 
           {/* Single Unified Error / Connection Notice (Never Dual Stacked Boxes) */}
           {activeErrorMessage ? (

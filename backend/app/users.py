@@ -169,6 +169,44 @@ def create_new_user(
 
     return new_user
 
+@router.post("/{id}/approve", response_model=schemas.User)
+def approve_teacher_account(
+    id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(security.get_current_user)
+):
+    """Approve a pending self-registered teacher account (Admin only)."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only administrators can approve teacher accounts."
+        )
+
+    db_user = db.query(models.User).filter(
+        models.User.id == id,
+        models.User.institution_id == current_user.institution_id
+    ).first()
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+
+    if not db_user.is_active:
+        db_user.is_active = True
+        db.commit()
+        db.refresh(db_user)
+        try:
+            crud.create_audit_log(
+                db,
+                log=schemas.AuditLogCreate(
+                    user_email=current_user.email,
+                    action=f"Approved pending teacher account '{db_user.email}' (ID #{db_user.id})"
+                ),
+                institution_id=current_user.institution_id
+            )
+        except Exception as audit_err:
+            print(f"Warning: Audit log creation skipped: {audit_err}")
+
+    return db_user
+
 @router.put("/{id}", response_model=schemas.User)
 def update_user_details(
     id: int,

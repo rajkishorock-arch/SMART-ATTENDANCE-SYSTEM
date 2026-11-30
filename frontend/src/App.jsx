@@ -68,6 +68,8 @@ import {
   LayoutGrid,
   ChevronRight,
   X,
+  Moon,
+  Sun,
 } from 'lucide-react';
 import { openCameraStream, captureFrameBlob, getCaptureDimensions, loadCameraSettings, getCameraPreset, wakeBackend } from './utils/cameraScanner';
 import { createFaceDetector, extractFaceBox, drawFaceBox } from './utils/faceDetectionEngine';
@@ -623,6 +625,25 @@ export default function App() {
     setSynthPitchScale,
     playCyberSound,
   } = useUI();
+
+  const [darkMode, setDarkMode] = useState(() => {
+    try {
+      return localStorage.getItem('smart_attendance_dark_mode') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  useLayoutEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('dark-mode', darkMode);
+    }
+    try {
+      localStorage.setItem('smart_attendance_dark_mode', darkMode ? '1' : '0');
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [darkMode]);
 
   useOfflineSync(token, API_BASE_URL);
 
@@ -8532,6 +8553,26 @@ export default function App() {
     }
   };
 
+  // Approve Pending Teacher Account
+  const handleApproveTeacher = async (id) => {
+    setTeacherError('');
+    setTeacherSuccess('');
+    if (isDemoMode) {
+      setTeachers(prev => prev.map(t => t.id === id ? { ...t, is_active: true } : t));
+      setEditingTeacher(prev => (prev && prev.id === id ? { ...prev, is_active: true } : prev));
+      setTeacherSuccess('SIMULATOR ACTION: Teacher approved locally.');
+      return;
+    }
+    try {
+      const updated = await teacherApi.approveTeacher(token, id);
+      setTeachers(prev => prev.map(t => t.id === id ? { ...t, ...updated, is_active: true } : t));
+      setEditingTeacher(prev => (prev && prev.id === id ? { ...prev, ...updated, is_active: true } : prev));
+      setTeacherSuccess('Teacher account approved! They can now log in.');
+    } catch (err) {
+      setTeacherError(err.message || 'Failed to approve teacher.');
+    }
+  };
+
   // Delete Teaching Staff Account
   const handleDeleteTeacher = async (id) => {
     if (!window.confirm('Are you sure you want to delete this teacher account?')) {
@@ -10420,12 +10461,39 @@ export default function App() {
               </div>
             </div>
 
-            {/* Notification Bell Button (Placed directly to the Left of 3-line Hamburger Menu) */}
+            {/* Notification Bell + 1-Click Dark Mode Toggle */}
             <NotificationBell
               unreadCount={realtimeUnreadCount}
               onClick={() => navigateToTab('notifications')}
               playCyberSound={playCyberSound}
             />
+            <button
+              type="button"
+              className="dark-mode-toggle-btn"
+              onClick={() => {
+                playCyberSound('click');
+                setDarkMode(prev => !prev);
+              }}
+              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+              style={{
+                background: darkMode ? 'rgba(212, 168, 83, 0.16)' : 'rgba(15, 23, 42, 0.06)',
+                border: darkMode ? '1px solid rgba(212, 168, 83, 0.4)' : '1px solid rgba(15, 23, 42, 0.14)',
+                borderRadius: '10px',
+                color: darkMode ? '#facc15' : '#334155',
+                width: '38px',
+                height: '38px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                marginRight: '8px',
+                transition: 'all 0.2s ease',
+                flexShrink: 0,
+              }}
+            >
+              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
 
             <button 
               type="button"
@@ -10750,6 +10818,7 @@ export default function App() {
             setNewTeacher={setNewTeacher}
             handleUpdateTeacher={handleUpdateTeacher}
             handleAddTeacher={handleAddTeacher}
+            handleApproveTeacher={handleApproveTeacher}
             departments={departments}
             selectedTeacherIds={selectedTeacherIds}
             setSelectedTeacherIds={setSelectedTeacherIds}

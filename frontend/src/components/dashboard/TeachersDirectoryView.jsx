@@ -23,6 +23,7 @@ export default function TeachersDirectoryView({
   setNewTeacher,
   handleUpdateTeacher,
   handleAddTeacher,
+  handleApproveTeacher,
   departments,
   teachers,
   subjects,
@@ -86,7 +87,9 @@ export default function TeachersDirectoryView({
 
   const query = search.trim().toLowerCase();
   const matches = (...fields) => fields.some(field => String(field ?? '').toLowerCase().includes(query));
-  const visibleTeachers = teachers.filter(t => t.role === 'teacher' && matches(t.name, t.email));
+  const visibleTeachers = teachers
+    .filter(t => t.role === 'teacher' && matches(t.name, t.email))
+    .sort((a, b) => Number(Boolean(a.is_active)) - Number(Boolean(b.is_active)));
   const visibleSubjects = subjects.filter(s => matches(s.name, s.code, s.department, s.teacher_name));
 
   const openTeacherRegister = () => {
@@ -312,7 +315,22 @@ export default function TeachersDirectoryView({
                           </div>
                         </div>
                       </div>
-                      <ChevronRight size={16} color="#8c734b" />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
+                        {t.is_active === false && (
+                          <span style={{
+                            padding: '3px 9px',
+                            borderRadius: '999px',
+                            fontSize: '0.7rem',
+                            fontWeight: 700,
+                            background: '#fffbeb',
+                            color: '#b45309',
+                            border: '1px solid #fde68a',
+                          }}>
+                            Pending Approval
+                          </span>
+                        )}
+                        <ChevronRight size={16} color="#8c734b" />
+                      </div>
                     </button>
                   );
                 })}
@@ -352,6 +370,51 @@ export default function TeachersDirectoryView({
                   </div>
                 );
               })()}
+
+              {teacherView === 'detail' && editingTeacher && editingTeacher.is_active === false && (
+                <div style={{
+                  padding: '12px 14px',
+                  borderRadius: '12px',
+                  background: '#fffbeb',
+                  border: '1px solid #fde68a',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '12px',
+                  flexWrap: 'wrap',
+                }}>
+                  <div style={{ minWidth: 0, flex: '1 1 200px' }}>
+                    <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#92400e' }}>
+                      Pending Admin Approval
+                    </div>
+                    <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#b45309', marginTop: '2px' }}>
+                      This teacher signed up publicly and cannot log in until approved.
+                    </div>
+                  </div>
+                  {handleApproveTeacher && (
+                    <button
+                      type="button"
+                      onClick={() => handleApproveTeacher(editingTeacher.id)}
+                      style={{
+                        padding: '8px 14px',
+                        borderRadius: '9px',
+                        border: 'none',
+                        background: '#059669',
+                        color: '#ffffff',
+                        fontSize: '0.8rem',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                      }}
+                    >
+                      <CheckCircle2 size={15} />
+                      <span>Approve Teacher</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
               {teacherError && (
                 <div className="feedback-banner is-error">

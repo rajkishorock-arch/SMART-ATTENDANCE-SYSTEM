@@ -290,3 +290,51 @@ def test_cross_role_signup_blocks_duplicate_email(client, test_db):
     )
     assert res_tc.status_code == 400
     assert test_db.query(models.User).filter(models.User.email == "onlystudent@apex.edu").count() == 0
+
+
+def test_teacher_signup_requires_admin_approval(client, test_db):
+    inst = test_db.get(models.Institution, 1)
+
+    reg = client.post(
+        "/api/v1/auth/register/teacher",
+        json={
+            "institution_code": inst.slug,
+            "name": "Pending Teacher",
+            "email": "pending.teacher@apex.edu",
+            "password": "Password123!",
+            "department": "CSE",
+        },
+    )
+    assert reg.status_code == 201
+    reg_body = reg.json()
+    assert reg_body["pending_approval"] is True
+    teacher_id = reg_body["user_id"]
+
+    # Login before approval must fail with 403 pending approval
+    login_before = client.post(
+        "/api/v1/auth/token",
+        data={"username": "pending.teacher@apex.edu", "password": "Password123!"},
+        headers={"X-Tenant-Slug": inst.slug},
+    )
+    assert login_before.status_code == 403
+    assert "pending administrator approval" in login_before.json()["detail"].lower()
+
+    # Admin approves teacher account
+    admin_token = security.create_access_token(
+        data={"sub": "admin@apex.edu", "role": "admin", "institution_id": 1}
+    )
+    approve = client.post(
+        f"/api/v1/users/{teacher_id}/approve",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert approve.status_code == 200
+    assert approve.json()["is_active"] is True
+
+    # Login after approval succeeds
+    login_after = client.post(
+        "/api/v1/auth/token",
+        data={"username": "pending.teacher@apex.edu", "password": "Password123!"},
+        headers={"X-Tenant-Slug": inst.slug},
+    )
+    assert login_after.status_code == 200
+    assert "access_token" in login_after.json()

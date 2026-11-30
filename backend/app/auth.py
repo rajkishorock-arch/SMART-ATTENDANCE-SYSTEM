@@ -314,10 +314,22 @@ def login_for_access_token(
             user = db.query(models.User).filter(
                 func.lower(models.User.email) == clean_username,
                 models.User.institution_id == institution_id,
-                models.User.is_active == True
             ).first()
 
             if user:
+                if not user.is_active:
+                    if security.verify_password(form_data.password, user.password_hash):
+                        raise HTTPException(
+                            status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Your account is pending administrator approval. Please wait for an admin to approve your access."
+                        )
+                    _record_failed_login(rate_key, client_ip=client_ip)
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Incorrect email or password",
+                        headers={"WWW-Authenticate": "Bearer"},
+                    )
+
                 is_restricted_default_admin = (
                     _is_default_inst
                     and user.role in ("admin",)
@@ -752,7 +764,7 @@ def register_teacher_self(
         password_hash=hashed_pw,
         role="teacher",
         department=payload.department.strip(),
-        is_active=True
+        is_active=False
     )
     
     db.add(db_user)
@@ -764,12 +776,16 @@ def register_teacher_self(
         db,
         log=schemas.AuditLogCreate(
             user_email=email_clean,
-            action=f"Teacher registered themselves under institution '{inst.name}'"
+            action=f"Teacher registered themselves under institution '{inst.name}' (pending admin approval)"
         ),
         institution_id=inst.id
     )
     
-    return {"message": "Registration successful! You can now log in.", "user_id": db_user.id}
+    return {
+        "message": "Registration submitted! Your teacher account is pending administrator approval.",
+        "user_id": db_user.id,
+        "pending_approval": True,
+    }
 
 
 @router.post("/register/institution", status_code=status.HTTP_201_CREATED)

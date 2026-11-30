@@ -27,6 +27,13 @@ export const teacherApi = {
   },
 
   /**
+   * Approve a pending self-registered teacher (/users/{id}/approve)
+   */
+  async approveTeacher(token, id) {
+    return apiPost(`/users/${id}/approve`, {}, { token });
+  },
+
+  /**
    * Delete teacher record (/users/{id})
    */
   async deleteTeacher(token, id) {

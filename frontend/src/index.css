@@ -9837,3 +9837,184 @@ button,
 .gg-switch.is-on .gg-switch-thumb {
   transform: translateX(20px);
 }
+
+/* ============================================================================
+   PROFESSIONAL DARK MODE (1-Click Global Theme via html.dark-mode)
+   ============================================================================ */
+html.dark-mode {
+  color-scheme: dark;
+  --bg-canvas: #0b0f17;
+  --bg-primary: #0f1522;
+  --bg-secondary: #131b2b;
+  --bg-surface: #151e30;
+  --bg-card: #162033;
+  --bg-card-hover: #1c2840;
+  --bg-glass: rgba(18, 25, 39, 0.92);
+  --border-subtle: #253147;
+  --border-color: #26334a;
+  --border-strong: #364766;
+  --border-focus: #d4a853;
+  --color-primary: #d4a853;
+  --color-primary-hover: #e2b866;
+  --color-primary-active: #c29540;
+  --color-primary-light: rgba(212, 168, 83, 0.14);
+  --color-text-main: #f1f5f9;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-dim: #64748b;
+  --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.55);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+html.dark-mode body,
+html.dark-mode .app-container,
+html.dark-mode .main-content {
+  background: #0b0f17 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-mode .sidebar,
+html.dark-mode .top-bar,
+html.dark-mode .mobile-bottom-nav,
+html.dark-mode .bottom-nav {
+  background: #111827 !important;
+  border-color: #253147 !important;
+  color: #e2e8f0 !important;
+}
+
+html.dark-mode .sidebar .nav-item,
+html.dark-mode .nav-item {
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .sidebar .nav-item:hover,
+html.dark-mode .nav-item:hover {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffffff !important;
+}
+
+html.dark-mode .sidebar .nav-item.active,
+html.dark-mode .nav-item.active {
+  background: linear-gradient(135deg, rgba(212, 168, 83, 0.22), rgba(212, 168, 83, 0.1)) !important;
+  color: #f5d07a !important;
+  border-color: rgba(212, 168, 83, 0.4) !important;
+}
+
+html.dark-mode .golden-os-window,
+html.dark-mode .golden-os-list-shell,
+html.dark-mode .golden-os-inset-card,
+html.dark-mode .golden-os-form-section,
+html.dark-mode .card,
+html.dark-mode .glass-card,
+html.dark-mode .modal-content {
+  background: #141c2b !important;
+  border-color: #26334a !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.42) !important;
+}
+
+html.dark-mode .golden-os-list-head {
+  background: #192336 !important;
+  border-color: #26334a !important;
+  color: #e2b866 !important;
+}
+
+html.dark-mode .golden-os-list-row {
+  background: #141c2b !important;
+  border-color: #222e43 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-mode .golden-os-list-row:hover {
+  background: #1b263b !important;
+}
+
+html.dark-mode .golden-os-avatar {
+  background: #232f46 !important;
+  border-color: #364766 !important;
+  color: #f5d07a !important;
+}
+
+html.dark-mode .golden-os-badge-muted {
+  background: #1e293b !important;
+  border-color: #334155 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .golden-os-chip,
+html.dark-mode .golden-os-feedback-filter-btn {
+  background: #1a2436 !important;
+  border-color: #2d3c57 !important;
+  color: #cbd5e1 !important;
+}
+
+html.dark-mode .golden-os-chip.active,
+html.dark-mode .golden-os-feedback-filter-btn.active {
+  background: #d4a853 !important;
+  border-color: #d4a853 !important;
+  color: #0b0f17 !important;
+}
+
+html.dark-mode input,
+html.dark-mode select,
+html.dark-mode textarea,
+html.dark-mode .form-input,
+html.dark-mode .golden-os-input {
+  background: #0f1624 !important;
+  border-color: #2d3c57 !important;
+  color: #f1f5f9 !important;
+}
+
+html.dark-mode input::placeholder,
+html.dark-mode textarea::placeholder {
+  color: #64748b !important;
+}
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode .page-title,
+html.dark-mode .gg-pref-title {
+  color: #f8fafc !important;
+}
+
+html.dark-mode .gg-pref-desc {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode .hamburger-btn {
+  background: #1a2436 !important;
+  border-color: #2d3c57 !important;
+  color: #e2e8f0 !important;
+}
+
+/* Override common inline light surfaces & dark text in React components */
+html.dark-mode [style*="background: rgb(255, 255, 255)"],
+html.dark-mode [style*="background-color: rgb(255, 255, 255)"],
+html.dark-mode [style*="background: rgb(250, 245, 234)"],
+html.dark-mode [style*="background: rgb(247, 245, 240)"] {
+  background: #141c2b !important;
+  border-color: #26334a !important;
+}
+
+html.dark-mode [style*="color: rgb(37, 35, 31)"],
+html.dark-mode [style*="color: rgb(43, 33, 18)"],
+html.dark-mode [style*="color: rgb(70, 66, 59)"] {
+  color: #f1f5f9 !important;
+}
+
+html.dark-mode [style*="color: rgb(107, 91, 62)"],
+html.dark-mode [style*="color: rgb(105, 99, 88)"],
+html.dark-mode [style*="color: rgb(140, 122, 91)"] {
+  color: #94a3b8 !important;
+}
+
+html.dark-mode table,
+html.dark-mode th,
+html.dark-mode td {
+  background-color: #141c2b !important;
+  border-color: #26334a !important;
+  color: #e2e8f0 !important;
+}
