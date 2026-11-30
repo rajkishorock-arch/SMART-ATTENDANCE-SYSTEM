@@ -769,16 +769,11 @@ def get_subjects(
     semester: str = None,
 ):
     query = db.query(models.Subject)
-    aliases = set()
     if institution_id is not None:
         query = query.filter(models.Subject.institution_id == institution_id)
-        branches = db.query(models.Department.name, models.Department.code).filter_by(institution_id=institution_id).all()
-        aliases = {alias.strip().casefold() for branch in branches for alias in branch if alias}
     if teacher_id:
         query = query.filter(models.Subject.teacher_id == teacher_id)
     subjects = query.all()
-    if institution_id is not None and aliases:
-        subjects = [subject for subject in subjects if (subject.department or "").strip().casefold() in aliases]
     if department:
         subjects = [
             s for s in subjects

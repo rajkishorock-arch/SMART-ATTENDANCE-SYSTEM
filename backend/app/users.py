@@ -351,7 +351,11 @@ def delete_user(
     if db_user.email == "admin@face.com":
         raise HTTPException(status_code=400, detail="Cannot delete default system admin.")
         
-    # Unlink subjects mapped to this teacher before deleting the teacher account
+    # Permanently unlink subjects & delete teacher-subject assignments before deleting user
+    db.query(models.TeacherSubjectAssignment).filter(
+        models.TeacherSubjectAssignment.teacher_id == id,
+        models.TeacherSubjectAssignment.institution_id == current_user.institution_id
+    ).delete(synchronize_session=False)
     db.query(models.Subject).filter(
         models.Subject.teacher_id == id,
         models.Subject.institution_id == current_user.institution_id
