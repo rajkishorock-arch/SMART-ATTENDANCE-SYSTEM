@@ -2988,6 +2988,34 @@ export default function App() {
   const [selectedTeacherSubjectId, setSelectedTeacherSubjectId] = useState('');
   const [selectedReportSubjectId, setSelectedReportSubjectId] = useState('');
   const [selectedTeacherLogSubjectId, setSelectedTeacherLogSubjectId] = useState('');
+  const teacherSubjectInitRef = useRef('');
+
+  const getTeacherSubjectStorageKey = useCallback((userObj) => {
+    const uid = userObj?.details?.id || userObj?.id || userObj?.email || 'default';
+    return `teacher_active_subject_${uid}`;
+  }, []);
+
+  const syncTeacherSubjectContext = useCallback((val, options = {}) => {
+    const nextVal = val ? String(val) : '';
+    const { persist = true } = options;
+    setSelectedTeacherSubjectId(nextVal);
+    if (persist && currentUser) {
+      try {
+        const key = getTeacherSubjectStorageKey(currentUser);
+        localStorage.setItem(key, nextVal || '__ALL__');
+      } catch { /* ignore */ }
+    }
+    if (nextVal) {
+      setSelectedSubjectId(nextVal);
+      setManualSubjectId(nextVal);
+      setSelectedHistorySubjectId(nextVal);
+      setSelectedTeacherLogSubjectId(nextVal);
+      setSelectedReportSubjectId(nextVal);
+    } else {
+      setSelectedTeacherLogSubjectId('');
+      setSelectedReportSubjectId('');
+    }
+  }, [currentUser, getTeacherSubjectStorageKey]);
   
   // Attendance Session Setup States for Teachers
   const [sessionActive, setSessionActive] = useState(false);
@@ -7742,13 +7770,48 @@ export default function App() {
           setSelectedHistorySubjectId('');
         }
       } else if (userRole === 'teacher' && currentUser?.details) {
-        const teacherSub = subjects.find(s => s.teacher_id === currentUser.details.id);
-        if (teacherSub) {
-          setSelectedHistorySubjectId(teacherSub.id.toString());
+        if (!selectedHistorySubjectId || (selectedHistorySubjectId !== 'all' && !subjects.some(s => s.id.toString() === selectedHistorySubjectId))) {
+          const preferredId = selectedTeacherSubjectId || selectedSubjectId;
+          const teacherSub = (preferredId && subjects.find(s => s.id.toString() === String(preferredId)))
+            || subjects.find(s => s.teacher_id === currentUser.details.id)
+            || subjects[0];
+          if (teacherSub) {
+            setSelectedHistorySubjectId(teacherSub.id.toString());
+          }
         }
       }
     }
-  }, [userRole, currentUser, subjects, selectedHistoryDept, selectedHistorySubjectId]);
+  }, [userRole, currentUser, subjects, selectedHistoryDept, selectedHistorySubjectId, selectedTeacherSubjectId, selectedSubjectId]);
+
+  // Restore or lock teacher active subject across page refreshes
+  useEffect(() => {
+    if (userRole !== 'teacher' || !currentUser || !Array.isArray(subjects) || subjects.length === 0) return;
+    const storageKey = getTeacherSubjectStorageKey(currentUser);
+
+    if (subjects.length === 1) {
+      const onlyId = String(subjects[0].id);
+      if (selectedTeacherSubjectId !== onlyId || selectedSubjectId !== onlyId) {
+        syncTeacherSubjectContext(onlyId, { persist: true });
+      }
+      teacherSubjectInitRef.current = storageKey;
+      return;
+    }
+
+    if (teacherSubjectInitRef.current !== storageKey) {
+      teacherSubjectInitRef.current = storageKey;
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved && saved !== '__ALL__' && subjects.some(s => String(s.id) === String(saved))) {
+          syncTeacherSubjectContext(saved, { persist: false });
+          return;
+        }
+        if (saved === '__ALL__') {
+          syncTeacherSubjectContext('', { persist: false });
+          return;
+        }
+      } catch { /* ignore */ }
+    }
+  }, [userRole, currentUser, subjects, selectedTeacherSubjectId, selectedSubjectId, getTeacherSubjectStorageKey, syncTeacherSubjectContext]);
 
   // Hydrate full multi-date/multi-period session history at 0ms and background-prefetch subjects so filters apply instantly
   useEffect(() => {
@@ -8112,6 +8175,7 @@ export default function App() {
       setSelectedTeacherLogSubjectId('');
       setSelectedHistorySubjectId('');
       setSelectedReportSubjectId('');
+      teacherSubjectInitRef.current = '';
       setManualFeedback('');
       setActiveDashboardSubTab(null);
       setActiveSubSetting(null);
@@ -10812,20 +10876,7 @@ export default function App() {
               stats={stats}
               scopedDashboardStats={scopedDashboardStats}
               selectedTeacherSubjectId={selectedTeacherSubjectId}
-              setSelectedTeacherSubjectId={(val) => {
-                const nextVal = val ? String(val) : '';
-                setSelectedTeacherSubjectId(nextVal);
-                if (nextVal) {
-                  setSelectedSubjectId(nextVal);
-                  setManualSubjectId(nextVal);
-                  setSelectedHistorySubjectId(nextVal);
-                  setSelectedTeacherLogSubjectId(nextVal);
-                  setSelectedReportSubjectId(nextVal);
-                } else {
-                  setSelectedTeacherLogSubjectId('');
-                  setSelectedReportSubjectId('');
-                }
-              }}
+              setSelectedTeacherSubjectId={syncTeacherSubjectContext}
               isMobileView={isMobileView}
               setSelectedAuditLog={(log) => {
                 if (log) {
@@ -10996,8 +11047,14 @@ export default function App() {
             setSessionDate={setSessionDate}
             sessionPeriod={sessionPeriod}
             setSessionPeriod={setSessionPeriod}
-            selectedSubjectId={selectedSubjectId}
-            setSelectedSubjectId={setSelectedSubjectId}
+            selectedSubjectId={userRole === 'teacher' ? (selectedTeacherSubjectId || selectedSubjectId) : selectedSubjectId}
+            setSelectedSubjectId={(val) => {
+              if (userRole === 'teacher') {
+                syncTeacherSubjectContext(val);
+              } else {
+                setSelectedSubjectId(val);
+              }
+            }}
             lockdownActive={lockdownActive}
             setLockdownActive={locked => saveCampusPolicy({locked})}
             allowSundayAttendance={allowSundayAttendance}

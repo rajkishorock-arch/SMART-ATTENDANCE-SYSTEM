@@ -226,7 +226,7 @@ export default function LiveScannerSessionHubView({
                   )}
                 </div>
 
-                {selectableSubjects.length > 0 && (
+                {selectableSubjects.length > 1 && (
                   <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', width: '100%', marginBottom: '8px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <select
@@ -267,7 +267,25 @@ export default function LiveScannerSessionHubView({
                   </div>
                 )}
 
-                {selectableSubjects.length > 0 ? (
+                {userRole === 'teacher' && selectableSubjects.length === 1 ? (
+                  <div
+                    className="golden-os-input"
+                    style={{
+                      borderColor: '#86c9a2',
+                      boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.08)',
+                      fontWeight: 600,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '8px'
+                    }}
+                  >
+                    <span>
+                      {selectableSubjects[0].name} ({selectableSubjects[0].code})
+                      {selectableSubjects[0].semester ? ` · Sem ${selectableSubjects[0].semester}` : ''}
+                    </span>
+                  </div>
+                ) : selectableSubjects.length > 0 ? (
                   <select
                     aria-label="Select Subject"
                     className="golden-os-input"

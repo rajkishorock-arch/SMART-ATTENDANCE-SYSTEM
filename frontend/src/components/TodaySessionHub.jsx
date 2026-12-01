@@ -320,7 +320,17 @@ export default function TodaySessionHub({
               <label className="golden-os-field-label">
                 {lang === 'hi' ? 'विषय चुनें' : 'Subject / Course'}
               </label>
-              {safeSubjects.length > 0 ? (
+              {safeSubjects.length === 1 ? (
+                <div
+                  className="golden-os-input"
+                  style={{ fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}
+                >
+                  <span>
+                    {safeSubjects[0].name || safeSubjects[0].subject_name}
+                    {safeSubjects[0].code ? ` (${safeSubjects[0].code})` : ''} · {safeSubjects[0].department || 'All'}
+                  </span>
+                </div>
+              ) : safeSubjects.length > 1 ? (
                 <select
                   value={effectiveSubjectId}
                   onChange={e => {

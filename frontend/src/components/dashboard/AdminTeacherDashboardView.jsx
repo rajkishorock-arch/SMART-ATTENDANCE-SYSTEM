@@ -125,34 +125,42 @@ export default function AdminTeacherDashboardView({
                         Active Subject Context
                       </span>
                       <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#25231f' }}>
-                        {selectedTeacherSubjectId
-                          ? (() => {
-                              const activeSub = subjects.find(s => String(s.id) === String(selectedTeacherSubjectId));
-                              return activeSub
-                                ? `${activeSub.department}${activeSub.semester ? ` • Sem ${activeSub.semester}` : ''} • ${activeSub.name} (${activeSub.code})`
-                                : 'Selected Subject';
-                            })()
-                          : `All Assigned Subjects (${subjects.length})`}
+                        {subjects.length === 1
+                          ? `${subjects[0].department}${subjects[0].semester ? ` • Sem ${subjects[0].semester}` : ''} • ${subjects[0].name} (${subjects[0].code})`
+                          : selectedTeacherSubjectId
+                            ? (() => {
+                                const activeSub = subjects.find(s => String(s.id) === String(selectedTeacherSubjectId));
+                                return activeSub
+                                  ? `${activeSub.department}${activeSub.semester ? ` • Sem ${activeSub.semester}` : ''} • ${activeSub.name} (${activeSub.code})`
+                                  : 'Selected Subject';
+                              })()
+                            : `All Assigned Subjects (${subjects.length})`}
                       </span>
                     </div>
-                    <select
-                      className="form-input"
-                      aria-label="Switch Active Subject"
-                      value={selectedTeacherSubjectId || ''}
-                      onChange={e => {
-                        const val = e.target.value;
-                        setSelectedTeacherSubjectId(val);
-                        if (val && setSelectedSubjectId) setSelectedSubjectId(val);
-                      }}
-                      style={{ minWidth: '240px', maxWidth: '100%', padding: '8px 12px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 600 }}
-                    >
-                      <option value="">All Assigned Subjects ({subjects.length})</option>
-                      {subjects.map(sub => (
-                        <option key={sub.id} value={String(sub.id)}>
-                          {sub.department}{sub.semester ? ` • Sem ${sub.semester}` : ''} — {sub.name} ({sub.code})
-                        </option>
-                      ))}
-                    </select>
+                    {subjects.length > 1 ? (
+                      <select
+                        className="form-input"
+                        aria-label="Switch Active Subject"
+                        value={selectedTeacherSubjectId || ''}
+                        onChange={e => {
+                          const val = e.target.value;
+                          setSelectedTeacherSubjectId(val);
+                          if (val && setSelectedSubjectId) setSelectedSubjectId(val);
+                        }}
+                        style={{ minWidth: '240px', maxWidth: '100%', padding: '8px 12px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 600 }}
+                      >
+                        <option value="">All Assigned Subjects ({subjects.length})</option>
+                        {subjects.map(sub => (
+                          <option key={sub.id} value={String(sub.id)}>
+                            {sub.department}{sub.semester ? ` • Sem ${sub.semester}` : ''} — {sub.name} ({sub.code})
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b4c18', background: '#faf4e6', border: '1px solid #e5d5b0', padding: '4px 10px', borderRadius: '999px' }}>
+                        Assigned Subject
+                      </span>
+                    )}
                   </div>
                 )}
                 <TodaySessionHub
