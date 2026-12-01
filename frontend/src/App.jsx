@@ -2602,11 +2602,6 @@ export default function App() {
     setActiveTab(open ? 'manual-register' : manualReturnTab.current);
   };
   const [manualSubjectId, setManualSubjectId] = useState('');
-  useEffect(() => {
-    if (isManualAttendanceOpen && selectedSubjectId) {
-      setManualSubjectId(String(selectedSubjectId));
-    }
-  }, [isManualAttendanceOpen, selectedSubjectId]);
   const [manualDate, setManualDate] = useState(getLocalDateString());
   const [manualPeriod, setManualPeriod] = useState('Period 1');
   const [manualAttendanceData, setManualAttendanceData] = useState({}); // student_id -> { status: 'Present', remarks: '' }
@@ -3022,6 +3017,12 @@ export default function App() {
     } catch { return []; }
   });
   const [selectedSubjectId, setSelectedSubjectId] = useState('');
+
+  useEffect(() => {
+    if (isManualAttendanceOpen && selectedSubjectId) {
+      setManualSubjectId(String(selectedSubjectId));
+    }
+  }, [isManualAttendanceOpen, selectedSubjectId]);
 
   useEffect(() => {
     if (activeTab !== 'attendance' || !token || userRole === 'student') return;
