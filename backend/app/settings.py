@@ -457,11 +457,13 @@ def get_campus_policy(identity=Depends(security.get_current_identity), db: Sessi
 @router.put("/campus-policy")
 def save_campus_policy(payload: CampusPolicyUpdate, identity=Depends(security.get_current_identity),
                        db: Session = Depends(get_db)):
-    if identity.role != "admin":
+    updates = payload.model_dump(exclude_none=True)
+    is_liveness_only = set(updates.keys()) <= {"strict_liveness"}
+    if identity.role != "admin" and not (identity.role == "teacher" and is_liveness_only):
         raise HTTPException(403, "Administrator access required.")
     settings = crud.get_system_settings(db, institution_id=identity.institution_id)
     policy = db.get(CampusSecurityPolicy, identity.institution_id) or CampusSecurityPolicy(institution_id=identity.institution_id)
-    for key, value in payload.model_dump(exclude_none=True).items():
+    for key, value in updates.items():
         if key == "strict_liveness":
             settings.liveness_strict_mode = value
         else:

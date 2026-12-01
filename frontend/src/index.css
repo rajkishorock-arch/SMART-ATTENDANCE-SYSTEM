@@ -11140,3 +11140,13 @@ html.dark-mode .enroll-camera header button svg {
   color: #f4f4f5 !important;
   stroke: #f4f4f5 !important;
 }
+html.dark-mode .golden-os-status-pill {
+  background: #22222c !important;
+  border-color: #3a3a48 !important;
+  color: #e4e4e7 !important;
+}
+html.dark-mode .golden-os-status-pill.is-active {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
+  color: #6ee7b7 !important;
+}

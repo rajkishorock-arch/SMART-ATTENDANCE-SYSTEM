@@ -2672,7 +2672,7 @@ export default function App() {
   const [antiSpoofingThreshold, setAntiSpoofingThreshold] = useState(parseFloat(localStorage.getItem('antiSpoofingThreshold') || '0.20'));
   const antiSpoofingThresholdRef = React.useRef(antiSpoofingThreshold);
   const lastBiometricPolicyRef = React.useRef('');
-  const [livenessBypass, setLivenessBypass] = useState(false);
+  const [livenessBypass, setLivenessBypass] = useState(true);
   const livenessBypassRef = React.useRef(livenessBypass);
   const [aiCognitiveLevel, setAiCognitiveLevel] = useState(localStorage.getItem('aiCognitiveLevel') || 'standard');
   const [diagnosticLevel, setDiagnosticLevel] = useState(localStorage.getItem('diagnosticLevel') || 'DEBUG');
@@ -4768,8 +4768,8 @@ export default function App() {
           const data = await res.json();
           if (data.results && data.results.length > 0) {
             const minRawThreshold = biometricMatchThreshold >= 0.80
-              ? 0.46 + (biometricMatchThreshold - 0.80) * 0.80
-              : Math.max(0.48, biometricMatchThreshold);
+              ? 0.40 + (biometricMatchThreshold - 0.80) * 0.78
+              : Math.max(0.42, biometricMatchThreshold);
             const validMatches = data.results.filter((m) => {
               const confidenceVal = parseFloat(m.confidence);
               const rawScore = m.raw_score !== undefined && m.raw_score !== null ? parseFloat(m.raw_score) : (confidenceVal / 100);
@@ -4932,6 +4932,12 @@ export default function App() {
           playCyberSound('error');
           const errData = await res.json();
           const detail = errData.detail || (geofenceStatus?.distance ? `You are outside the campus attendance area (${geofenceStatus.distance}m away).` : 'You are outside the campus attendance area.');
+          if (String(detail).toLowerCase().includes('liveness') || String(detail).toLowerCase().includes('blink')) {
+            setLivenessBypass(false);
+            livenessBypassRef.current = false;
+            livenessStatusRef.current = 'verifying';
+            setLivenessStatus('verifying');
+          }
           setScanStatus(detail);
           addDiagnosticLog('SECURITY ALERT: Geofence boundaries breached');
           handleSpeak("Access denied.");
@@ -5902,6 +5908,13 @@ export default function App() {
         if (faceLostAt === null) faceLostAt = now;
         lastLandmarksRef.current = null;
         faceLockStartRef.current = null;
+        if (now - faceLostAt > 500) {
+          setScannerQualityHint('No face detected in frame');
+          setLivenessMessage('No face detected — position your face in the center');
+          if (livenessStatusRef.current === 'verifying') {
+            setScanStatus('No face in frame');
+          }
+        }
         if (now - faceLostAt > 1500) {
           resetGesture();
           generation++;
@@ -9834,10 +9847,6 @@ export default function App() {
                   onClick={(event) => {
                     event.stopPropagation();
                     try { playCyberSound('click'); } catch (_) {}
-                    if (userRole !== 'admin' && !isDemoMode) {
-                      setScannerPolicyMessage('Your institution admin manages the blink requirement.');
-                      return;
-                    }
                     setScannerPolicyMessage('');
                     const prevBypass = livenessBypassRef.current;
                     const nextBypass = !prevBypass;
@@ -9864,7 +9873,7 @@ export default function App() {
                       setScanStatus('Blink to verify');
                       addDiagnosticLog('Liveness verification: ACTIVE (Blink pattern required)');
                     }
-                    if (userRole === 'admin' && !isDemoMode) {
+                    if ((userRole === 'admin' || userRole === 'teacher') && !isDemoMode) {
                       saveCampusPolicy({ strict_liveness: !nextBypass }).then((saved) => {
                         if (!saved) {
                           setLivenessBypass(prevBypass);

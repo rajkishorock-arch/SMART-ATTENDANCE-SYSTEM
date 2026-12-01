@@ -321,15 +321,18 @@ export default function AdvancedBiometricSettings({
               <span style={{ flex: 1, minWidth: 0, textAlign: 'left', fontSize: '0.9rem', fontWeight: 700, color: '#25231f' }}>
                 Face Match Threshold
               </span>
-              <span style={{
-                background: biometricConfidenceFilterEnabled ? '#ecfdf5' : '#f4f0e8',
-                border: `1px solid ${biometricConfidenceFilterEnabled ? '#a7f3d0' : '#ddd6c7'}`,
-                color: biometricConfidenceFilterEnabled ? '#059669' : '#696358',
-                fontSize: '0.7rem',
-                fontWeight: 800,
-                padding: '3px 9px',
-                borderRadius: '999px'
-              }}>
+              <span
+                className={biometricConfidenceFilterEnabled ? 'golden-os-status-pill is-active' : 'golden-os-status-pill'}
+                style={{
+                  background: biometricConfidenceFilterEnabled ? '#ecfdf5' : '#f4f0e8',
+                  border: `1px solid ${biometricConfidenceFilterEnabled ? '#a7f3d0' : '#ddd6c7'}`,
+                  color: biometricConfidenceFilterEnabled ? '#059669' : '#696358',
+                  fontSize: '0.7rem',
+                  fontWeight: 800,
+                  padding: '3px 9px',
+                  borderRadius: '999px'
+                }}
+              >
                 {biometricConfidenceFilterEnabled ? `Strict (${(biometricMatchThreshold * 100).toFixed(0)}%)` : 'Standard Floor (42%)'}
               </span>
               <ChevronRight size={16} color="#9e9689" />
