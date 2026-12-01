@@ -27,6 +27,7 @@ export default function LiveScannerSessionHubView({
   setSessionPeriod,
   selectedSubjectId,
   setSelectedSubjectId,
+  lockedSubjectId = '',
   lockdownActive,
   setLockdownActive,
   allowSundayAttendance = false,
@@ -74,9 +75,15 @@ export default function LiveScannerSessionHubView({
     }
     return true;
   });
-  const effectiveSelectedSubjectId = selectedSubjectId && selectableSubjects.some((s) => s.id.toString() === selectedSubjectId.toString())
-    ? selectedSubjectId.toString()
-    : (userRole === 'teacher' && selectableSubjects.length > 0 ? selectableSubjects[0].id.toString() : '');
+  const isTeacherSubjectLocked = userRole === 'teacher' && (
+    selectableSubjects.length === 1 ||
+    (Boolean(lockedSubjectId) && selectableSubjects.some(s => String(s.id) === String(lockedSubjectId)))
+  );
+  const effectiveSelectedSubjectId = isTeacherSubjectLocked
+    ? (selectableSubjects.length === 1 ? selectableSubjects[0].id.toString() : String(lockedSubjectId))
+    : (selectedSubjectId && selectableSubjects.some((s) => s.id.toString() === selectedSubjectId.toString())
+        ? selectedSubjectId.toString()
+        : (userRole === 'teacher' && selectableSubjects.length > 0 ? selectableSubjects[0].id.toString() : ''));
   const selectedSubjectObj = selectableSubjects.find(
     (s) => s.id.toString() === effectiveSelectedSubjectId.toString()
   ) || null;
@@ -226,7 +233,7 @@ export default function LiveScannerSessionHubView({
                   )}
                 </div>
 
-                {selectableSubjects.length > 1 && (
+                {!isTeacherSubjectLocked && selectableSubjects.length > 1 && (
                   <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', width: '100%', marginBottom: '8px' }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <select
@@ -267,7 +274,7 @@ export default function LiveScannerSessionHubView({
                   </div>
                 )}
 
-                {userRole === 'teacher' && selectableSubjects.length === 1 ? (
+                {isTeacherSubjectLocked && selectedSubjectObj ? (
                   <div
                     className="golden-os-input"
                     style={{
@@ -281,8 +288,8 @@ export default function LiveScannerSessionHubView({
                     }}
                   >
                     <span>
-                      {selectableSubjects[0].name} ({selectableSubjects[0].code})
-                      {selectableSubjects[0].semester ? ` · Sem ${selectableSubjects[0].semester}` : ''}
+                      {selectedSubjectObj.name} ({selectedSubjectObj.code})
+                      {selectedSubjectObj.semester ? ` · Sem ${selectedSubjectObj.semester}` : ''}
                     </span>
                   </div>
                 ) : selectableSubjects.length > 0 ? (

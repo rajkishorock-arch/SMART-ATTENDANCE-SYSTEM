@@ -119,48 +119,76 @@ export default function AdminTeacherDashboardView({
             {userRole === 'teacher' ? (
               <>
                 {Array.isArray(subjects) && subjects.length > 0 && setSelectedTeacherSubjectId && (
-                  <div className="golden-os-window" style={{ padding: '12px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#8c7a5b' }}>
-                        Active Subject Context
-                      </span>
-                      <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#25231f' }}>
-                        {subjects.length === 1
-                          ? `${subjects[0].department}${subjects[0].semester ? ` • Sem ${subjects[0].semester}` : ''} • ${subjects[0].name} (${subjects[0].code})`
-                          : selectedTeacherSubjectId
-                            ? (() => {
-                                const activeSub = subjects.find(s => String(s.id) === String(selectedTeacherSubjectId));
-                                return activeSub
-                                  ? `${activeSub.department}${activeSub.semester ? ` • Sem ${activeSub.semester}` : ''} • ${activeSub.name} (${activeSub.code})`
-                                  : 'Selected Subject';
-                              })()
-                            : `All Assigned Subjects (${subjects.length})`}
+                  <div
+                    className="golden-os-window"
+                    style={{
+                      padding: '14px 16px',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '12px',
+                      background: 'linear-gradient(155deg, #fffdf8 0%, #f6ecd5 100%)',
+                      border: '1.5px solid #dcc89b',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
+                        <div
+                          className="golden-os-avatar"
+                          style={{
+                            width: '42px',
+                            height: '42px',
+                            fontSize: '0.92rem',
+                            background: 'linear-gradient(135deg, #785927, #5e441b)',
+                            color: '#fffdf8',
+                            borderColor: '#785927',
+                            flexShrink: 0,
+                          }}
+                        >
+                          {(currentUser?.name || 'T').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
+                        </div>
+                        <div style={{ minWidth: 0 }}>
+                          <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px', color: '#785927' }}>
+                            Faculty Home · {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                          </div>
+                          <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {currentUser?.name || 'Teacher'}
+                          </div>
+                        </div>
+                      </div>
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b4c18', background: '#fffdf8', border: '1px solid #dfd0ae', padding: '4px 10px', borderRadius: '999px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                        {subjects.length} {subjects.length === 1 ? 'Subject' : 'Subjects'} · {filteredStudents.length} {filteredStudents.length === 1 ? 'Student' : 'Students'}
                       </span>
                     </div>
-                    {subjects.length > 1 ? (
-                      <select
-                        className="form-input"
-                        aria-label="Switch Active Subject"
-                        value={selectedTeacherSubjectId || ''}
-                        onChange={e => {
-                          const val = e.target.value;
-                          setSelectedTeacherSubjectId(val);
-                          if (val && setSelectedSubjectId) setSelectedSubjectId(val);
-                        }}
-                        style={{ minWidth: '240px', maxWidth: '100%', padding: '8px 12px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 600 }}
-                      >
-                        <option value="">All Assigned Subjects ({subjects.length})</option>
-                        {subjects.map(sub => (
-                          <option key={sub.id} value={String(sub.id)}>
-                            {sub.department}{sub.semester ? ` • Sem ${sub.semester}` : ''} — {sub.name} ({sub.code})
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b4c18', background: '#faf4e6', border: '1px solid #e5d5b0', padding: '4px 10px', borderRadius: '999px' }}>
-                        Assigned Subject
+
+                    <div style={{ borderTop: '1px solid rgba(140, 122, 91, 0.2)', paddingTop: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.07em', color: '#785927' }}>
+                        Active Subject
                       </span>
-                    )}
+                      {subjects.length > 1 ? (
+                        <select
+                          className="form-input"
+                          aria-label="Switch Active Subject"
+                          value={selectedTeacherSubjectId || ''}
+                          onChange={e => {
+                            const val = e.target.value;
+                            setSelectedTeacherSubjectId(val);
+                            if (val && setSelectedSubjectId) setSelectedSubjectId(val);
+                          }}
+                          style={{ flex: '1 1 200px', maxWidth: '100%', padding: '8px 12px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 700 }}
+                        >
+                          <option value="">All Assigned Subjects ({subjects.length})</option>
+                          {subjects.map(sub => (
+                            <option key={sub.id} value={String(sub.id)}>
+                              {sub.name} ({sub.code}) · {sub.department}{sub.semester ? ` · Sem ${sub.semester}` : ''}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <span style={{ fontSize: '0.84rem', fontWeight: 700, color: '#25231f' }}>
+                          {subjects[0].name} ({subjects[0].code}) · {subjects[0].department}{subjects[0].semester ? ` · Sem ${subjects[0].semester}` : ''}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 )}
                 <TodaySessionHub
@@ -171,6 +199,8 @@ export default function AdminTeacherDashboardView({
                   students={filteredStudents}
                   sessionActive={attendanceActive}
                   activeSubjectId={selectedTeacherSubjectId || selectedSubjectId}
+                  isSubjectLocked={Boolean(selectedTeacherSubjectId) || subjects.length === 1}
+                  hideTeacherHeader={Array.isArray(subjects) && subjects.length > 0 && Boolean(setSelectedTeacherSubjectId)}
                   onSubjectChange={(val) => {
                     if (setSelectedTeacherSubjectId) setSelectedTeacherSubjectId(val);
                     else if (setSelectedSubjectId) setSelectedSubjectId(val);

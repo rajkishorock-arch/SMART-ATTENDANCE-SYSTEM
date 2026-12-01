@@ -26,6 +26,8 @@ export default function TodaySessionHub({
   onNavigateTab,
   activeSubjectId = '',
   onSubjectChange = null,
+  isSubjectLocked = false,
+  hideTeacherHeader = false,
 }) {
   const [selectedSubjectId, setSelectedSubjectId] = useState(activeSubjectId ? String(activeSubjectId) : '');
   const [selectedPeriod, setSelectedPeriod] = useState('Period 1');
@@ -154,6 +156,7 @@ export default function TodaySessionHub({
   return (
     <div className="today-session-hub" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
       {/* ===== 1. FACULTY HOME WELCOME CARD (GOLDEN GATE IDENTITY) ===== */}
+      {!hideTeacherHeader && (
       <div
         className="golden-os-window"
         style={{
@@ -195,6 +198,7 @@ export default function TodaySessionHub({
           </div>
         </div>
       </div>
+      )}
 
       {/* ===== 2. ACTIVE SESSION CALLOUT OR QUICK SESSION LAUNCHER ===== */}
       {sessionActive ? (
@@ -315,19 +319,20 @@ export default function TodaySessionHub({
               })}
             </div>
 
-            {/* Subject / Course Dropdown or Friendly Guidance */}
+            {/* Subject / Course Dropdown or Locked Active Subject */}
             <div>
               <label className="golden-os-field-label">
-                {lang === 'hi' ? 'विषय चुनें' : 'Subject / Course'}
+                {lang === 'hi' ? 'विषय' : isSubjectLocked ? 'Selected Subject' : 'Subject / Course'}
               </label>
-              {safeSubjects.length === 1 ? (
+              {(isSubjectLocked || safeSubjects.length === 1) && activeSubject ? (
                 <div
                   className="golden-os-input"
                   style={{ fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}
                 >
                   <span>
-                    {safeSubjects[0].name || safeSubjects[0].subject_name}
-                    {safeSubjects[0].code ? ` (${safeSubjects[0].code})` : ''} · {safeSubjects[0].department || 'All'}
+                    {activeSubject.name || activeSubject.subject_name}
+                    {activeSubject.code ? ` (${activeSubject.code})` : ''} · {activeSubject.department || 'All'}
+                    {activeSubject.semester ? ` · Sem ${activeSubject.semester}` : ''}
                   </span>
                 </div>
               ) : safeSubjects.length > 1 ? (

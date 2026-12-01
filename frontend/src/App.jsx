@@ -11059,6 +11059,7 @@ export default function App() {
             sessionPeriod={sessionPeriod}
             setSessionPeriod={setSessionPeriod}
             selectedSubjectId={userRole === 'teacher' ? (selectedTeacherSubjectId || selectedSubjectId) : selectedSubjectId}
+            lockedSubjectId={userRole === 'teacher' ? selectedTeacherSubjectId : ''}
             setSelectedSubjectId={(val) => {
               if (userRole === 'teacher') {
                 syncTeacherSubjectContext(val);
