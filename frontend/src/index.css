@@ -10895,3 +10895,111 @@ html.dark-mode td {
     gap: 12px !important;
   }
 }
+
+/* ============================================================================
+   SIGNUP STEPPER & LIVE ROLL AVAILABILITY (Light + Dark Mode)
+   ============================================================================ */
+.auth-stepper-box {
+  background: #f5f0e4;
+  border: 1px solid #e4dccb;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.auth-stepper-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  margin-bottom: 7px;
+}
+.auth-stepper-title {
+  color: #785927;
+}
+.auth-stepper-sub {
+  color: #46423b;
+}
+.auth-stepper-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+.auth-stepper-bar {
+  height: 4px;
+  border-radius: 999px;
+  background: #dfd6c5;
+  transition: background 0.2s ease;
+}
+.auth-stepper-bar.is-active {
+  background: #785927;
+}
+.auth-roll-check-pill {
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.auth-roll-check-pill.is-available {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+.auth-roll-check-pill.is-taken {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+.auth-roll-check-pill.is-info,
+.auth-roll-check-pill.is-checking {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+html.dark-mode .auth-stepper-box {
+  background: #18181f !important;
+  border-color: #2c2c36 !important;
+}
+html.dark-mode .auth-stepper-title {
+  color: #e8c374 !important;
+}
+html.dark-mode .auth-stepper-sub {
+  color: #e4e4e7 !important;
+}
+html.dark-mode .auth-stepper-bar {
+  background: #2c2c36 !important;
+}
+html.dark-mode .auth-stepper-bar.is-active {
+  background: #d4a853 !important;
+}
+html.dark-mode .login-portal-card label,
+html.dark-mode .login-portal-card .form-label {
+  color: #d4d4d8 !important;
+}
+html.dark-mode .login-portal-card select.form-input-touch,
+html.dark-mode .login-portal-card input.form-input-touch {
+  background: #141419 !important;
+  color: #f4f4f5 !important;
+  border-color: #2e2e38 !important;
+}
+html.dark-mode .login-portal-card select.form-input-touch:disabled {
+  background: #1a1a22 !important;
+  color: #a1a1aa !important;
+}
+html.dark-mode .auth-roll-check-pill.is-available {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+  color: #6ee7b7 !important;
+}
+html.dark-mode .auth-roll-check-pill.is-taken {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+  color: #fca5a5 !important;
+}
+html.dark-mode .auth-roll-check-pill.is-info,
+html.dark-mode .auth-roll-check-pill.is-checking {
+  background: rgba(245, 158, 11, 0.14) !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+  color: #fcd34d !important;
+}

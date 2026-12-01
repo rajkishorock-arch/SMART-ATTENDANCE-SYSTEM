@@ -80,8 +80,16 @@ export default function LoginPortal({
   const [regInstSlug, setRegInstSlug] = useState('');
   const [regRoll, setRegRoll] = useState('');
   const [regDep, setRegDep] = useState('');
+  const [regSemester, setRegSemester] = useState('1st');
   const [regPhone, setRegPhone] = useState('');
   const [regConsent, setRegConsent] = useState(true);
+  const [rollCheckState, setRollCheckState] = useState({
+    status: 'idle',
+    available: true,
+    enrolledCount: 0,
+    nextAvailableRoll: '',
+    message: ''
+  });
 
   const [regError, setRegError] = useState('');
   const [regSuccessData, setRegSuccessData] = useState(null);
@@ -149,6 +157,58 @@ export default function LoginPortal({
     ? { status: 'idle', slug: '', institutionName: '', departments: [] }
     : publicDeptState;
 
+  useEffect(() => {
+    if (!isRegister || loginRole !== 'student') return undefined;
+    const code = regInstitutionCode.trim();
+    const depVal = regDep.trim();
+    const semVal = regSemester.trim();
+    if (!code || !depVal || !semVal || effectivePublicDeptState.status === 'not-found') {
+      setRollCheckState({ status: 'idle', available: true, enrolledCount: 0, nextAvailableRoll: '', message: '' });
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        setRollCheckState(prev => ({ ...prev, status: 'checking' }));
+        const params = new URLSearchParams({
+          institution_code: code,
+          dep: depVal,
+          semester: semVal,
+          roll: regRoll.trim(),
+        });
+        const res = await fetch(`${getApiBaseUrl()}/auth/check-student-roll?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) {
+          setRollCheckState({ status: 'idle', available: true, enrolledCount: 0, nextAvailableRoll: '', message: '' });
+          return;
+        }
+        const data = await res.json();
+        if (!data.institution_found) {
+          setRollCheckState({ status: 'idle', available: true, enrolledCount: 0, nextAvailableRoll: '', message: '' });
+          return;
+        }
+        setRollCheckState({
+          status: regRoll.trim() ? (data.available ? 'available' : 'taken') : 'info',
+          available: Boolean(data.available),
+          enrolledCount: Number(data.enrolled_count || 0),
+          nextAvailableRoll: data.next_available_roll ? String(data.next_available_roll) : '1',
+          message: data.message || '',
+        });
+      } catch (err) {
+        if (err?.name !== 'AbortError') {
+          setRollCheckState({ status: 'idle', available: true, enrolledCount: 0, nextAvailableRoll: '', message: '' });
+        }
+      }
+    }, 260);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isRegister, loginRole, regInstitutionCode, regDep, regSemester, regRoll, effectivePublicDeptState.status]);
+
   const [showForgotPasswordModal, setShowForgotPasswordModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
@@ -198,12 +258,20 @@ export default function LoginPortal({
       }
       const hasRegisteredBranches = effectivePublicDeptState.status === 'found' && effectivePublicDeptState.departments.length > 0;
       if (loginRole === 'student') {
+        if (!regDep.trim()) {
+          setRegError(hasRegisteredBranches ? 'Please select your registered Academic Department.' : 'Please enter your Academic Department.');
+          return false;
+        }
+        if (!regSemester.trim()) {
+          setRegError('Please select your Semester.');
+          return false;
+        }
         if (!regRoll.trim()) {
           setRegError('Please enter your Student Roll Number.');
           return false;
         }
-        if (!regDep.trim()) {
-          setRegError(hasRegisteredBranches ? 'Please select your registered Academic Department.' : 'Please enter your Academic Department.');
+        if (rollCheckState.status === 'taken') {
+          setRegError(rollCheckState.message || 'This Roll Number is already registered in this branch and semester.');
           return false;
         }
       } else if (loginRole === 'teacher' || loginRole === 'hod') {
@@ -255,6 +323,8 @@ export default function LoginPortal({
       };
     } else if (isStudent) {
       endpoint = '/auth/register/student';
+      const semNum = parseInt(String(regSemester).replace(/\D/g, ''), 10) || 1;
+      const computedYear = semNum <= 2 ? '1st Year' : semNum <= 4 ? '2nd Year' : semNum <= 6 ? '3rd Year' : '4th Year';
       payload = {
         name: regName.trim(),
         email: regEmail.trim().toLowerCase(),
@@ -263,8 +333,8 @@ export default function LoginPortal({
         roll: regRoll.trim(),
         dep: regDep.trim(),
         course: 'General',
-        year: '1st Year',
-        semester: 'Sem 1',
+        year: computedYear,
+        semester: regSemester.trim(),
         gender: 'Male',
         phone: regPhone || null
       };
@@ -870,23 +940,18 @@ export default function LoginPortal({
             /* ================= ORGANIZED 3-STEP SIGNUP WIZARD ================= */
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               {/* Compact Stepper Header */}
-              <div style={{ background: '#f5f0e4', border: '1px solid #e4dccb', borderRadius: '12px', padding: '10px 12px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', fontWeight: 700, color: '#785927', marginBottom: '7px' }}>
-                  <span>Step {regStep} of 3</span>
-                  <span style={{ color: '#46423b' }}>
+              <div className="auth-stepper-box">
+                <div className="auth-stepper-row">
+                  <span className="auth-stepper-title">Step {regStep} of 3</span>
+                  <span className="auth-stepper-sub">
                     {regStep === 1 ? 'Account Details' : regStep === 2 ? (loginRole === 'admin' ? 'Institution Setup' : 'Campus & Branch') : 'Password & Consent'}
                   </span>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '5px' }}>
+                <div className="auth-stepper-bars">
                   {[1, 2, 3].map(step => (
                     <div
                       key={step}
-                      style={{
-                        height: '4px',
-                        borderRadius: '999px',
-                        background: step <= regStep ? '#785927' : '#dfd6c5',
-                        transition: 'background 0.2s ease'
-                      }}
+                      className={`auth-stepper-bar ${step <= regStep ? 'is-active' : ''}`}
                     />
                   ))}
                 </div>
@@ -1120,23 +1185,74 @@ export default function LoginPortal({
                             <>
                               <div>
                                 <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '5px' }}>
-                                  Roll Number
+                                  {fieldLabel}
                                 </label>
-                                <input
-                                  type="text"
-                                  className="form-input-touch"
-                                  placeholder="e.g. 2026CSE01"
-                                  value={regRoll}
-                                  onChange={(e) => setRegRoll(e.target.value)}
-                                  style={inputStyleBase}
-                                />
+                                {deptControl}
                               </div>
 
                               <div>
                                 <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '5px' }}>
-                                  {fieldLabel}
+                                  Semester
                                 </label>
-                                {deptControl}
+                                <select
+                                  className="form-input-touch"
+                                  aria-label="Semester"
+                                  value={regSemester}
+                                  onChange={(e) => setRegSemester(e.target.value)}
+                                  style={{ ...inputStyleBase, cursor: 'pointer' }}
+                                >
+                                  {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                                    <option key={sem} value={sem}>{sem} Semester</option>
+                                  ))}
+                                </select>
+                              </div>
+
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '5px' }}>
+                                  <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#46423b' }}>
+                                    Roll Number
+                                  </label>
+                                  {rollCheckState.nextAvailableRoll && (
+                                    <button
+                                      type="button"
+                                      onClick={() => setRegRoll(rollCheckState.nextAvailableRoll)}
+                                      style={{
+                                        background: 'none',
+                                        border: 'none',
+                                        color: '#b45309',
+                                        fontSize: '0.7rem',
+                                        fontWeight: 700,
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                      }}
+                                    >
+                                      Use Next Roll ({rollCheckState.nextAvailableRoll})
+                                    </button>
+                                  )}
+                                </div>
+                                <input
+                                  type="text"
+                                  className="form-input-touch"
+                                  placeholder={rollCheckState.nextAvailableRoll ? `e.g. ${rollCheckState.nextAvailableRoll}` : 'e.g. 1'}
+                                  value={regRoll}
+                                  onChange={(e) => setRegRoll(e.target.value)}
+                                  style={{
+                                    ...inputStyleBase,
+                                    borderColor: rollCheckState.status === 'taken'
+                                      ? '#ef4444'
+                                      : rollCheckState.status === 'available'
+                                        ? '#10b981'
+                                        : inputStyleBase.borderColor,
+                                  }}
+                                />
+                                {rollCheckState.message && (
+                                  <div
+                                    className={`auth-roll-check-pill is-${rollCheckState.status}`}
+                                    style={{ marginTop: '6px' }}
+                                  >
+                                    {rollCheckState.message}
+                                  </div>
+                                )}
                               </div>
                             </>
                           );

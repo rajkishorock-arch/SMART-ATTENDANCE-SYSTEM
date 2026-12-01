@@ -670,6 +670,87 @@ def _ensure_email_unique_across_roles(db: Session, institution_id: int, email_cl
         )
 
 
+def _normalize_sem_token(val: str) -> str:
+    import re
+    raw = (val or "").strip().lower()
+    m = re.search(r"(\d+)", raw)
+    return m.group(1) if m else raw
+
+
+def _compute_next_roll(existing_rolls: list[str]) -> str:
+    max_num = 0
+    for r in existing_rolls:
+        s = (r or "").strip()
+        if s.isdigit():
+            max_num = max(max_num, int(s))
+    return str(max_num + 1)
+
+
+@router.get("/check-student-roll")
+def check_student_roll_availability(
+    institution_code: str,
+    dep: str,
+    semester: str,
+    roll: str = "",
+    db: Session = Depends(get_db),
+):
+    """Public pre-check for student signup: verifies (institution, branch, semester, roll) uniqueness."""
+    inst = _resolve_institution_by_code(db, institution_code)
+    if not inst:
+        return {
+            "institution_found": False,
+            "available": False,
+            "enrolled_count": 0,
+            "next_available_roll": "1",
+            "message": "Invalid Institution Code.",
+        }
+
+    dep_clean = (dep or "").strip().lower()
+    sem_tok = _normalize_sem_token(semester)
+    roll_clean = (roll or "").strip().lower()
+
+    branch_students = (
+        db.query(models.StudentModel)
+        .filter(
+            models.StudentModel.institution_id == inst.id,
+            func.lower(func.trim(models.StudentModel.dep)) == dep_clean,
+        )
+        .all()
+    )
+    scoped_students = [
+        s for s in branch_students if _normalize_sem_token(s.semester or "") == sem_tok
+    ]
+    existing_rolls = [s.roll or "" for s in scoped_students]
+    next_roll = _compute_next_roll(existing_rolls)
+
+    if not roll_clean:
+        return {
+            "institution_found": True,
+            "available": True,
+            "enrolled_count": len(scoped_students),
+            "next_available_roll": next_roll,
+            "message": f"{len(scoped_students)} student(s) in {dep.strip()} ({semester.strip()}). Suggested Roll: {next_roll}",
+        }
+
+    taken = any((r or "").strip().lower() == roll_clean for r in existing_rolls)
+    if taken:
+        return {
+            "institution_found": True,
+            "available": False,
+            "enrolled_count": len(scoped_students),
+            "next_available_roll": next_roll,
+            "message": f"Roll '{roll.strip()}' is already registered in {dep.strip()} ({semester.strip()}). Next available: {next_roll}",
+        }
+
+    return {
+        "institution_found": True,
+        "available": True,
+        "enrolled_count": len(scoped_students),
+        "next_available_roll": next_roll,
+        "message": f"Roll '{roll.strip()}' is available in {dep.strip()} ({semester.strip()}).",
+    }
+
+
 @router.post("/register/student", status_code=status.HTTP_201_CREATED)
 def register_student_self(
     payload: schemas.StudentPublicRegister,
@@ -683,22 +764,41 @@ def register_student_self(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid Institution Code or Slug! Please check the code provided by your college."
         )
+
+    dep_val = (payload.dep or "").strip()
+    sem_val = (payload.semester or "").strip()
+    roll_val = (payload.roll or "").strip()
+    if not dep_val or not sem_val or not roll_val:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Branch, Semester, and Roll Number are all required."
+        )
         
     # Check if email already registered across any role
     email_clean = payload.email.strip().lower()
     _ensure_email_unique_across_roles(db, inst.id, email_clean)
         
-    # Check if roll number already registered
-    roll_clean = payload.roll.strip().lower()
-    existing_student_roll = db.query(models.StudentModel).filter(
+    # Check composite uniqueness: (institution_id, dep, semester, roll)
+    dep_clean = dep_val.lower()
+    sem_tok = _normalize_sem_token(sem_val)
+    roll_clean = roll_val.lower()
+    branch_students = db.query(models.StudentModel).filter(
         models.StudentModel.institution_id == inst.id,
-        func.lower(models.StudentModel.roll) == roll_clean
-    ).first()
+        func.lower(func.trim(models.StudentModel.dep)) == dep_clean,
+    ).all()
+    scoped_students = [
+        s for s in branch_students if _normalize_sem_token(s.semester or "") == sem_tok
+    ]
+    existing_student_roll = next(
+        (s for s in scoped_students if (s.roll or "").strip().lower() == roll_clean),
+        None,
+    )
     
     if existing_student_roll:
+        next_roll = _compute_next_roll([s.roll or "" for s in scoped_students])
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="A student with this Roll Number is already registered under this institution."
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Roll Number '{roll_val}' is already registered in {dep_val} ({sem_val}). Next available roll: {next_roll}."
         )
         
     hashed_pw = security.get_password_hash(payload.password)
