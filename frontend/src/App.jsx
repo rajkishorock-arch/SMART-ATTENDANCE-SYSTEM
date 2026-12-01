@@ -76,6 +76,8 @@ import {
   X,
   Moon,
   Sun,
+  Smartphone,
+  Download,
 } from 'lucide-react';
 import { openCameraStream, captureFrameBlob, getCaptureDimensions, loadCameraSettings, getCameraPreset, wakeBackend } from './utils/cameraScanner';
 import { createFaceDetector, extractFaceBox, drawFaceBox } from './utils/faceDetectionEngine';
@@ -451,6 +453,88 @@ function readSubjectCache(key) {
 
 export default function App() {
   const API_BASE_URL = getApiBaseUrl();
+  const checkIsInstalledApp = () => {
+    if (isNative) return true;
+    if (typeof window === 'undefined') return false;
+    if (window.navigator?.standalone === true) return true;
+    if (window.matchMedia?.('(display-mode: standalone)')?.matches) return true;
+    if (window.matchMedia?.('(display-mode: fullscreen)')?.matches) return true;
+    if (window.matchMedia?.('(display-mode: minimal-ui)')?.matches) return true;
+    if (document.referrer?.startsWith('android-app://')) return true;
+    return false;
+  };
+  const [isAppInstalled, setIsAppInstalled] = useState(checkIsInstalledApp);
+  const deferredInstallPromptRef = useRef(null);
+
+  useEffect(() => {
+    if (isNative) {
+      setIsAppInstalled(true);
+      return undefined;
+    }
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      deferredInstallPromptRef.current = e;
+    };
+    const handleAppInstalled = () => {
+      deferredInstallPromptRef.current = null;
+      setIsAppInstalled(true);
+    };
+    const mediaQuery = window.matchMedia?.('(display-mode: standalone)');
+    const handleDisplayModeChange = (e) => {
+      if (e.matches) setIsAppInstalled(true);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    window.addEventListener('appinstalled', handleAppInstalled);
+    mediaQuery?.addEventListener?.('change', handleDisplayModeChange);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', handleAppInstalled);
+      mediaQuery?.removeEventListener?.('change', handleDisplayModeChange);
+    };
+  }, []);
+
+  const handleAppDownloadClick = async () => {
+    playCyberSound('click');
+    triggerHaptic();
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+    const isIOSDevice = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroidDevice = /Android/i.test(ua);
+
+    if (isIOSDevice) {
+      if (deferredInstallPromptRef.current) {
+        try {
+          await deferredInstallPromptRef.current.prompt();
+          const choice = await deferredInstallPromptRef.current.userChoice;
+          if (choice?.outcome === 'accepted') setIsAppInstalled(true);
+          deferredInstallPromptRef.current = null;
+          return;
+        } catch {
+          // Fall through to iOS instruction
+        }
+      }
+      window.alert('iPhone/iPad par App install karne ke liye Share (↑) button par tap karke "Add to Home Screen" chunein.');
+      return;
+    }
+
+    if (!isAndroidDevice && deferredInstallPromptRef.current) {
+      try {
+        await deferredInstallPromptRef.current.prompt();
+        const choice = await deferredInstallPromptRef.current.userChoice;
+        if (choice?.outcome === 'accepted') setIsAppInstalled(true);
+        deferredInstallPromptRef.current = null;
+        return;
+      } catch {
+        // Fall through to direct APK download
+      }
+    }
+
+    const link = document.createElement('a');
+    link.href = '/SmartAttendance.apk';
+    link.download = 'SmartAttendance.apk';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   const [masterKeyPrompt, setMasterKeyPrompt] = useState({
     isOpen: false,
     title: '',
@@ -10732,7 +10816,45 @@ export default function App() {
               </div>
             </div>
 
-            {/* Notification Bell + 1-Click Dark Mode Toggle */}
+            {/* Web-only App Download Icon (hidden inside installed APK / PWA) + Notification Bell + Dark Mode Toggle */}
+            {!isAppInstalled && (
+              <button
+                type="button"
+                className="app-download-header-btn"
+                onClick={handleAppDownloadClick}
+                aria-label="Download Mobile App"
+                title="Download Smart Attendance App (APK)"
+                style={{
+                  position: 'relative',
+                  background: darkMode ? 'rgba(16, 185, 129, 0.14)' : 'rgba(16, 185, 129, 0.10)',
+                  border: darkMode ? '1px solid rgba(16, 185, 129, 0.38)' : '1px solid rgba(16, 185, 129, 0.32)',
+                  borderRadius: '10px',
+                  color: darkMode ? '#34d399' : '#059669',
+                  width: '38px',
+                  height: '38px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  marginRight: '8px',
+                  transition: 'all 0.2s ease',
+                  flexShrink: 0,
+                }}
+              >
+                <Smartphone size={18} />
+                <Download
+                  size={10}
+                  style={{
+                    position: 'absolute',
+                    bottom: '3px',
+                    right: '3px',
+                    background: darkMode ? '#0f172a' : '#ffffff',
+                    borderRadius: '50%',
+                    padding: '1px',
+                  }}
+                />
+              </button>
+            )}
             <NotificationBell
               unreadCount={realtimeUnreadCount}
               onClick={() => navigateToTab('notifications')}
