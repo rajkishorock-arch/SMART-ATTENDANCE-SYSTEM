@@ -30,30 +30,28 @@ export default function OfflineBanner() {
       role="status"
       style={{
         position: 'fixed',
-        top: 'max(10px, env(safe-area-inset-top, 10px))',
+        bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
         left: '50%',
         transform: 'translateX(-50%)',
         maxWidth: 'calc(100% - 24px)',
         zIndex: 99999,
-        background: 'rgba(24, 20, 14, 0.92)',
-        border: '1px solid rgba(245, 158, 11, 0.5)',
+        background: '#1c1917',
+        border: '1.5px solid #f59e0b',
         borderRadius: '999px',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        color: '#fde68a',
+        color: '#fef3c7',
         display: 'inline-flex',
         alignItems: 'center',
         gap: '8px',
-        padding: '5px 12px',
+        padding: '6px 12px',
         fontSize: '0.74rem',
         fontWeight: 700,
         whiteSpace: 'nowrap',
-        boxShadow: '0 6px 20px rgba(0, 0, 0, 0.35)',
+        boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
         boxSizing: 'border-box',
       }}
     >
-      <WifiOff size={13} style={{ flexShrink: 0, color: '#f59e0b' }} />
-      <span>Offline · Cached mode</span>
+      <WifiOff size={13} style={{ flexShrink: 0, color: '#fbbf24' }} />
+      <span style={{ color: '#fef3c7' }}>Offline · Cached mode</span>
       <button
         type="button"
         onClick={() => setDismissed(true)}

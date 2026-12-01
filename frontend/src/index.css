@@ -11086,3 +11086,10 @@ html.dark-mode .student-virtual-id-avatar {
 html.dark-mode .student-virtual-id-roll {
   color: #e8c374 !important;
 }
+.offline-banner,
+.offline-banner span {
+  color: #fef3c7 !important;
+}
+.offline-banner svg {
+  color: #fbbf24 !important;
+}
