@@ -30,9 +30,15 @@ export default function OfflineBanner() {
       role="status"
       style={{
         position: 'fixed',
+        top: 'auto',
+        right: 'auto',
         bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
         left: '50%',
         transform: 'translateX(-50%)',
+        width: 'fit-content',
+        height: 'auto',
+        minHeight: '0',
+        maxHeight: '36px',
         maxWidth: 'calc(100% - 24px)',
         zIndex: 99999,
         background: '#1c1917',
@@ -45,6 +51,7 @@ export default function OfflineBanner() {
         padding: '6px 12px',
         fontSize: '0.74rem',
         fontWeight: 700,
+        lineHeight: 1.2,
         whiteSpace: 'nowrap',
         boxShadow: '0 8px 24px rgba(0, 0, 0, 0.45)',
         boxSizing: 'border-box',
