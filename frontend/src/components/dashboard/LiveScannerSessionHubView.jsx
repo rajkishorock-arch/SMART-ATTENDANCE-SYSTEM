@@ -57,9 +57,23 @@ export default function LiveScannerSessionHubView({
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
   const [validationError, setValidationError] = useState('');
+  const [branchFilter, setBranchFilter] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState('');
 
   // The subjects endpoint already scopes this list to the signed-in staff member.
   const selectableSubjects = subjects || [];
+  const availableBranches = Array.from(new Set(selectableSubjects.map(s => s.department).filter(Boolean)));
+  const normSemTok = (val) => {
+    const m = String(val || '').match(/(\d+)/);
+    return m ? m[1] : String(val || '').trim().toLowerCase();
+  };
+  const filteredSelectableSubjects = selectableSubjects.filter(s => {
+    if (branchFilter && String(s.department || '').trim().toLowerCase() !== branchFilter.trim().toLowerCase()) return false;
+    if (semesterFilter) {
+      if (!s.semester || normSemTok(s.semester) !== normSemTok(semesterFilter)) return false;
+    }
+    return true;
+  });
   const effectiveSelectedSubjectId = selectedSubjectId && selectableSubjects.some((s) => s.id.toString() === selectedSubjectId.toString())
     ? selectedSubjectId.toString()
     : (userRole === 'teacher' && selectableSubjects.length > 0 ? selectableSubjects[0].id.toString() : '');
@@ -207,10 +221,51 @@ export default function LiveScannerSessionHubView({
                       padding: '2px 8px',
                       borderRadius: '999px'
                     }}>
-                      {selectedSubjectObj.department}
+                      {selectedSubjectObj.department}{selectedSubjectObj.semester ? ` · Sem ${selectedSubjectObj.semester}` : ''}
                     </span>
                   )}
                 </div>
+
+                {selectableSubjects.length > 0 && (
+                  <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', width: '100%', marginBottom: '8px' }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <select
+                        aria-label="Filter subjects by branch"
+                        className="golden-os-input"
+                        value={branchFilter}
+                        onChange={e => {
+                          setBranchFilter(e.target.value);
+                          setSelectedSubjectId('');
+                          setValidationError('');
+                        }}
+                        style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
+                      >
+                        <option value="">All Branches</option>
+                        {availableBranches.map(b => (
+                          <option key={b} value={b}>{b}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <select
+                        aria-label="Filter subjects by semester"
+                        className="golden-os-input"
+                        value={semesterFilter}
+                        onChange={e => {
+                          setSemesterFilter(e.target.value);
+                          setSelectedSubjectId('');
+                          setValidationError('');
+                        }}
+                        style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
+                      >
+                        <option value="">All Semesters</option>
+                        {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                          <option key={sem} value={sem}>Sem {sem}</option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                )}
 
                 {selectableSubjects.length > 0 ? (
                   <select
@@ -227,10 +282,16 @@ export default function LiveScannerSessionHubView({
                       fontWeight: 600
                     }}
                   >
-                    {userRole === 'admin' && <option value="">Select Subject</option>}
-                    {selectableSubjects.map(s => (
+                    {userRole === 'admin' && (
+                      <option value="">
+                        {filteredSelectableSubjects.length > 0
+                          ? `Select Subject (${filteredSelectableSubjects.length})`
+                          : 'No matching subjects'}
+                      </option>
+                    )}
+                    {filteredSelectableSubjects.map(s => (
                       <option key={s.id} value={s.id.toString()}>
-                        {s.name} ({s.code})
+                        {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
                       </option>
                     ))}
                   </select>
