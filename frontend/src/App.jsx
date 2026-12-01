@@ -10825,12 +10825,10 @@ export default function App() {
                 aria-label="Download Mobile App"
                 title="Download Smart Attendance App"
                 style={{
-                  background: darkMode
-                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.14))'
-                    : 'linear-gradient(135deg, #d1fae5, #a7f3d0)',
-                  border: darkMode ? '1px solid rgba(52, 211, 153, 0.5)' : '1px solid rgba(5, 150, 105, 0.45)',
+                  background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                  border: darkMode ? '1px solid rgba(167, 139, 250, 0.55)' : '1px solid rgba(79, 70, 229, 0.45)',
                   borderRadius: '10px',
-                  color: darkMode ? '#34d399' : '#065f46',
+                  color: '#ffffff',
                   width: '38px',
                   height: '38px',
                   padding: 0,
@@ -10839,27 +10837,27 @@ export default function App() {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   marginRight: '8px',
-                  transition: 'all 0.2s ease',
+                  transition: 'transform 0.18s ease, box-shadow 0.18s ease',
                   flexShrink: 0,
-                  boxShadow: darkMode ? '0 2px 8px rgba(16, 185, 129, 0.2)' : '0 2px 6px rgba(5, 150, 105, 0.15)',
+                  boxShadow: '0 3px 10px rgba(79, 70, 229, 0.35)',
                 }}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path
                     d="M12 3.5v10.25m0 0-3.75-3.75M12 13.75l3.75-3.75"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
+                    stroke="#ffffff"
+                    strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <path
                     d="M4.5 14.5v2.75A2.75 2.75 0 0 0 7.25 20h9.5a2.75 2.75 0 0 0 2.75-2.75V14.5"
-                    stroke="currentColor"
-                    strokeWidth="2.3"
+                    stroke="#ffffff"
+                    strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
-                  <circle cx="18.25" cy="5.75" r="2.25" fill="currentColor" />
+                  <circle cx="18.5" cy="5.5" r="2.3" fill="#fde047" />
                 </svg>
               </button>
             )}
