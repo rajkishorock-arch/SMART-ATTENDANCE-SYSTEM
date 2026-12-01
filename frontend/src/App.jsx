@@ -10825,10 +10825,9 @@ export default function App() {
                 aria-label="Download Mobile App"
                 title="Download Smart Attendance App"
                 style={{
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-                  border: darkMode ? '1px solid rgba(167, 139, 250, 0.55)' : '1px solid rgba(79, 70, 229, 0.45)',
+                  background: 'transparent',
+                  border: 'none',
                   borderRadius: '10px',
-                  color: '#ffffff',
                   width: '38px',
                   height: '38px',
                   padding: 0,
@@ -10837,27 +10836,35 @@ export default function App() {
                   justifyContent: 'center',
                   cursor: 'pointer',
                   marginRight: '8px',
-                  transition: 'transform 0.18s ease, box-shadow 0.18s ease',
                   flexShrink: 0,
-                  boxShadow: '0 3px 10px rgba(79, 70, 229, 0.35)',
+                  filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))',
                 }}
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path
-                    d="M12 3.5v10.25m0 0-3.75-3.75M12 13.75l3.75-3.75"
-                    stroke="#ffffff"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M4.5 14.5v2.75A2.75 2.75 0 0 0 7.25 20h9.5a2.75 2.75 0 0 0 2.75-2.75V14.5"
-                    stroke="#ffffff"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <circle cx="18.5" cy="5.5" r="2.3" fill="#fde047" />
+                <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="dlBgGrad" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#add43c" />
+                      <stop offset="55%" stopColor="#92bd27" />
+                      <stop offset="100%" stopColor="#729b17" />
+                    </linearGradient>
+                    <clipPath id="dlClip">
+                      <rect x="2" y="2" width="60" height="58" rx="14" />
+                    </clipPath>
+                  </defs>
+                  <rect x="2" y="4" width="60" height="58" rx="14" fill="#527010" opacity="0.35" />
+                  <g clipPath="url(#dlClip)">
+                    <rect x="2" y="2" width="60" height="58" rx="14" fill="url(#dlBgGrad)" />
+                    <path
+                      d="M38.5 13.5 L62 37 V60 H42.5 L31 48.5 L18 33.5 L26 24.5 Z"
+                      fill="#5a7b12"
+                      opacity="0.55"
+                    />
+                    <rect x="3.5" y="3.5" width="57" height="55" rx="12.5" stroke="#d5ef7b" strokeOpacity="0.45" strokeWidth="1.5" />
+                    <path
+                      d="M27.2 13.5h9.6c1.2 0 2.2 1 2.2 2.2v15.8h5.8c1.7 0 2.6 2 1.4 3.3L33.4 48.6c-.8.8-2 .8-2.8 0L17.8 34.8c-1.2-1.3-.3-3.3 1.4-3.3H25V15.7c0-1.2 1-2.2 2.2-2.2z"
+                      fill="#ffffff"
+                    />
+                  </g>
                 </svg>
               </button>
             )}
