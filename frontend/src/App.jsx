@@ -493,41 +493,9 @@ export default function App() {
     };
   }, []);
 
-  const handleAppDownloadClick = async () => {
+  const handleAppDownloadClick = () => {
     playCyberSound('click');
     triggerHaptic();
-    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
-    const isIOSDevice = /iPhone|iPad|iPod/i.test(ua);
-    const isAndroidDevice = /Android/i.test(ua);
-
-    if (isIOSDevice) {
-      if (deferredInstallPromptRef.current) {
-        try {
-          await deferredInstallPromptRef.current.prompt();
-          const choice = await deferredInstallPromptRef.current.userChoice;
-          if (choice?.outcome === 'accepted') setIsAppInstalled(true);
-          deferredInstallPromptRef.current = null;
-          return;
-        } catch {
-          // Fall through to iOS instruction
-        }
-      }
-      window.alert('iPhone/iPad par App install karne ke liye Share (↑) button par tap karke "Add to Home Screen" chunein.');
-      return;
-    }
-
-    if (!isAndroidDevice && deferredInstallPromptRef.current) {
-      try {
-        await deferredInstallPromptRef.current.prompt();
-        const choice = await deferredInstallPromptRef.current.userChoice;
-        if (choice?.outcome === 'accepted') setIsAppInstalled(true);
-        deferredInstallPromptRef.current = null;
-        return;
-      } catch {
-        // Fall through to direct APK download
-      }
-    }
-
     const link = document.createElement('a');
     link.href = '/SmartAttendance.apk';
     link.download = 'SmartAttendance.apk';
