@@ -10544,3 +10544,82 @@ html.dark-mode td {
   border-color: #26262a !important;
   color: #e4e4e7 !important;
 }
+
+/* ============================================================================
+   UNIFIED CAMERA VIEWPORT LAYOUT (Matches Face Attendance across QR & Kiosk)
+   ============================================================================ */
+.qr-camera-overlay,
+.qr-camera,
+.class-kiosk {
+  background: #050811 !important;
+  color: #ffffff !important;
+}
+.qr-camera {
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.qr-camera-header,
+.class-kiosk-header {
+  background: linear-gradient(180deg, rgba(5, 8, 17, 0.94) 0%, rgba(5, 8, 17, 0.72) 100%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+.qr-camera-header *,
+.class-kiosk-header h2 {
+  color: #ffffff !important;
+}
+.class-kiosk-header small {
+  color: #a1a1aa !important;
+}
+.qr-camera-badge-icon,
+.class-kiosk-brand-icon,
+.qr-camera-actions button,
+.class-kiosk-exit-btn {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+.qr-camera-preview,
+.class-kiosk-preview {
+  border-radius: 22px !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.65) !important;
+  overflow: hidden !important;
+  background: #0b0e18 !important;
+}
+.qr-camera-controls,
+.class-kiosk-panel {
+  background: transparent !important;
+  border: none !important;
+}
+.qr-camera-status-card,
+.class-kiosk-status,
+.class-kiosk-rfid-form {
+  background: #101422 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 16px !important;
+  color: #f4f4f5 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important;
+}
+.qr-camera-status-card strong,
+.class-kiosk-status strong,
+.class-kiosk-rfid-label,
+.class-kiosk-rfid-label label {
+  color: #f4f4f5 !important;
+}
+.qr-camera-status-card p,
+.class-kiosk-status span {
+  color: #a1a1aa !important;
+}
+.class-kiosk-rfid-row input {
+  background: #080b13 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: #ffffff !important;
+}
+.class-kiosk-rfid-row button {
+  background: linear-gradient(135deg, #d4a853 0%, #b8892c 100%) !important;
+  color: #111114 !important;
+  border: none !important;
+  font-weight: 800 !important;
+}
