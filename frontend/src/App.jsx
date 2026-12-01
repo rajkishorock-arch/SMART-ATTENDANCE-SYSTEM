@@ -4573,12 +4573,13 @@ export default function App() {
   };
 
 
-   const triggerFaceRecognition = async () => {
+   const triggerFaceRecognition = async ({ allowDirectFrame = false } = {}) => {
     const isExternal = cameraScanSettings?.cameraSource === 'external';
     const video = isExternal ? attendanceImageRef.current : attendanceVideoRef.current;
     if (!video || recognitionBusyRef.current) return;
     if (!isDemoMode && !livenessBypassRef.current && !livenessTokenRef.current) return;
-    if (!lastLandmarksRef.current?.length && !lastFaceDetectedRef.current) {
+    const hasClientFace = Boolean(lastLandmarksRef.current?.length || lastFaceDetectedRef.current);
+    if (!hasClientFace && !(allowDirectFrame && (livenessBypassRef.current || isDemoMode))) {
       setScanStatus('No face detected — look at camera');
       return;
     }
@@ -5967,6 +5968,32 @@ export default function App() {
       }
     };
   }, [attendanceActive, attendanceFacingMode, cameraScanSettings.preset, token, meshLibraryState]);
+
+  // Direct server-frame fallback for new phones / slow mobile WebGL where MediaPipe WASM hasn't emitted detections yet
+  useEffect(() => {
+    if (!attendanceActive || (!livenessBypass && !isDemoMode) || scannedStudent) return undefined;
+
+    const tryDirectFrameScan = () => {
+      if (recognitionBusyRef.current) return;
+      if (lastFaceDetectedRef.current || lastLandmarksRef.current?.length) return;
+      const isExternal = cameraScanSettings?.cameraSource === 'external';
+      const video = isExternal ? attendanceImageRef.current : attendanceVideoRef.current;
+      if (!video) return;
+      const isReady = isExternal
+        ? (video.complete && video.naturalWidth > 0)
+        : (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0);
+      if (!isReady) return;
+      triggerFaceRecognition({ allowDirectFrame: true });
+    };
+
+    const initialTimer = setTimeout(tryDirectFrameScan, 450);
+    const intervalId = setInterval(tryDirectFrameScan, 1250);
+    return () => {
+      clearTimeout(initialTimer);
+      clearInterval(intervalId);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [attendanceActive, livenessBypass, isDemoMode, scannedStudent, cameraScanSettings?.cameraSource]);
 
   // Turn off camera if user switches tabs
   useEffect(() => {
