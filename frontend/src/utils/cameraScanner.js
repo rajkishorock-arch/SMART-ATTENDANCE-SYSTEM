@@ -86,6 +86,15 @@ export async function openCameraStream(presetKey = 'turbo', facingMode = 'user')
       return await navigator.mediaDevices.getUserMedia(video);
     } catch (e) {
       lastErr = e;
+      const errName = e?.name || '';
+      if (
+        errName === 'NotAllowedError' ||
+        errName === 'PermissionDeniedError' ||
+        errName === 'NotFoundError' ||
+        errName === 'SecurityError'
+      ) {
+        throw e;
+      }
     }
   }
   throw lastErr || new Error('Camera unavailable');

@@ -145,7 +145,7 @@ class OfflineAttendanceQueue {
     }
 
     const resolvedUrl = (apiBaseUrl || getApiBaseUrl()).replace(/\/+$/, '');
-    const resolvedToken = token || (typeof window !== 'undefined' ? (localStorage.getItem('token') || '') : '');
+    const resolvedToken = token || (typeof window !== 'undefined' ? (localStorage.getItem('token') || sessionStorage.getItem('token') || '') : '');
     const resolvedInstId = institutionId || (typeof window !== 'undefined' ? parseInt(localStorage.getItem('institution_id') || '1', 10) : 1);
 
     if (this.isSyncing || !resolvedToken) {
@@ -177,18 +177,45 @@ class OfflineAttendanceQueue {
 
       if (res.ok) {
         const result = await res.json();
-        // Remove synced/processed items from queue
         const syncedIds = new Set(pendingItems.map(p => p.localId));
         const updatedQueue = queue.filter(q => !syncedIds.has(q.localId));
         this._saveQueue(updatedQueue);
+        try {
+          const prevReceipts = JSON.parse(localStorage.getItem('smart_attendance_synced_receipts') || '[]');
+          const newReceipts = pendingItems.map(p => ({
+            student_id: p.student_id,
+            name: p.name,
+            roll: p.roll,
+            date: p.date,
+            synced_at: new Date().toISOString(),
+            server_verified: true,
+          }));
+          localStorage.setItem(
+            'smart_attendance_synced_receipts',
+            JSON.stringify([...newReceipts, ...(Array.isArray(prevReceipts) ? prevReceipts : [])].slice(0, 50))
+          );
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('smart-attendance:queue-synced', { detail: { synced: result.synced || pendingItems.length } }));
+          }
+        } catch { /* ignore receipt write error */ }
         console.info(`[OfflineQueue] Successfully synced ${result.synced || 0} records (${result.skipped || 0} already existing) with backend.`);
-        return { synced: result.synced || pendingItems.length, pending: updatedQueue.length };
+        return { synced: result.synced || pendingItems.length, pending: updatedQueue.length, serverVerified: true };
       } else if (res.status === 400 || res.status === 422) {
-        // Records already exist or bad format: clean up duplicate local state
-        const syncedIds = new Set(pendingItems.map(p => p.localId));
-        const updatedQueue = queue.filter(q => !syncedIds.has(q.localId));
-        this._saveQueue(updatedQueue);
-        return { synced: 0, pending: updatedQueue.length };
+        const errBody = await res.json().catch(() => ({}));
+        const detail = String(errBody?.detail || '').toLowerCase();
+        if (detail.includes('already')) {
+          const syncedIds = new Set(pendingItems.map(p => p.localId));
+          const updatedQueue = queue.filter(q => !syncedIds.has(q.localId));
+          this._saveQueue(updatedQueue);
+          return { synced: 0, pending: updatedQueue.length, serverVerified: true };
+        }
+        const markedQueue = queue.map(q =>
+          q.sync_status === 'PENDING'
+            ? { ...q, sync_status: 'FAILED', sync_error: errBody?.detail || `HTTP ${res.status}` }
+            : q
+        );
+        this._saveQueue(markedQueue);
+        return { synced: 0, pending: markedQueue.length, serverVerified: false };
       } else {
         console.warn(`[OfflineQueue] Server sync returned status ${res.status}`);
       }
@@ -205,7 +232,7 @@ class OfflineAttendanceQueue {
    * Hook for manual or automatic trigger
    */
   triggerSync() {
-    const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || '') : '';
+    const token = typeof window !== 'undefined' ? (localStorage.getItem('token') || sessionStorage.getItem('token') || '') : '';
     const instId = typeof window !== 'undefined' ? parseInt(localStorage.getItem('institution_id') || '1', 10) : 1;
     const apiBase = getApiBaseUrl();
     if (token && apiBase) {

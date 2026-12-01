@@ -511,7 +511,47 @@ export default function App() {
     '[SYS] Quantum mesh engine idle.'
   ]);
   const [lockdownActive, setLockdownActive] = useState(false);
+  const [lockdownFleetSummary, setLockdownFleetSummary] = useState({ loading: false, total: 0, online: 0, offline: 0, pending: 0, error: '' });
   const [allowSundayAttendance, setAllowSundayAttendance] = useState(false);
+
+  // Re-fetch logs and stats whenever offline queue reconciles records with backend
+  useEffect(() => {
+    const onQueueSynced = () => {
+      if (token && userRole !== 'student') {
+        fetchStats(token);
+        fetchLogs(token);
+      }
+    };
+    window.addEventListener('smart-attendance:queue-synced', onQueueSynced);
+    return () => window.removeEventListener('smart-attendance:queue-synced', onQueueSynced);
+  }, [token, userRole]);
+
+  // Fetch per-scanner lockdown confirmation telemetry when Campus Lockdown is active
+  useEffect(() => {
+    if (!lockdownActive || !token || (userRole !== 'admin' && userRole !== 'teacher')) return undefined;
+    let active = true;
+    const loadFleet = async () => {
+      try {
+        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: true, error: '' }));
+        const res = await fetch(`${API_BASE_URL}/devices/summary`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Unable to read scanner fleet status');
+        const data = await res.json();
+        if (!active) return;
+        const total = Number(data.total_devices || 0);
+        const online = Number(data.online_devices || 0);
+        const offline = Number(data.offline_devices || 0);
+        const pending = Math.max(0, total - online - offline);
+        setLockdownFleetSummary({ loading: false, total, online, offline, pending, error: '' });
+      } catch {
+        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: false, error: 'Fleet telemetry unavailable' }));
+      }
+    };
+    loadFleet();
+    const timer = setInterval(loadFleet, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [lockdownActive, token, userRole, API_BASE_URL]);
   const [scannedStudent, setScannedStudent] = useState(null);
   const [showConsentModal, setShowConsentModal] = useState(
     () => localStorage.getItem('biometric_consent') !== 'true'
@@ -5729,7 +5769,11 @@ export default function App() {
         } else {
           const result = await reportLivenessStep(API_BASE_URL, token, challenge.challenge_id, step, measurement);
           if (!active || version !== generation || livenessBypassRef.current) return;
-          if (!result.valid) throw new Error('Please repeat the blink check.');
+          if (!result.valid) {
+            const gestureErr = new Error('Blink not detected clearly. Hold steady and blink naturally.');
+            gestureErr.isGestureError = true;
+            throw gestureErr;
+          }
           stepIndex++;
           if (result.completed && result.liveness_token) {
             challenge = null;
@@ -5740,11 +5784,19 @@ export default function App() {
             triggerFaceRecognition();
           }
         }
-      } catch {
+      } catch (err) {
         if (active && version === generation) {
           challenge = null;
-          retryAt = performance.now() + 1500;
-          setLivenessMessage('Blink check could not finish. Hold steady to retry.');
+          const isAuthErr = err?.status === 401 || err?.status === 403;
+          const isNetErr = !err?.isGestureError && (err?.isServerError || err?.name === 'TypeError');
+          retryAt = performance.now() + (isNetErr ? 3500 : 1500);
+          if (isAuthErr) {
+            setLivenessMessage('Session expired — please sign in again.');
+          } else if (isNetErr) {
+            setLivenessMessage('Server unreachable for blink check. Check internet & retry.');
+          } else {
+            setLivenessMessage('Blink not detected clearly. Hold steady and blink naturally.');
+          }
         }
       } finally {
         if (active && version === generation) {
@@ -9439,8 +9491,20 @@ export default function App() {
 
             <div className="golden-os-list-shell">
               <div className="golden-os-list-row" style={{ cursor: 'default' }}>
-                <span style={{ color: '#696358', fontSize: '0.82rem' }}>Live Scanners</span>
+                <span style={{ color: '#696358', fontSize: '0.82rem' }}>This Device Scanner</span>
                 <strong style={{ color: '#dc2626', fontSize: '0.82rem' }}>Suspended</strong>
+              </div>
+              <div className="golden-os-list-row" style={{ cursor: 'default' }}>
+                <span style={{ color: '#696358', fontSize: '0.82rem' }}>Campus Scanner Fleet</span>
+                <strong style={{ color: lockdownFleetSummary.offline > 0 || lockdownFleetSummary.pending > 0 ? '#b45309' : '#25231f', fontSize: '0.78rem', textAlign: 'right' }}>
+                  {lockdownFleetSummary.loading
+                    ? 'Checking scanners…'
+                    : lockdownFleetSummary.error
+                      ? lockdownFleetSummary.error
+                      : lockdownFleetSummary.total > 0
+                        ? `${lockdownFleetSummary.online} Confirmed · ${lockdownFleetSummary.offline} Offline · ${lockdownFleetSummary.pending} Pending`
+                        : '0 External Scanners (Web/Mobile Paused)'}
+                </strong>
               </div>
               <div className="golden-os-list-row" style={{ cursor: 'default' }}>
                 <span style={{ color: '#696358', fontSize: '0.82rem' }}>Account</span>

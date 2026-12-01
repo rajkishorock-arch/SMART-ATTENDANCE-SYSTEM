@@ -5,7 +5,12 @@ export async function startLivenessChallenge(apiBaseUrl, token) {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!res.ok) throw new Error('Failed to start liveness challenge');
+  if (!res.ok) {
+    const err = new Error('Failed to start liveness challenge');
+    err.status = res.status;
+    err.isServerError = true;
+    throw err;
+  }
   return res.json();
 }
 
@@ -18,7 +23,12 @@ export async function reportLivenessStep(apiBaseUrl, token, challengeId, step, e
     },
     body: JSON.stringify({ challenge_id: challengeId, step, ear_value: earValue }),
   });
-  if (!res.ok) throw new Error('Liveness step failed');
+  if (!res.ok) {
+    const err = new Error('Liveness step failed');
+    err.status = res.status;
+    err.isServerError = true;
+    throw err;
+  }
   return res.json();
 }
 

@@ -148,7 +148,40 @@ export async function initializePushNotifications(token, currentUser, onNotifica
       console.warn('[PushService] PushNotification initialization error:', err);
     }
   } else {
-    // Web / Browser environment fallback
-    console.info('[PushService] Web environment active. Real-time polling & WebSocket active for notifications.');
+    // Web / Browser environment: check browser Notification API status transparently
+    if (typeof window !== 'undefined' && 'Notification' in window) {
+      if (Notification.permission === 'granted') {
+        console.info('[PushService] Browser Notification permission granted (tab/foreground alerts active).');
+      } else {
+        console.info(`[PushService] Web Notification permission is "${Notification.permission}". Open-tab polling/WebSocket active; closed-tab background push requires native Android app or granted browser push.`);
+      }
+    } else {
+      console.info('[PushService] Web environment active. Open-tab polling & WebSocket active for notifications.');
+    }
+  }
+}
+
+export function getWebNotificationDeliveryStatus() {
+  if (isNative) {
+    return { mode: 'native_fcm', label: 'Native Push (FCM)', backgroundGuaranteed: true };
+  }
+  if (typeof window === 'undefined' || !('Notification' in window)) {
+    return { mode: 'open_tab_only', label: 'Open-Tab Only (Browser Push Unsupported)', backgroundGuaranteed: false };
+  }
+  if (Notification.permission === 'granted') {
+    return { mode: 'web_granted', label: 'Browser Alerts Enabled (Open/Background Tab)', backgroundGuaranteed: false };
+  }
+  if (Notification.permission === 'denied') {
+    return { mode: 'web_denied', label: 'Browser Alerts Blocked (Open-Tab Only)', backgroundGuaranteed: false };
+  }
+  return { mode: 'web_default', label: 'Open-Tab Only (Enable Browser Alerts)', backgroundGuaranteed: false };
+}
+
+export async function requestWebNotificationPermission() {
+  if (isNative || typeof window === 'undefined' || !('Notification' in window)) return 'unsupported';
+  try {
+    return await Notification.requestPermission();
+  } catch {
+    return 'denied';
   }
 }

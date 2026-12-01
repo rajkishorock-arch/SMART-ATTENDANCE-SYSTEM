@@ -305,19 +305,31 @@ export default function ClassroomKioskModal({
         } else {
           const result = await reportLivenessStep(apiBaseUrl, token, challenge.challenge_id, step, measurement);
           if (!active) return;
-          if (!result.valid) throw new Error('Please repeat the blink check.');
+          if (!result.valid) {
+            const gestureErr = new Error('Blink not detected clearly. Hold steady and blink naturally.');
+            gestureErr.isGestureError = true;
+            throw gestureErr;
+          }
           stepIndex++;
           if (result.completed && result.liveness_token) {
             challenge = null;
             await submitRecognizeWithToken(result.liveness_token);
           }
         }
-      } catch {
+      } catch (err) {
         if (active) {
           challenge = null;
           setLivenessState('failed');
-          setScanStatus('Blink check could not finish. Hold steady to retry.');
-          retryAt = performance.now() + 1600;
+          const isAuthErr = err?.status === 401 || err?.status === 403;
+          const isNetErr = !err?.isGestureError && (err?.isServerError || err?.name === 'TypeError');
+          if (isAuthErr) {
+            setScanStatus('Session expired — please sign in again.');
+          } else if (isNetErr) {
+            setScanStatus('Server unreachable for blink check. Check internet & retry.');
+          } else {
+            setScanStatus('Blink not detected clearly. Hold steady and blink naturally.');
+          }
+          retryAt = performance.now() + (isNetErr ? 3500 : 1600);
         }
       } finally {
         if (active) {

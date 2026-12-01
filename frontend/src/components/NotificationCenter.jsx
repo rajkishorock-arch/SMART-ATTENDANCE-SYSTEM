@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCircle2, AlertCircle, X, UserCheck } from 'lucide-react';
+import { getWebNotificationDeliveryStatus, requestWebNotificationPermission } from '../services/pushNotificationService';
 
 export default function NotificationCenter({
   open,
@@ -10,6 +11,7 @@ export default function NotificationCenter({
   unreadCount = 0,
 }) {
   const panelRef = useRef(null);
+  const [deliveryStatus, setDeliveryStatus] = useState(() => getWebNotificationDeliveryStatus());
 
   useEffect(() => {
     if (!open) return;
@@ -60,6 +62,43 @@ export default function NotificationCenter({
                 <X size={16} />
               </button>
             </div>
+          </div>
+
+          <div
+            style={{
+              padding: '7px 14px',
+              fontSize: '0.72rem',
+              fontWeight: 600,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '8px',
+              borderBottom: '1px solid rgba(140, 122, 91, 0.16)',
+              color: deliveryStatus.mode === 'native_fcm' || deliveryStatus.mode === 'web_granted' ? '#10b981' : '#b45309',
+            }}
+          >
+            <span>{deliveryStatus.label}</span>
+            {deliveryStatus.mode === 'web_default' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  await requestWebNotificationPermission();
+                  setDeliveryStatus(getWebNotificationDeliveryStatus());
+                }}
+                style={{
+                  padding: '3px 8px',
+                  borderRadius: '6px',
+                  border: '1px solid currentColor',
+                  background: 'transparent',
+                  color: 'inherit',
+                  fontSize: '0.68rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Enable
+              </button>
+            )}
           </div>
 
           <div className="notification-list">
