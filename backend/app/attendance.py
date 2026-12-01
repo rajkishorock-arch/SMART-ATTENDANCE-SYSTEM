@@ -81,8 +81,8 @@ def get_attendance_logs(
     sub_map = {s.id: f"{s.name} ({s.code})" if s.code else s.name for s in inst_subjects}
     student_pics = {
         str(s_id): pic
-        for s_id, pic in db.query(models.Student.id, models.Student.profile_pic).filter(
-            models.Student.institution_id == current_user.institution_id
+        for s_id, pic in db.query(models.StudentModel.id, models.StudentModel.profile_pic).filter(
+            models.StudentModel.institution_id == current_user.institution_id
         ).all()
         if pic and pic != "no"
     }
