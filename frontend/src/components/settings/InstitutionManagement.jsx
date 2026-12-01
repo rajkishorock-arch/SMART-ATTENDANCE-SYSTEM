@@ -10,6 +10,39 @@ const getInitials = (name) => {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 };
 
+function InstitutionAvatar({ inst, size }) {
+  const [imgError, setImgError] = useState(false);
+  const logoUrl = String(inst?.logo_url || '').trim();
+
+  useEffect(() => {
+    setImgError(false);
+  }, [logoUrl]);
+
+  return (
+    <div
+      className="golden-os-avatar"
+      style={{
+        ...(size ? { width: `${size}px`, height: `${size}px` } : {}),
+        background: logoUrl && !imgError ? '#ffffff' : (inst?.primary_color || '#765729'),
+        color: '#ffffff',
+        borderColor: 'rgba(255,255,255,0.4)',
+        overflow: 'hidden',
+      }}
+    >
+      {logoUrl && !imgError ? (
+        <img
+          src={logoUrl}
+          alt={inst?.name || 'Institution Logo'}
+          onError={() => setImgError(true)}
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      ) : (
+        getInitials(inst?.name)
+      )}
+    </div>
+  );
+}
+
 export default function InstitutionManagement({
   token,
   isDemoMode,
@@ -491,18 +524,7 @@ export default function InstitutionManagement({
           {/* Hero Card */}
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-              <div
-                className="golden-os-avatar"
-                style={{
-                  width: '46px',
-                  height: '46px',
-                  background: selectedInst.primary_color || '#765729',
-                  color: '#ffffff',
-                  borderColor: 'rgba(255,255,255,0.4)',
-                }}
-              >
-                {getInitials(selectedInst.name)}
-              </div>
+              <InstitutionAvatar inst={selectedInst} size={46} />
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#2b2112', overflowWrap: 'anywhere' }}>
                   {selectedInst.name}
@@ -711,16 +733,7 @@ export default function InstitutionManagement({
               onClick={() => openDetailPage(inst)}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                <div
-                  className="golden-os-avatar"
-                  style={{
-                    background: inst.primary_color || '#765729',
-                    color: '#ffffff',
-                    borderColor: 'rgba(255,255,255,0.35)',
-                  }}
-                >
-                  {getInitials(inst.name)}
-                </div>
+                <InstitutionAvatar inst={inst} />
                 <span style={{ fontSize: '0.94rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {inst.name}
                 </span>
