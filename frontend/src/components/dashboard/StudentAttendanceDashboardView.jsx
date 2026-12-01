@@ -911,7 +911,7 @@ export default function StudentAttendanceDashboardView({
                 navigateStudentRoute({ section: 'virtual-id' });
               }
             }}
-            className="hover-elevate active-haptic"
+            className="hover-elevate active-haptic student-id-pass-card"
             style={{
               borderRadius: '18px',
               border: '1.5px solid #d9c496',
@@ -1069,7 +1069,7 @@ export default function StudentAttendanceDashboardView({
                       }
                       navigateStudentRoute({ section: sec.id });
                     }}
-                    className="hover-elevate active-haptic"
+                    className="hover-elevate active-haptic student-id-pass-card"
                     style={{
                       background: '#ffffff',
                       border: '1px solid #e4dfd5',

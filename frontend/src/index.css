@@ -11003,3 +11003,35 @@ html.dark-mode .auth-roll-check-pill.is-checking {
   border-color: rgba(245, 158, 11, 0.35) !important;
   color: #fcd34d !important;
 }
+
+/* ============================================================================
+   STUDENT DASHBOARD & VIRTUAL ID PASS (Dark Mode Polish)
+   ============================================================================ */
+html.dark-mode .student-today-view > .golden-os-fields-2 > div,
+html.dark-mode .student-today-view > div:not(.golden-os-fields-2),
+html.dark-mode .student-id-pass-card {
+  background: #17171c !important;
+  background-image: none !important;
+  border-color: #2b2b34 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .student-today-view > .golden-os-fields-2 > div span,
+html.dark-mode .student-today-view > .golden-os-fields-2 > div div,
+html.dark-mode .student-today-view > div:not(.golden-os-fields-2) strong,
+html.dark-mode .student-today-view > div:not(.golden-os-fields-2) div,
+html.dark-mode .student-id-pass-card > div:last-child,
+html.dark-mode .student-id-pass-card > div:last-child div {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .student-today-view .golden-os-inset-card {
+  background: #121217 !important;
+  border-color: #27272f !important;
+  color: #a1a1aa !important;
+}
+html.dark-mode .student-id-pass-card > div:last-child > div:first-child {
+  background: #22222a !important;
+  border-color: #3a3a46 !important;
+  color: #e8c374 !important;
+  box-shadow: none !important;
+}

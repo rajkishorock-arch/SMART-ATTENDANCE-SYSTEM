@@ -23,11 +23,19 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
   const lastScanTimeRef = React.useRef(0);
   const requestRef = React.useRef(null);
   const cooldownTimerRef = React.useRef(null);
+  const barcodeDetectorRef = React.useRef(null);
 
   React.useEffect(() => {
     let active = true;
+    if (typeof window !== 'undefined' && typeof window.BarcodeDetector === 'function') {
+      try {
+        barcodeDetectorRef.current = new window.BarcodeDetector({ formats: ['qr_code'] });
+      } catch {
+        barcodeDetectorRef.current = null;
+      }
+    }
     import('jsqr').then(module => { if (active) decoder.current = module.default; })
-      .catch(() => { if (active) setErrorMsg('Scanner could not load. Close and reopen it.'); });
+      .catch(() => { if (active && !barcodeDetectorRef.current) setErrorMsg('Scanner could not load. Close and reopen it.'); });
     return () => { active = false; };
   }, []);
 
@@ -40,7 +48,7 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
       try {
         stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: {
           ...(activeDeviceId ? { deviceId: { exact: activeDeviceId } } : { facingMode: { ideal: 'environment' } }),
-          width: { ideal: 1280 }, height: { ideal: 720 }
+          width: { ideal: 1920 }, height: { ideal: 1080 }
         } });
         if (!active) { stream.getTracks().forEach(track => track.stop()); return; }
         streamRef.current = stream;
@@ -120,46 +128,93 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
     }
   }, [period, geofenceEnabled, token, API_BASE_URL, selectedSubjectId, playCyberSound, onStudentCheckedIn, addDiagnosticLog, startCooldown]);
 
-  // Frame decoding loop
+  // Frame decoding loop: Native BarcodeDetector first, then high-res Center ROI + Full-Frame jsQR
   React.useEffect(() => {
-    const tick = (time) => {
-      if (!isProcessingRef.current && decoder.current && videoRef.current?.videoWidth && videoRef.current.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+    let active = true;
+    let detecting = false;
+
+    const tick = async (time) => {
+      if (!active) return;
+      if (
+        !isProcessingRef.current &&
+        !detecting &&
+        (barcodeDetectorRef.current || decoder.current) &&
+        videoRef.current?.videoWidth &&
+        videoRef.current.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA
+      ) {
         if (time - lastScanTimeRef.current >= 90) {
           lastScanTimeRef.current = time;
-          const video = videoRef.current;
-          const canvas = canvasRef.current;
-          if (canvas) {
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          detecting = true;
+          try {
+            const video = videoRef.current;
+            let detectedValue = null;
 
-            // OPTIMIZED: Capture full viewport with correct aspect ratio instead of distorting to square crop box
-            const targetWidth = Math.min(960, video.videoWidth);
-            const scale = targetWidth / video.videoWidth;
-            const targetHeight = Math.round(video.videoHeight * scale);
-
-            if (canvas.width !== targetWidth) canvas.width = targetWidth;
-            if (canvas.height !== targetHeight) canvas.height = targetHeight;
-
-            ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
-            const imageData = ctx.getImageData(0, 0, targetWidth, targetHeight);
-
-            if (decoder.current) {
-              const code = decoder.current(imageData.data, imageData.width, imageData.height, {
-                inversionAttempts: "dontInvert",
-              });
-              if (code && code.data && !isProcessingRef.current) {
-                isProcessingRef.current = true;
-                setIsProcessing(true);
-                handleQrScanned(code.data);
+            // 1. Hardware-accelerated native BarcodeDetector (best for dense/screen-moiré QR codes)
+            if (barcodeDetectorRef.current) {
+              try {
+                const barcodes = await barcodeDetectorRef.current.detect(video);
+                if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+                  detectedValue = barcodes[0].rawValue;
+                }
+              } catch {
+                // fallback to jsQR below
               }
             }
+
+            // 2. High-res Center-Crop ROI + Full-Frame jsQR fallback
+            if (!detectedValue && decoder.current && canvasRef.current) {
+              const canvas = canvasRef.current;
+              const ctx = canvas.getContext('2d', { willReadFrequently: true });
+              const vw = video.videoWidth;
+              const vh = video.videoHeight;
+
+              // Center 68% square ROI matching the golden guide frame
+              const cropSize = Math.round(Math.min(vw, vh) * 0.68);
+              const sx = Math.round((vw - cropSize) / 2);
+              const sy = Math.round((vh - cropSize) / 2);
+              const roiTarget = Math.min(720, cropSize);
+
+              if (canvas.width !== roiTarget) canvas.width = roiTarget;
+              if (canvas.height !== roiTarget) canvas.height = roiTarget;
+              ctx.drawImage(video, sx, sy, cropSize, cropSize, 0, 0, roiTarget, roiTarget);
+              const roiData = ctx.getImageData(0, 0, roiTarget, roiTarget);
+              const roiCode = decoder.current(roiData.data, roiData.width, roiData.height, {
+                inversionAttempts: 'attemptBoth',
+              });
+              if (roiCode?.data) {
+                detectedValue = roiCode.data;
+              } else {
+                const targetWidth = Math.min(1080, vw);
+                const targetHeight = Math.round(vh * (targetWidth / vw));
+                if (canvas.width !== targetWidth) canvas.width = targetWidth;
+                if (canvas.height !== targetHeight) canvas.height = targetHeight;
+                ctx.drawImage(video, 0, 0, targetWidth, targetHeight);
+                const fullData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+                const fullCode = decoder.current(fullData.data, fullData.width, fullData.height, {
+                  inversionAttempts: 'attemptBoth',
+                });
+                if (fullCode?.data) detectedValue = fullCode.data;
+              }
+            }
+
+            if (detectedValue && active && !isProcessingRef.current) {
+              isProcessingRef.current = true;
+              setIsProcessing(true);
+              handleQrScanned(detectedValue);
+            }
+          } finally {
+            detecting = false;
           }
         }
       }
-      requestRef.current = requestAnimationFrame(tick);
+      if (active) requestRef.current = requestAnimationFrame(tick);
     };
 
     requestRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(requestRef.current);
+    return () => {
+      active = false;
+      cancelAnimationFrame(requestRef.current);
+    };
   }, [handleQrScanned]);
 
   React.useEffect(() => {
