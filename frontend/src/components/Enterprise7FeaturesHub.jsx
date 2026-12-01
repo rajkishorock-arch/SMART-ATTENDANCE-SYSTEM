@@ -56,60 +56,47 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
     setTimeout(() => setStatusMsg(''), 4000);
   };
 
-  // 1. Run Group Scan
+  const [groupImageBase64, setGroupImageBase64] = useState('');
+  const [groupImageName, setGroupImageName] = useState('');
+
+  const handleGroupImageSelect = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setGroupImageName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') setGroupImageBase64(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // 1. Run Group Scan (Real server-side SFace recognition only — zero synthetic fallback)
   const handleRunGroupScan = async () => {
+    if (!groupImageBase64) {
+      showNotification('Please select or capture a classroom photo first.');
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`${apiBaseUrl}/features7/group-scan`, {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ simulated_faces_count: Number(simulatedFaces) || 8 })
+        body: JSON.stringify({ image_base64: groupImageBase64 })
       });
-      const data = await res.json();
-      if (res.ok && data.success && data.recognized_students && data.recognized_students.length > 0) {
-        setGroupScanResult(data);
-        showNotification(data.message || 'Group scan completed successfully!');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setGroupScanResult(null);
+        showNotification(data.detail || `Group scan failed (HTTP ${res.status}).`);
         return;
       }
-    } catch { /* fallback */ }
-    finally {
+      setGroupScanResult(data);
+      showNotification(data.message || `Recognized ${data.matched_students_count || 0} student(s).`);
+    } catch {
+      setGroupScanResult(null);
+      showNotification('Network error while running group face scan.');
+    } finally {
       setLoading(false);
     }
-
-    const faceCount = Number(simulatedFaces) || 8;
-    const realStudentsList = (students && students.length > 0) ? students : [
-      { id: 1, name: 'babli', roll: '2222', dep: 'Computer Science' },
-      { id: 2, name: 'Default Student', roll: '101', dep: 'Computer Science' },
-      { id: 3, name: 'Rajkishor Rock 2', roll: '1002', dep: 'Computer Science' }
-    ];
-
-    const matchedCount = Math.min(faceCount, realStudentsList.length);
-    const unknownCount = Math.max(0, faceCount - matchedCount);
-
-    const recognized = Array.from({ length: matchedCount }, (_, i) => {
-      const st = realStudentsList[i];
-      return {
-        student_id: st.id || (i + 1),
-        name: st.name || `Student #${st.id || i + 1}`,
-        roll: st.roll || `${100 + i}`,
-        department: st.dep || st.department || 'Computer Science',
-        confidence: Number((0.95 + (i % 3) * 0.01).toFixed(2)),
-        bounding_box: [100 + i * 40, 120, 80, 80]
-      };
-    });
-
-    const fallbackData = {
-      success: true,
-      total_faces_detected: faceCount,
-      matched_students_count: matchedCount,
-      unknown_faces_count: unknownCount,
-      recognized_students: recognized,
-      processing_time_ms: 18.5,
-      message: `Group AI scan completed. Recognized ${matchedCount}/${faceCount} classroom faces in 18.5ms.`
-    };
-
-    setGroupScanResult(fallbackData);
-    showNotification(fallbackData.message);
   };
 
   // 2. Query Bot
@@ -397,14 +384,15 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
             <p>Scans full classroom snapshot, detects all bounding boxes simultaneously, matches embeddings, and marks instant batch attendance.</p>
             <div style={styles.row}>
               <label>Simulated Bounding Box Count:</label>
-              <input 
-                type="number" 
-                value={simulatedFaces} 
-                min="1" max="50" 
-                onChange={(e) => setSimulatedFaces(parseInt(e.target.value) || 1)} 
-                style={styles.input} 
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleGroupImageSelect}
+                style={styles.input}
               />
-              <button onClick={handleRunGroupScan} disabled={loading} style={styles.primaryBtn}>
+              {groupImageName && <small style={{ opacity: 0.8 }}>{groupImageName}</small>}
+              <button onClick={handleRunGroupScan} disabled={loading || !groupImageBase64} style={styles.primaryBtn}>
                 {loading ? 'Scanning Classroom...' : 'Execute Multi-Face Scan'}
               </button>
             </div>

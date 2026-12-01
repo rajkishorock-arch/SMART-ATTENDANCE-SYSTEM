@@ -48,6 +48,20 @@ export default function ManualAttendanceRegisterView({
 }) {
   const [expandedNoteIds, setExpandedNoteIds] = useState({});
 
+  const saveState = (() => {
+    const msg = (manualFeedback || '').trim();
+    if (!msg) return 'draft';
+    const m = msg.match(/^Saved\s+(\d+)\s+of\s+(\d+)\s+attendance\s+records/i);
+    if (m) {
+      const savedCount = parseInt(m[1], 10);
+      const totalCount = parseInt(m[2], 10);
+      if (savedCount === 0) return 'failed';
+      if (savedCount < totalCount) return 'partial';
+      return 'saved';
+    }
+    return 'failed';
+  })();
+
   const activeManualSubId = manualSubjectId || (userRole === 'teacher' && subjects.length === 1 ? String(subjects[0].id) : '');
   const selectedSubject = subjects.find(sub => String(sub.id) === String(activeManualSubId));
   const subjectDept = selectedSubject ? selectedSubject.department : '';
@@ -146,9 +160,9 @@ export default function ManualAttendanceRegisterView({
           {manualFeedback && (
             <div
               role="status"
-              className={`feedback-banner ${manualFeedback.toLowerCase().includes('saved') ? 'success' : 'error'}`}
+              className={`feedback-banner ${saveState === 'saved' ? 'success' : 'error'}`}
             >
-              {manualFeedback.toLowerCase().includes('saved') ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
+              {saveState === 'saved' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
               <span>{manualFeedback}</span>
             </div>
           )}
@@ -285,14 +299,20 @@ export default function ManualAttendanceRegisterView({
               </span>
               <span
                 style={{
-                  color: manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#047857' : '#92400e',
-                  background: manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#ecfdf5' : '#fffbeb',
-                  border: `1px solid ${manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#a7f3d0' : '#fde68a'}`,
+                  color: saveState === 'saved' ? '#047857' : saveState === 'failed' ? '#dc2626' : '#92400e',
+                  background: saveState === 'saved' ? '#ecfdf5' : saveState === 'failed' ? '#fef2f2' : '#fffbeb',
+                  border: `1px solid ${saveState === 'saved' ? '#a7f3d0' : saveState === 'failed' ? '#fecaca' : '#fde68a'}`,
                   padding: '3px 10px',
                   borderRadius: '999px',
                 }}
               >
-                {manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '✓ Saved on Server' : 'Unsaved Draft'}
+                {saveState === 'saved'
+                  ? '✓ Saved on Server'
+                  : saveState === 'partial'
+                    ? '⚠ Partially Saved'
+                    : saveState === 'failed'
+                      ? '✗ Not Saved (Draft)'
+                      : 'Unsaved Draft'}
               </span>
             </div>
 
