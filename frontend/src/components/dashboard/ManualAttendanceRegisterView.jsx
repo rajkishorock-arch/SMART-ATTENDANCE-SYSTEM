@@ -278,6 +278,17 @@ export default function ManualAttendanceRegisterView({
               <span style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', padding: '3px 10px', borderRadius: '999px' }}>
                 {tallies.absent} Absent
               </span>
+              <span
+                style={{
+                  color: manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#047857' : '#92400e',
+                  background: manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#ecfdf5' : '#fffbeb',
+                  border: `1px solid ${manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '#a7f3d0' : '#fde68a'}`,
+                  padding: '3px 10px',
+                  borderRadius: '999px',
+                }}
+              >
+                {manualFeedback && manualFeedback.toLowerCase().includes('saved') ? '✓ Saved on Server' : 'Unsaved Draft'}
+              </span>
             </div>
 
             {deptStudents.length > 0 && (

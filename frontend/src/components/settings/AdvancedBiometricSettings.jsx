@@ -181,8 +181,8 @@ export default function AdvancedBiometricSettings({
                 </div>
                 <div style={{ fontSize: '0.76rem', color: '#696358' }}>
                   {livenessBypass
-                    ? 'Instant scan without blink wait'
-                    : 'Requires blink to block photo spoofs'}
+                    ? 'Bypassed (No blink check — reduced security)'
+                    : 'Required (Blink to block photo spoofs)'}
                 </div>
               </div>
               <button
@@ -330,7 +330,7 @@ export default function AdvancedBiometricSettings({
                 padding: '3px 9px',
                 borderRadius: '999px'
               }}>
-                {biometricConfidenceFilterEnabled ? `${(biometricMatchThreshold * 100).toFixed(0)}%` : 'Off'}
+                {biometricConfidenceFilterEnabled ? `Strict (${(biometricMatchThreshold * 100).toFixed(0)}%)` : 'Standard Floor (42%)'}
               </span>
               <ChevronRight size={16} color="#9e9689" />
             </button>
@@ -355,7 +355,7 @@ export default function AdvancedBiometricSettings({
                 padding: '3px 9px',
                 borderRadius: '999px'
               }}>
-                {livenessBypass ? 'Instant' : `${antiSpoofingThreshold.toFixed(2)} EAR`}
+                {livenessBypass ? 'Bypassed (No Blink)' : `Required (${antiSpoofingThreshold.toFixed(2)} EAR)`}
               </span>
               <ChevronRight size={16} color="#9e9689" />
             </button>

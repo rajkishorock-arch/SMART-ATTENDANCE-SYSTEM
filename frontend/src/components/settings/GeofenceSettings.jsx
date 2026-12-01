@@ -432,6 +432,28 @@ export default function GeofenceSettings({
     <div className="golden-os-page-bottom-safe">
       <div className="golden-os-window">
         <div className="golden-os-body">
+          {!settingsGeoEnabled && !settingsIpEnabled && (
+            <div
+              role="status"
+              style={{
+                marginBottom: '12px',
+                padding: '10px 12px',
+                borderRadius: '12px',
+                background: '#fffbeb',
+                border: '1px solid #fde68a',
+                color: '#92400e',
+                fontSize: '0.78rem',
+                fontWeight: 700,
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <AlertTriangle size={16} style={{ flexShrink: 0, color: '#d97706' }} />
+              <span>Location &amp; Wi-Fi restrictions are Off — check-in is currently allowed from any network or location.</span>
+            </div>
+          )}
+
           <div className="golden-os-list-shell">
             <button
               type="button"

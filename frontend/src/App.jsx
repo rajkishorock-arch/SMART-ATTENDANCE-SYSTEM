@@ -2602,6 +2602,11 @@ export default function App() {
     setActiveTab(open ? 'manual-register' : manualReturnTab.current);
   };
   const [manualSubjectId, setManualSubjectId] = useState('');
+  useEffect(() => {
+    if (isManualAttendanceOpen && selectedSubjectId) {
+      setManualSubjectId(String(selectedSubjectId));
+    }
+  }, [isManualAttendanceOpen, selectedSubjectId]);
   const [manualDate, setManualDate] = useState(getLocalDateString());
   const [manualPeriod, setManualPeriod] = useState('Period 1');
   const [manualAttendanceData, setManualAttendanceData] = useState({}); // student_id -> { status: 'Present', remarks: '' }
@@ -3758,7 +3763,7 @@ export default function App() {
       playCyberSound('error');
       return;
     }
-    const targetSubjectId = manualSubjectId || (subjects && subjects.length > 0 ? String(subjects[0].id) : '');
+    const targetSubjectId = manualSubjectId || selectedSubjectId || (subjects && subjects.length > 0 ? String(subjects[0].id) : '');
     const parsedSubjectId = parseInt(targetSubjectId, 10);
     if (!targetSubjectId || Number.isNaN(parsedSubjectId)) {
       alert('Please select a subject before submitting manual attendance.');
@@ -11132,6 +11137,7 @@ export default function App() {
                 syncTeacherSubjectContext(val);
               } else {
                 setSelectedSubjectId(val);
+                if (val) setManualSubjectId(String(val));
               }
             }}
             lockdownActive={lockdownActive}
