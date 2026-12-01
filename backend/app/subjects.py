@@ -65,6 +65,7 @@ def _serialize_schedule(db: Session, sc: models.Schedule, institution_id: int) -
         "subject_code": subj_code,
         "teacher_name": teacher.name if teacher else None,
         "department": sub.department if sub else None,
+        "semester": getattr(sub, "semester", None) if sub else None,
     }
 
 
@@ -198,9 +199,16 @@ def read_subjects(
         })
 
     res = []
+    student_sem_tok = crud._normalize_semester_token(getattr(student, "semester", None)) if role == "student" and student else ""
     for s in db_subjects:
-        if role == "student" and student.dep and (not s.department or not crud.departments_match(db, institution_id, s.department, student.dep)):
-            continue
+        if role == "student":
+            if student.dep and (not s.department or not crud.departments_match(db, institution_id, s.department, student.dep)):
+                continue
+            subj_sem_tok = crud._normalize_semester_token(getattr(s, "semester", None))
+            if student_sem_tok and subj_sem_tok and subj_sem_tok != student_sem_tok:
+                continue
+            if student_sem_tok and not subj_sem_tok:
+                continue
         assigned_list = list(tsa_by_sub.get(s.id, []))
         if s.teacher_id and not any(a["teacher_id"] == s.teacher_id for a in assigned_list):
             assigned_list.insert(0, {
@@ -489,13 +497,28 @@ def read_schedules(
         )
     schedules = crud.get_schedules(db, institution_id=identity.institution_id)
     dep_aliases = _student_department_aliases(db, identity.institution_id, identity.department) if role == "student" else set()
+    student_sem_tok = ""
+    if role == "student":
+        st_rec = db.query(models.StudentModel).filter(
+            models.StudentModel.email == identity.email,
+            models.StudentModel.institution_id == identity.institution_id,
+        ).first()
+        if st_rec:
+            student_sem_tok = crud._normalize_semester_token(getattr(st_rec, "semester", None))
+            if not dep_aliases and st_rec.dep:
+                dep_aliases = _student_department_aliases(db, identity.institution_id, st_rec.dep)
     res = []
     for sc in schedules:
         item = _serialize_schedule(db, sc, identity.institution_id)
-        if role == "student" and item["slot_type"] != "recess" and dep_aliases:
-            item_dep = (item.get("department") or "").strip().casefold()
-            if item_dep and item_dep not in dep_aliases:
-                continue
+        if role == "student" and item["slot_type"] != "recess":
+            if dep_aliases:
+                item_dep = (item.get("department") or "").strip().casefold()
+                if not item_dep or item_dep not in dep_aliases:
+                    continue
+            if student_sem_tok:
+                item_sem_tok = crud._normalize_semester_token(item.get("semester"))
+                if not item_sem_tok or item_sem_tok != student_sem_tok:
+                    continue
         res.append(item)
     res.sort(key=lambda r: (DAY_ORDER.get(r["day_of_week"], 99), r["start_time"], r["end_time"]))
     return res

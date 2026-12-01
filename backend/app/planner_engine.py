@@ -15,17 +15,22 @@ router = APIRouter()
 
 
 def _get_student_branch_subjects(db: Session, institution_id: int, student: models.StudentModel):
-    """Returns registered subjects matching the student's branch/department (if configured)."""
+    """Returns registered subjects strictly matching the student's (branch, semester)."""
     all_inst_subjects = db.query(models.Subject).filter(
         models.Subject.institution_id == institution_id
     ).all()
     if student.dep:
-        matched = [
-            s for s in all_inst_subjects
-            if s.department and crud.departments_match(db, institution_id, s.department, student.dep)
-        ]
-        if matched:
-            return matched, True
+        student_sem_tok = crud._normalize_semester_token(getattr(student, "semester", None))
+        matched = []
+        for s in all_inst_subjects:
+            if not (s.department and crud.departments_match(db, institution_id, s.department, student.dep)):
+                continue
+            if student_sem_tok:
+                subj_sem_tok = crud._normalize_semester_token(getattr(s, "semester", None))
+                if not subj_sem_tok or subj_sem_tok != student_sem_tok:
+                    continue
+            matched.append(s)
+        return matched, True
     return all_inst_subjects, False
 
 

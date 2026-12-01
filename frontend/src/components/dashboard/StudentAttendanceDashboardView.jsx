@@ -574,7 +574,37 @@ export default function StudentAttendanceDashboardView({
   const { playCyberSound } = useUI();
 
   const safeStudentLogs = Array.isArray(studentLogs) ? studentLogs : [];
-  const safeSubjects = Array.isArray(subjects) ? subjects : [];
+  const rawSubjects = Array.isArray(subjects) ? subjects : [];
+  const studentDep = String(currentUser?.details?.dep || currentUser?.dep || '').trim().toLowerCase();
+  const studentSemRaw = String(currentUser?.details?.semester || currentUser?.semester || '').trim();
+  const normSemToken = (val) => {
+    const raw = String(val || '').trim().toLowerCase();
+    const m = raw.match(/(\d+)/);
+    return m ? m[1] : raw;
+  };
+  const studentSemTok = normSemToken(studentSemRaw);
+  const hasStudentAcademicScope = Boolean(studentDep || studentSemTok);
+
+  const safeSubjects = React.useMemo(() => {
+    if (!hasStudentAcademicScope) return rawSubjects;
+    return rawSubjects.filter(s => {
+      if (!s) return false;
+      if (studentDep) {
+        const subDep = String(s.department || '').trim().toLowerCase();
+        if (!subDep || (subDep !== studentDep && !subDep.includes(studentDep) && !studentDep.includes(subDep))) {
+          return false;
+        }
+      }
+      if (studentSemTok) {
+        const subSemTok = normSemToken(s.semester);
+        if (!subSemTok || subSemTok !== studentSemTok) {
+          return false;
+        }
+      }
+      return true;
+    });
+  }, [rawSubjects, hasStudentAcademicScope, studentDep, studentSemTok]);
+
   const safeLeaveRequests = Array.isArray(studentLeaveRequests) ? studentLeaveRequests : [];
 
   const [localDisputes, setLocalDisputes] = React.useState([]);
@@ -678,25 +708,44 @@ export default function StudentAttendanceDashboardView({
   );
 
   const scopedStudentLogs = React.useMemo(() => {
-    if (safeSubjects.length === 0) return safeStudentLogs;
+    if (safeSubjects.length === 0) return hasStudentAcademicScope ? [] : safeStudentLogs;
     return safeStudentLogs.filter(log => {
       if (!log) return false;
       const sid = log.subject_id != null ? String(log.subject_id) : '';
       const scode = String(log.subject_code || '').trim().toUpperCase();
       return (sid && allowedSubjectIds.has(sid)) || (scode && allowedSubjectCodes.has(scode));
     });
-  }, [safeStudentLogs, safeSubjects.length, allowedSubjectIds, allowedSubjectCodes]);
+  }, [safeStudentLogs, safeSubjects.length, hasStudentAcademicScope, allowedSubjectIds, allowedSubjectCodes]);
+
+  const scopedSchedules = React.useMemo(() => {
+    const raw = Array.isArray(schedules) ? schedules : [];
+    if (!hasStudentAcademicScope) return raw;
+    return raw.filter(sc => {
+      if (!sc) return false;
+      if ((sc.slot_type || '').toLowerCase() === 'recess') return true;
+      if (sc.subject_id != null && allowedSubjectIds.has(String(sc.subject_id))) return true;
+      if (safeSubjects.length === 0) return false;
+      if (studentDep) {
+        const scDep = String(sc.department || '').trim().toLowerCase();
+        if (!scDep || (scDep !== studentDep && !scDep.includes(studentDep) && !studentDep.includes(scDep))) return false;
+      }
+      if (studentSemTok && sc.semester) {
+        if (normSemToken(sc.semester) !== studentSemTok) return false;
+      }
+      return true;
+    });
+  }, [schedules, hasStudentAcademicScope, allowedSubjectIds, safeSubjects.length, studentDep, studentSemTok]);
 
   const scopedBlueprintData = React.useMemo(() => {
     const raw = Array.isArray(blueprintData) ? blueprintData : [];
-    if (safeSubjects.length === 0) return raw;
+    if (safeSubjects.length === 0) return hasStudentAcademicScope ? [] : raw;
     return raw.filter(b => {
       if (!b) return false;
       const sid = b.subject_id != null ? String(b.subject_id) : '';
       const scode = String(b.subject_code || '').trim().toUpperCase();
       return (sid && allowedSubjectIds.has(sid)) || (scode && allowedSubjectCodes.has(scode));
     });
-  }, [blueprintData, safeSubjects.length, allowedSubjectIds, allowedSubjectCodes]);
+  }, [blueprintData, safeSubjects.length, hasStudentAcademicScope, allowedSubjectIds, allowedSubjectCodes]);
 
   const hasDirectStats = studentSubjectStats && (Array.isArray(studentSubjectStats) ? studentSubjectStats.length > 0 : Object.keys(studentSubjectStats).length > 0);
   let displayStats = null;
@@ -704,7 +753,7 @@ export default function StudentAttendanceDashboardView({
     const rawList = Array.isArray(studentSubjectStats) ? studentSubjectStats : Object.values(studentSubjectStats);
     const filtered = safeSubjects.length > 0
       ? rawList.filter(s => s && (allowedSubjectIds.has(String(s.subject_id || s.id)) || safeSubjects.some(sub => sub.code && sub.code === s.subjectCode)))
-      : rawList;
+      : (hasStudentAcademicScope ? [] : rawList);
     if (filtered.length > 0) displayStats = filtered;
   }
 
@@ -1262,7 +1311,7 @@ export default function StudentAttendanceDashboardView({
       {/* ===== 12. DEDICATED SECTION: STUDENT 7-DAY CLASS TIMETABLE ===== */}
       {activeSection === 'timetable' && (
         <StudentTimetablePanel
-          schedules={Array.isArray(schedules) ? schedules : []}
+          schedules={scopedSchedules}
           subjects={safeSubjects}
           allowSundayAttendance={allowSundayAttendance}
           playCyberSound={playCyberSound}
