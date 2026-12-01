@@ -4525,7 +4525,9 @@ export default function App() {
 
   const toggleAttendanceCameraFacing = async () => {
     playCyberSound('click');
-    const newFacingMode = attendanceFacingMode === 'user' ? 'environment' : 'user';
+    const currentFacing = attendanceFacingModeRef.current || attendanceFacingMode || 'user';
+    const newFacingMode = currentFacing === 'user' ? 'environment' : 'user';
+    attendanceFacingModeRef.current = newFacingMode;
     setAttendanceFacingMode(newFacingMode);
     addDiagnosticLog(`Switching attendance camera feed to: ${newFacingMode}`);
 
@@ -4547,23 +4549,18 @@ export default function App() {
 
       try {
         const stream = await openCameraStream(cameraScanSettings.preset || 'turbo', newFacingMode);
+        attendanceStreamRef.current = stream;
         if (attendanceVideoRef.current) {
           attendanceVideoRef.current.srcObject = stream;
           attendanceVideoRef.current.setAttribute('playsinline', 'true');
+          attendanceVideoRef.current.setAttribute('autoplay', 'true');
           attendanceVideoRef.current.muted = true;
           const shouldMirror = newFacingMode === 'user' && cameraScanSettings.mirrorPreview !== false;
-          if (shouldMirror) {
-            attendanceVideoRef.current.style.transform = 'scaleX(-1)';
-          } else {
-            attendanceVideoRef.current.style.transform = 'none';
-          }
-          try {
-            await attendanceVideoRef.current.play();
-          } catch (playErr) {
+          attendanceVideoRef.current.style.transform = shouldMirror ? 'scaleX(-1)' : 'none';
+          attendanceVideoRef.current.play().catch((playErr) => {
             console.warn('Camera play() deferred:', playErr);
-          }
+          });
         }
-        attendanceStreamRef.current = stream;
         handleScannerBootComplete();
       } catch (err) {
         setScannerBootActive(false);
@@ -4579,7 +4576,7 @@ export default function App() {
    const triggerFaceRecognition = async () => {
     const isExternal = cameraScanSettings?.cameraSource === 'external';
     const video = isExternal ? attendanceImageRef.current : attendanceVideoRef.current;
-    if (!video || recognitionBusyRef.current || policySaving.current) return;
+    if (!video || recognitionBusyRef.current) return;
     if (!isDemoMode && !livenessBypassRef.current && !livenessTokenRef.current) return;
     if (!lastLandmarksRef.current?.length && !lastFaceDetectedRef.current) {
       setScanStatus('No face detected — look at camera');
@@ -4600,7 +4597,7 @@ export default function App() {
       setLivenessMessage('Camera frame unavailable. Hold steady and retry.');
       return;
     }
-    if (recognitionBusyRef.current || policySaving.current ||
+    if (recognitionBusyRef.current ||
         (!isDemoMode && !livenessBypassRef.current && !livenessTokenRef.current)) return;
     recognitionBusyRef.current = true;
     let matchSuccess = false;
@@ -5757,6 +5754,7 @@ export default function App() {
     let closedEar = null;
     let previousFrame = 0;
     let faceLostAt = null;
+    let baselineOpenEar = 0.27;
     const resetGesture = () => {
       openFrames = 0;
       closedAt = null;
@@ -5853,26 +5851,30 @@ export default function App() {
             previousFrame = now;
             return;
           }
-          if (!Number.isFinite(leftEAR) || !Number.isFinite(rightEAR) || (previousFrame > 0 && now - previousFrame > 900)) resetGesture();
+          if (!Number.isFinite(leftEAR) || !Number.isFinite(rightEAR) || (previousFrame > 0 && now - previousFrame > 1200)) resetGesture();
           previousFrame = now;
           if (!challenge && !isDemoMode) {
-            setLivenessMessage('Preparing blink check. Keep your eyes open.');
+            setLivenessMessage('Preparing blink check...');
             advance();
             return;
           }
+          const avgEar = (leftEAR + rightEAR) / 2;
           const step = challenge?.sequence_labels[stepIndex] || 'blink';
           const effectiveThreshold = Number.isFinite(antiSpoofingThresholdRef.current) ? antiSpoofingThresholdRef.current : 0.20;
-          const openThreshold = Math.max(effectiveThreshold + 0.03, 0.22);
-          const closeThreshold = Math.min(Math.max(effectiveThreshold, 0.19), 0.23);
-          const open = Math.min(leftEAR, rightEAR) >= openThreshold;
-          const closed = Math.max(leftEAR, rightEAR) <= closeThreshold;
-          if (closedAt !== null && now - closedAt > 900) resetGesture();
+          const openThreshold = Math.max(0.19, Math.min(0.24, baselineOpenEar * 0.85));
+          const closeThreshold = Math.max(effectiveThreshold, Math.min(0.225, baselineOpenEar * 0.78));
+          const open = avgEar >= openThreshold;
+          const closed = avgEar <= closeThreshold;
+          if (open && closedAt === null) {
+            baselineOpenEar = baselineOpenEar * 0.85 + avgEar * 0.15;
+          }
+          if (closedAt !== null && now - closedAt > 1200) resetGesture();
           if (open && closedAt !== null) {
             const elapsed = now - closedAt;
             const measurement = closedEar;
             resetGesture();
             setEyeState('open');
-            if (elapsed > 0 && elapsed <= 900 && step === 'blink') {
+            if (elapsed > 0 && elapsed <= 1200 && step === 'blink') {
               if (!isDemoMode) advance('blink', measurement);
               else {
                 livenessStatusRef.current = 'verified';
@@ -5881,13 +5883,13 @@ export default function App() {
               }
             }
           } else if (open) {
-            openFrames++;
-            if (openFrames >= 2 && step === 'open') {
-              advance('open', Math.min(leftEAR, rightEAR));
+            openFrames = Math.min(openFrames + 1, 6);
+            if (openFrames >= 1 && step === 'open') {
+              advance('open', avgEar);
             }
-          } else if (closed && openFrames >= 2 && closedAt === null) {
+          } else if (closed && openFrames >= 1 && closedAt === null) {
             closedAt = now;
-            closedEar = Math.max(leftEAR, rightEAR);
+            closedEar = avgEar;
             eyeStateRef.current = 'closed';
             setEyeState('closed');
           }
@@ -9829,8 +9831,7 @@ export default function App() {
                 {/* Liveness / Eye Blink Security Control (Line across eye when OFF, illuminated green when ON) */}
                 <button
                   type="button"
-                  disabled={savingPolicy}
-                  onClick={async (event) => {
+                  onClick={(event) => {
                     event.stopPropagation();
                     try { playCyberSound('click'); } catch (_) {}
                     if (userRole !== 'admin' && !isDemoMode) {
@@ -9838,20 +9839,15 @@ export default function App() {
                       return;
                     }
                     setScannerPolicyMessage('');
-                    const nextBypass = !livenessBypassRef.current;
-                    if (userRole === 'admin' && !isDemoMode) {
-                      const saved = await saveCampusPolicy({ strict_liveness: !nextBypass });
-                      if (!saved) {
-                        setScannerPolicyMessage('Blink setting could not be saved. Tap the eye button to retry.');
-                        return;
-                      }
-                      setAttendanceError('');
-                    }
+                    const prevBypass = livenessBypassRef.current;
+                    const nextBypass = !prevBypass;
+                    // Optimistic 0ms UI + scanner update so single tap always responds immediately
                     setLivenessBypass(nextBypass);
                     livenessBypassRef.current = nextBypass;
                     livenessTokenRef.current = null;
                     eyeStateRef.current = 'open';
                     setEyeState('open');
+                    setAttendanceError('');
                     if (nextBypass) {
                       livenessStatusRef.current = 'verified';
                       setLivenessStatus('verified');
@@ -9868,7 +9864,15 @@ export default function App() {
                       setScanStatus('Blink to verify');
                       addDiagnosticLog('Liveness verification: ACTIVE (Blink pattern required)');
                     }
-
+                    if (userRole === 'admin' && !isDemoMode) {
+                      saveCampusPolicy({ strict_liveness: !nextBypass }).then((saved) => {
+                        if (!saved) {
+                          setLivenessBypass(prevBypass);
+                          livenessBypassRef.current = prevBypass;
+                          setScannerPolicyMessage('Blink setting could not be saved. Tap the eye button to retry.');
+                        }
+                      });
+                    }
                   }}
                   className={`clean-camera-icon-btn ${!livenessBypass ? 'is-liveness-active' : 'is-liveness-off'}`}
                   title={livenessBypass ? 'Liveness blink check is OFF — click to activate' : 'Liveness blink check is ON — click to turn off'}
@@ -9883,7 +9887,7 @@ export default function App() {
                 </button>
 
                 {/* Flip Camera Icon Button */}
-                {attendanceActive && (
+                {(attendanceActive || scannerBootActive) && (
                   <button
                     type="button"
                     onClick={toggleAttendanceCameraFacing}
