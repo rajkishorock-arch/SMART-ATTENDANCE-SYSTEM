@@ -11035,3 +11035,26 @@ html.dark-mode .student-id-pass-card > div:last-child > div:first-child {
   color: #e8c374 !important;
   box-shadow: none !important;
 }
+html.dark-mode .student-today-view .student-correction-btn {
+  background: #22222c !important;
+  border-color: #3a3a48 !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .student-today-view .student-correction-btn svg {
+  color: #e8c374 !important;
+}
+html.dark-mode .student-id-pass-card > div:last-child {
+  background: #141419 !important;
+  border-top-color: #2b2b34 !important;
+}
+html.dark-mode .student-id-pass-card > div:last-child span {
+  color: #d4d4d8 !important;
+}
+html.dark-mode .student-id-pass-card > div:last-child > span:last-child {
+  color: #e8c374 !important;
+}
+html.dark-mode .student-id-pass-card > div:nth-child(2) > div:last-child {
+  background: #22222a !important;
+  border-color: #3a3a46 !important;
+  color: #f4f4f5 !important;
+}

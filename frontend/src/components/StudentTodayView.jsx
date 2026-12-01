@@ -130,8 +130,8 @@ export default function StudentTodayView({
       className="student-today-view"
       style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}
     >
-      {/* ── Unified Top Pair 1 & 2 (Golden Gate Cards) ── */}
-      <div className="golden-os-fields-2" style={{ width: '100%', minWidth: 0 }}>
+      {/* ── Today's Check-in Status Card ── */}
+      <div style={{ width: '100%', minWidth: 0 }}>
         {/* Card 1: Today's Check-in Status */}
         <div style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -174,9 +174,10 @@ export default function StudentTodayView({
           </div>
 
           {!todayCheckIn && onRequestDispute && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid #eadfcb', paddingTop: '10px' }}>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid rgba(140, 122, 91, 0.22)', paddingTop: '10px' }}>
               <button
                 type="button"
+                className="student-correction-btn"
                 onClick={() => onRequestDispute({ attendance: 'Absent', date: new Date().toISOString().split('T')[0] })}
                 style={{
                   display: 'inline-flex',
@@ -195,55 +196,6 @@ export default function StudentTodayView({
                 <FileText size={13} />
                 <span>{lang === 'hi' ? 'सुधार अनुरोध' : 'Request Correction'}</span>
               </button>
-            </div>
-          )}
-        </div>
-
-        {/* Card 2: Attendance Standing (Golden Gate Unified) */}
-        <div style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-              <div className="golden-os-avatar" style={{ width: '36px', height: '36px' }}>
-                <TrendingUp size={17} />
-              </div>
-              <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: '#25231f' }}>
-                {lang === 'hi' ? 'मेरी उपस्थिति दर' : 'My Attendance Rate'}
-              </h3>
-            </div>
-            <span style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 700, flexShrink: 0 }}>
-              {attendedClasses}/{totalClasses} {lang === 'hi' ? 'कक्षाएं' : 'classes'}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <span style={{ fontSize: '1.8rem', fontWeight: 900, color: isSafe ? '#047857' : '#b91c1c', letterSpacing: '-0.5px', lineHeight: 1, flexShrink: 0 }}>
-              {studentLogs.length > 0 ? `${attendanceRate}%` : '0%'}
-            </span>
-            <div style={{ flex: 1, minWidth: 0, height: '8px', background: '#e7dac0', borderRadius: '999px', overflow: 'hidden' }}>
-              <div
-                style={{
-                  height: '100%',
-                  width: `${attendanceRate}%`,
-                  background: isSafe ? 'linear-gradient(90deg, #10b981, #047857)' : 'linear-gradient(90deg, #ef4444, #b91c1c)',
-                  borderRadius: '999px',
-                  transition: 'width 0.4s ease',
-                }}
-              />
-            </div>
-          </div>
-
-          {statusAdvice && (
-            <div
-              style={{
-                borderTop: '1px solid #eadfcb',
-                paddingTop: '8px',
-                fontSize: '0.75rem',
-                fontWeight: 600,
-                color: statusAdvice.safe ? '#047857' : '#b91c1c',
-                lineHeight: 1.35,
-              }}
-            >
-              {statusAdvice.text}
             </div>
           )}
         </div>
