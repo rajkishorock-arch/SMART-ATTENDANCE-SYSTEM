@@ -10700,3 +10700,198 @@ html.dark-mode td {
   border: none !important;
   font-weight: 800 !important;
 }
+
+/* ============================================================================
+   PRO SCANNER HUD: State-Aware 4 Corner Brackets, Micro-Hints & QR Beam
+   ============================================================================ */
+.camera-attract-hud {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pro-hud-frame {
+  position: relative;
+  width: min(68%, 270px);
+  height: min(68%, 290px);
+  border-radius: 24px;
+  transition: transform 0.25s ease;
+}
+.pro-hud-corner {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-color: rgba(255, 255, 255, 0.82);
+  border-style: solid;
+  border-width: 0;
+  transition: border-color 0.25s ease, filter 0.25s ease, transform 0.25s ease;
+}
+.pro-hud-tl { top: 0; left: 0; border-top-width: 3px; border-left-width: 3px; border-top-left-radius: 14px; }
+.pro-hud-tr { top: 0; right: 0; border-top-width: 3px; border-right-width: 3px; border-top-right-radius: 14px; }
+.pro-hud-bl { bottom: 0; left: 0; border-bottom-width: 3px; border-left-width: 3px; border-bottom-left-radius: 14px; }
+.pro-hud-br { bottom: 0; right: 0; border-bottom-width: 3px; border-right-width: 3px; border-bottom-right-radius: 14px; }
+
+.hud-state-searching .pro-hud-corner {
+  border-color: rgba(245, 224, 178, 0.85);
+}
+.hud-state-active .pro-hud-corner {
+  border-color: #38bdf8;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.6));
+  animation: proHudPulse 1.3s ease-in-out infinite;
+}
+.hud-state-verified .pro-hud-corner,
+.qr-camera-preview.is-qr-verified .pro-hud-corner {
+  border-color: #10b981 !important;
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.75));
+}
+.hud-state-already .pro-hud-corner {
+  border-color: #f59e0b;
+  filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.65));
+}
+.hud-state-failed .pro-hud-frame,
+.qr-camera-preview.is-qr-alert .qr-camera-guide {
+  animation: proHudShake 0.36s ease;
+}
+.hud-state-failed .pro-hud-corner,
+.qr-camera-preview.is-qr-alert .pro-hud-corner {
+  border-color: #ef4444 !important;
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.7));
+}
+.pro-hud-verified-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 54px;
+  height: 54px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.92);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.5);
+  animation: proHudPop 0.25s ease-out;
+}
+.pro-hud-hint-pill {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(12, 15, 24, 0.84);
+  border: 1px solid rgba(245, 224, 178, 0.45);
+  color: #fef3c7;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  backdrop-filter: blur(8px);
+}
+
+/* QR Scanner Corner Brackets & Scan Beam */
+.qr-camera-guide {
+  border: 1px solid rgba(237, 211, 152, 0.32) !important;
+  overflow: hidden;
+}
+.qr-camera-guide .pro-hud-corner {
+  width: 24px;
+  height: 24px;
+  border-color: #edd398;
+}
+.qr-scan-beam {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent 0%, #f5d07a 50%, transparent 100%);
+  box-shadow: 0 0 10px rgba(245, 208, 122, 0.75);
+  animation: qrBeamSweep 2.1s ease-in-out infinite;
+}
+.qr-camera-preview.is-qr-verified {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 18px 45px rgba(0, 0, 0, 0.7) !important;
+}
+.qr-camera-preview.is-qr-alert {
+  border-color: #ef4444 !important;
+}
+
+@keyframes proHudPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; }
+  50% { transform: scale(1.03); opacity: 1; }
+}
+@keyframes proHudPop {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes proHudShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes qrBeamSweep {
+  0% { top: 10%; opacity: 0.3; }
+  50% { top: 88%; opacity: 1; }
+  100% { top: 10%; opacity: 0.3; }
+}
+
+/* ============================================================================
+   RESPONSIVE VIEWPORTS ACROSS PHONE, TABLET & DESKTOP
+   ============================================================================ */
+@media (min-width: 601px) and (max-width: 1024px) {
+  #scanner-modal-overlay .clean-camera-viewport,
+  .qr-camera-preview {
+    max-width: 500px !important;
+    height: min(58dvh, 480px) !important;
+  }
+  .qr-camera-controls {
+    max-width: 500px !important;
+  }
+  .class-kiosk-body {
+    max-width: 540px !important;
+  }
+  .class-kiosk-preview {
+    max-width: 520px !important;
+    height: min(52dvh, 440px) !important;
+  }
+  .class-kiosk-panel {
+    max-width: 520px !important;
+  }
+}
+
+@media (min-width: 1025px) {
+  #scanner-modal-overlay .clean-camera-viewport,
+  .qr-camera-preview {
+    max-width: 520px !important;
+    height: min(60dvh, 480px) !important;
+  }
+  .qr-camera-controls {
+    max-width: 520px !important;
+  }
+  .class-kiosk-body {
+    max-width: 920px !important;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(300px, 360px) !important;
+    align-items: center !important;
+    gap: 24px !important;
+    margin: auto !important;
+  }
+  .class-kiosk-preview {
+    max-width: 540px !important;
+    height: min(62dvh, 480px) !important;
+  }
+  .class-kiosk-panel {
+    max-width: 360px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+}

@@ -38,6 +38,7 @@ export const enterpriseApi = {
     if (queryParams.subject_id) params.append('subject_id', queryParams.subject_id);
     if (queryParams.custom_date) params.append('custom_date', queryParams.custom_date);
     if (queryParams.custom_time) params.append('custom_time', queryParams.custom_time);
+    if (queryParams.liveness_token) params.append('liveness_token', queryParams.liveness_token);
     const qStr = params.toString();
     if (qStr) url += `?${qStr}`;
 

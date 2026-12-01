@@ -201,7 +201,7 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
           </div>
         </header>
 
-        <div className="qr-camera-preview">
+        <div className={`qr-camera-preview ${successStudent ? 'is-qr-verified' : (errorMsg || errorDetails) ? 'is-qr-alert' : ''}`}>
           <video
             ref={videoRef}
             autoPlay
@@ -209,7 +209,13 @@ export default function QrScannerModal({ geofenceEnabled, period, token, API_BAS
             playsInline
             style={{ transform: isFrontCamera ? 'scaleX(-1)' : 'none' }}
           />
-          <div className="qr-camera-guide" aria-hidden="true" />
+          <div className="qr-camera-guide" aria-hidden="true">
+            <span className="pro-hud-corner pro-hud-tl" />
+            <span className="pro-hud-corner pro-hud-tr" />
+            <span className="pro-hud-corner pro-hud-bl" />
+            <span className="pro-hud-corner pro-hud-br" />
+            {!successStudent && !errorMsg && <span className="qr-scan-beam" />}
+          </div>
           <canvas ref={canvasRef} hidden />
         </div>
 

@@ -1,3 +1,9 @@
+import {
+  LEFT_EYE_INDICES as FACE_MATH_LEFT_EYE,
+  RIGHT_EYE_INDICES as FACE_MATH_RIGHT_EYE,
+  assessFaceQualityFromLandmarks,
+  assessFrameBrightness,
+} from './utils/faceMath';
 import { startLivenessChallenge, reportLivenessStep } from './utils/livenessClient';
 import { attendanceCoordinates } from './utils/attendanceCoordinates';
 import {
@@ -2687,7 +2693,8 @@ export default function App() {
   }, [diagnosticLevel]);
   
   // Liveness check states & refs
-  const [livenessStatus, setLivenessStatus] = useState('pending'); // 'pending', 'verifying', 'verified'
+  const [livenessStatus, setLivenessStatus] = useState('pending');
+  const [scannerQualityHint, setScannerQualityHint] = useState(''); // 'pending', 'verifying', 'verified'
   const [livenessMessage, setLivenessMessage] = useState('Camera Offline');
   const eyeStateRef = React.useRef('open');
   const [eyeState, setEyeState] = useState('open');
@@ -5767,6 +5774,9 @@ export default function App() {
         faceLostAt = null;
         const landmarks = results.multiFaceLandmarks[0];
         lastLandmarksRef.current = landmarks;
+        const framingHint = assessFaceQualityFromLandmarks(landmarks);
+        const lightHint = assessFrameBrightness(video);
+        setScannerQualityHint(framingHint || lightHint || '');
 
         if (livenessBypassRef.current) {
           if (livenessStatusRef.current === 'verifying') {
@@ -9859,8 +9869,9 @@ export default function App() {
               <CameraAttractHud
                 active={attendanceActive}
                 mode="attendance"
-                livenessStatus={livenessStatus}
+                livenessStatus={scannedStudent ? 'verified' : (attendanceError ? 'failed' : livenessStatus)}
                 isAlreadyMarked={Boolean(scannedStudent?.already_marked || scannedStudent?.status === 'Already Marked')}
+                qualityHint={scannerQualityHint}
                 clean={true}
               />
 

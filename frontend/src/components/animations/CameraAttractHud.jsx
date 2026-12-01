@@ -1,65 +1,53 @@
 /**
- * CameraAttractHud — Professional, clean and user-friendly viewfinder frame.
- * Soft natural white rounded frame, transitioning smoothly to emerald green on verification.
+ * CameraAttractHud — State-aware 4-corner bracket viewfinder with subtle
+ * verification flash, error shake, and real-time framing/lighting micro-hints.
  */
 export default function CameraAttractHud({
   active,
   mode = 'attendance',
   livenessStatus = 'pending',
   isAlreadyMarked = false,
+  qualityHint = '',
 }) {
   if (!active) return null;
 
   const isVerified = livenessStatus === 'verified' || livenessStatus === 'success';
-  const isVerifying = livenessStatus === 'verifying' || livenessStatus === 'liveness';
+  const isVerifying = livenessStatus === 'verifying' || livenessStatus === 'liveness' || livenessStatus === 'matching';
   const isError = livenessStatus === 'failed' || livenessStatus === 'error';
 
-  // Professional, natural colors (no harsh sci-fi neon)
-  let borderColor = 'rgba(255, 255, 255, 0.8)';
-  let glowColor = 'rgba(0, 0, 0, 0.25)';
-
-  if (isAlreadyMarked) {
-    borderColor = '#f59e0b';
-    glowColor = 'rgba(245, 158, 11, 0.35)';
-  } else if (isVerified) {
-    borderColor = '#10b981';
-    glowColor = 'rgba(16, 185, 129, 0.3)';
-  } else if (isVerifying) {
-    borderColor = 'rgba(255, 255, 255, 0.95)';
-    glowColor = 'rgba(255, 255, 255, 0.2)';
-  } else if (isError) {
-    borderColor = '#ef4444';
-    glowColor = 'rgba(239, 68, 68, 0.25)';
-  }
+  const stateClass = isAlreadyMarked
+    ? 'hud-state-already'
+    : isVerified
+      ? 'hud-state-verified'
+      : isError
+        ? 'hud-state-failed'
+        : isVerifying
+          ? 'hud-state-active'
+          : 'hud-state-searching';
 
   return (
     <div
-      className={`camera-attract-hud camera-attract-${mode} clean-attract-hud`}
-      style={{
-        position: 'absolute',
-        inset: 0,
-        pointerEvents: 'none',
-        zIndex: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+      className={`camera-attract-hud camera-attract-${mode} clean-attract-hud ${stateClass}`}
       aria-hidden="true"
     >
-      {/* Friendly, Clean Rounded Viewfinder Frame (Face ID / Mobile KYC style) */}
-      <div
-        style={{
-          width: 'min(72vw, 260px)',
-          height: 'min(78vw, 320px)',
-          maxWidth: '82%',
-          maxHeight: '82%',
-          borderRadius: '32px',
-          border: isAlreadyMarked ? '2.5px solid #f59e0b' : isVerified ? '2.5px solid #10b981' : isError ? '2px solid #ef4444' : `2px solid ${borderColor}`,
-          boxShadow: `0 0 0 9999px rgba(0, 0, 0, 0.38), 0 0 20px ${glowColor}`,
-          transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
-          position: 'relative',
-        }}
-      />
+      <div className="pro-hud-frame">
+        <span className="pro-hud-corner pro-hud-tl" />
+        <span className="pro-hud-corner pro-hud-tr" />
+        <span className="pro-hud-corner pro-hud-bl" />
+        <span className="pro-hud-corner pro-hud-br" />
+
+        {isVerified && !isAlreadyMarked && (
+          <div className="pro-hud-verified-badge">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
+        )}
+      </div>
+
+      {qualityHint && !isVerified && (
+        <div className="pro-hud-hint-pill">{qualityHint}</div>
+      )}
     </div>
   );
 }

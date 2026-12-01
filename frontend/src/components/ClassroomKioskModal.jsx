@@ -3,6 +3,16 @@ import './ClassroomKiosk.css';
 import { Lock, Camera, CheckCircle2, CreditCard } from 'lucide-react';
 import { enterpriseApi } from '../api/enterpriseApi';
 import { addToOfflineQueue } from '../utils/offlineQueue';
+import { getApiBaseUrl } from '../utils/platform';
+import { startLivenessChallenge, reportLivenessStep } from '../utils/livenessClient';
+import {
+  LEFT_EYE_INDICES,
+  RIGHT_EYE_INDICES,
+  calculateEAR,
+  assessFaceQualityFromLandmarks,
+  assessFrameBrightness,
+} from '../utils/faceMath';
+import CameraAttractHud from './animations/CameraAttractHud';
 
 export default function ClassroomKioskModal({
   isOpen,
@@ -22,6 +32,9 @@ export default function ClassroomKioskModal({
   const [activeStudent, setActiveStudent] = useState(null);
   const [rfidInput, setRfidInput] = useState('');
   const [isProcessing, setIsProcessing] = useState(false);
+  const [livenessState, setLivenessState] = useState('pending');
+  const [qualityHint, setQualityHint] = useState('');
+  const [meshReady, setMeshReady] = useState(() => typeof window !== 'undefined' && typeof window.FaceMesh === 'function');
 
   // Security Exit PIN Lock
   const [showExitPinModal, setShowExitPinModal] = useState(false);
@@ -35,6 +48,28 @@ export default function ClassroomKioskModal({
   const rfidInputRef = useRef(null);
   const lastCaptureTimeRef = useRef(0);
   const isProcessingRef = useRef(false);
+  const activeStudentRef = useRef(null);
+  activeStudentRef.current = activeStudent;
+
+  // Ensure MediaPipe FaceMesh library is loaded for Kiosk blink liveness
+  useEffect(() => {
+    if (!isOpen) return;
+    if (typeof window.FaceMesh === 'function') {
+      setMeshReady(true);
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = '/mediapipe/face_mesh.js';
+    script.async = true;
+    script.onload = () => setMeshReady(typeof window.FaceMesh === 'function');
+    script.onerror = () => setMeshReady(false);
+    document.head.appendChild(script);
+    return () => {
+      script.onload = null;
+      script.onerror = null;
+      script.remove();
+    };
+  }, [isOpen]);
 
   // Live Digital Clock
   useEffect(() => {
@@ -147,82 +182,238 @@ export default function ClassroomKioskModal({
     // Show splash for 2.8 seconds, then resume scanning
     setTimeout(() => {
       setActiveStudent(null);
+      setLivenessState('pending');
+      setQualityHint('');
       setScanStatus('Looking for student faces...');
       if (rfidInputRef.current) rfidInputRef.current.focus();
     }, 2800);
   }, [onStudentCheckedIn, playCyberSound, speakGreeting, addDiagnosticLog]);
 
-  // Facial Recognition Loop (Captures Blob via FormData)
+  // Secure Blink-Liveness + Frame Recognition Loop (prevents 403 unverified frame loops)
   useEffect(() => {
-    if (!isOpen || showExitPinModal) return;
+    if (!isOpen || showExitPinModal || !meshReady || typeof window.FaceMesh !== 'function') return;
 
-    const tick = (timestamp) => {
+    const apiBaseUrl = getApiBaseUrl();
+    const faceMesh = new window.FaceMesh({
+      locateFile: (file) => `/mediapipe/${file}`,
+    });
+    faceMesh.setOptions({
+      maxNumFaces: 1,
+      refineLandmarks: true,
+      minDetectionConfidence: 0.65,
+      minTrackingConfidence: 0.6,
+    });
+
+    let active = true;
+    let challenge = null;
+    let stepIndex = 0;
+    let requestPending = false;
+    let openFrames = 0;
+    let closedAt = null;
+    let closedEar = null;
+    let previousFrame = 0;
+    let retryAt = 0;
+    let lastBrightCheck = 0;
+
+    const resetGesture = () => {
+      openFrames = 0;
+      closedAt = null;
+      closedEar = null;
+    };
+
+    const submitRecognizeWithToken = async (livenessToken) => {
+      if (!active || isProcessingRef.current || activeStudentRef.current) return;
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      if (!video || !canvas || video.readyState < 2 || video.videoWidth <= 0) return;
+
+      isProcessingRef.current = true;
+      setIsProcessing(true);
+      setLivenessState('matching');
+      setScanStatus('Blink verified! Matching face...');
+
+      try {
+        const ctx = canvas.getContext('2d');
+        const targetW = 640;
+        const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW) || 480;
+        if (canvas.width !== targetW) canvas.width = targetW;
+        if (canvas.height !== targetH) canvas.height = targetH;
+        ctx.drawImage(video, 0, 0, targetW, targetH);
+
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
+        if (!blob || !active) return;
+
+        const formData = new FormData();
+        formData.append('file', blob, 'kiosk_frame.jpg');
+
+        const data = await enterpriseApi.recognizeFrame(token, formData, {
+          subject_id: selectedSubjectId ? parseInt(selectedSubjectId, 10) : undefined,
+          custom_date: sessionDate || undefined,
+          custom_time: sessionPeriod || undefined,
+          liveness_token: livenessToken,
+        });
+
+        if (!active) return;
+        if (data && data.results && data.results.length > 0) {
+          const match = data.results.find(item => !item.staged_for_review);
+          if (!match) {
+            setLivenessState('failed');
+            setScanStatus('Match needs staff review.');
+            retryAt = performance.now() + 2000;
+            return;
+          }
+          setLivenessState('verified');
+          handleStudentVerified({
+            id: match.user_id || match.student_id,
+            name: match.name,
+            roll: match.roll,
+            department: match.department || match.dep || 'Registered Student',
+            time: match.time || new Date().toLocaleTimeString(),
+            photo: match.photo || match.profile_pic || null,
+            streak_days: match.streak_days || 1,
+            newly_marked: match.newly_marked !== false,
+          });
+        } else {
+          setLivenessState('failed');
+          setScanStatus('No match found. Blink again to retry.');
+          retryAt = performance.now() + 1800;
+        }
+      } catch (apiErr) {
+        if (!active) return;
+        setLivenessState('failed');
+        setScanStatus(apiErr.message || 'Verification failed. Blink again.');
+        retryAt = performance.now() + (apiErr.status === 429 ? 58000 : 2000);
+      } finally {
+        if (active) {
+          isProcessingRef.current = false;
+          setIsProcessing(false);
+        }
+      }
+    };
+
+    const advanceLiveness = async (step, measurement) => {
+      if (!active || requestPending) return;
+      requestPending = true;
+      try {
+        if (!challenge) {
+          const next = await startLivenessChallenge(apiBaseUrl, token);
+          if (!active) return;
+          challenge = next;
+          stepIndex = 0;
+          setLivenessState('liveness');
+          setScanStatus('Blink once naturally to check in');
+        } else {
+          const result = await reportLivenessStep(apiBaseUrl, token, challenge.challenge_id, step, measurement);
+          if (!active) return;
+          if (!result.valid) throw new Error('Please repeat the blink check.');
+          stepIndex++;
+          if (result.completed && result.liveness_token) {
+            challenge = null;
+            await submitRecognizeWithToken(result.liveness_token);
+          }
+        }
+      } catch {
+        if (active) {
+          challenge = null;
+          setLivenessState('failed');
+          setScanStatus('Blink check could not finish. Hold steady to retry.');
+          retryAt = performance.now() + 1600;
+        }
+      } finally {
+        if (active) {
+          requestPending = false;
+          previousFrame = performance.now();
+        }
+      }
+    };
+
+    faceMesh.onResults((results) => {
+      if (!active || activeStudentRef.current || isProcessingRef.current) return;
+      const now = performance.now();
+      const video = videoRef.current;
+
+      if (now - lastBrightCheck > 900 && video) {
+        lastBrightCheck = now;
+        const lightHint = assessFrameBrightness(video);
+        if (lightHint) setQualityHint(lightHint);
+      }
+
+      if (results.multiFaceLandmarks && results.multiFaceLandmarks.length > 0) {
+        const landmarks = results.multiFaceLandmarks[0];
+        const frameHint = assessFaceQualityFromLandmarks(landmarks);
+        const lightHint = video && now - lastBrightCheck < 950 ? assessFrameBrightness(video) : null;
+        setQualityHint(frameHint || lightHint || '');
+
+        if (requestPending || now < retryAt) {
+          previousFrame = now;
+          return;
+        }
+
+        const leftEAR = calculateEAR(landmarks, LEFT_EYE_INDICES);
+        const rightEAR = calculateEAR(landmarks, RIGHT_EYE_INDICES);
+        if (!Number.isFinite(leftEAR) || !Number.isFinite(rightEAR) || (previousFrame > 0 && now - previousFrame > 900)) {
+          resetGesture();
+        }
+        previousFrame = now;
+
+        if (!challenge) {
+          setLivenessState('liveness');
+          setScanStatus('Blink once naturally to check in');
+          advanceLiveness();
+          return;
+        }
+
+        const step = challenge?.sequence_labels?.[stepIndex] || 'blink';
+        const open = Math.min(leftEAR, rightEAR) >= 0.22;
+        const closed = Math.max(leftEAR, rightEAR) <= 0.20;
+
+        if (closedAt !== null && now - closedAt > 900) resetGesture();
+        if (open && closedAt !== null) {
+          const elapsed = now - closedAt;
+          const measurement = closedEar;
+          resetGesture();
+          if (elapsed > 0 && elapsed <= 900 && step === 'blink') {
+            advanceLiveness('blink', measurement);
+          }
+        } else if (closed && openFrames >= 2) {
+          if (closedAt === null) {
+            closedAt = now;
+            closedEar = Math.min(leftEAR, rightEAR);
+          } else {
+            closedEar = Math.min(closedEar ?? 1, leftEAR, rightEAR);
+          }
+        } else if (open) {
+          openFrames = Math.min(openFrames + 1, 6);
+        }
+      } else {
+        resetGesture();
+        challenge = null;
+        setQualityHint('');
+        setLivenessState('pending');
+        setScanStatus('Looking for student faces...');
+      }
+    });
+
+    let sending = false;
+    const tick = async (timestamp) => {
+      if (!active) return;
       if (
+        !sending &&
+        !activeStudentRef.current &&
         !isProcessingRef.current &&
-        !activeStudent &&
         videoRef.current &&
         videoRef.current.readyState >= 2 &&
-        videoRef.current.videoWidth > 0
+        videoRef.current.videoWidth > 0 &&
+        timestamp - lastCaptureTimeRef.current >= 120
       ) {
-        // Run recognition tick every 1000ms
-        if (timestamp - lastCaptureTimeRef.current >= 2100) {
-          lastCaptureTimeRef.current = timestamp;
-
-          try {
-            const video = videoRef.current;
-            const canvas = canvasRef.current;
-            if (canvas) {
-              const ctx = canvas.getContext('2d');
-              const targetW = 640;
-              const targetH = Math.round((video.videoHeight / video.videoWidth) * targetW) || 480;
-              if (canvas.width !== targetW) canvas.width = targetW;
-              if (canvas.height !== targetH) canvas.height = targetH;
-              ctx.drawImage(video, 0, 0, targetW, targetH);
-
-              canvas.toBlob(async (blob) => {
-                if (!blob || isProcessingRef.current) return;
-                isProcessingRef.current = true;
-                setIsProcessing(true);
-
-                try {
-                  const formData = new FormData();
-                  formData.append('file', blob, 'kiosk_frame.jpg');
-
-                  const data = await enterpriseApi.recognizeFrame(token, formData, {
-                    subject_id: selectedSubjectId ? parseInt(selectedSubjectId) : undefined,
-                    custom_date: sessionDate || undefined,
-                    custom_time: sessionPeriod || undefined,
-                  });
-
-                  if (data && data.results && data.results.length > 0) {
-                    const match = data.results.find(item => !item.staged_for_review);
-                    if (!match) { setScanStatus('Match needs staff review.'); return; }
-                    handleStudentVerified({
-                      id: match.user_id || match.student_id,
-                      name: match.name,
-                      roll: match.roll,
-                      department: match.department || match.dep || 'Registered Student',
-                      time: match.time || new Date().toLocaleTimeString(),
-                      photo: match.photo || match.profile_pic || null,
-                      streak_days: match.streak_days || 1,
-                      newly_marked: match.newly_marked !== false,
-                    });
-                  } else {
-                    setScanStatus('No match yet. Face the camera in good light.');
-                  }
-                } catch (apiErr) {
-                  setScanStatus(apiErr.message || 'Connection unavailable. Retrying…');
-                  if (apiErr.status === 429) lastCaptureTimeRef.current = performance.now() + 58000;
-                } finally {
-                  isProcessingRef.current = false;
-                  setIsProcessing(false);
-                }
-              }, 'image/jpeg', 0.82);
-            }
-          } catch {
-            isProcessingRef.current = false;
-            setIsProcessing(false);
-          }
+        lastCaptureTimeRef.current = timestamp;
+        sending = true;
+        try {
+          await faceMesh.send({ image: videoRef.current });
+        } catch {
+          // ignore transient frame errors
+        } finally {
+          sending = false;
         }
       }
       animFrameRef.current = requestAnimationFrame(tick);
@@ -230,9 +421,11 @@ export default function ClassroomKioskModal({
 
     animFrameRef.current = requestAnimationFrame(tick);
     return () => {
+      active = false;
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
+      try { faceMesh.close?.(); } catch { /* ignore */ }
     };
-  }, [isOpen, showExitPinModal, activeStudent, selectedSubjectId, sessionDate, sessionPeriod, token, handleStudentVerified]);
+  }, [isOpen, showExitPinModal, meshReady, selectedSubjectId, sessionDate, sessionPeriod, token, handleStudentVerified]);
 
   // RFID / Card Tap Handler (Supports Offline Queue)
   const handleRfidSubmit = async (e) => {
@@ -332,10 +525,23 @@ export default function ClassroomKioskModal({
       <div className="class-kiosk-body">
         <div className="class-kiosk-preview">
           <video ref={videoRef} autoPlay playsInline muted />
-          <div className="class-kiosk-guide" aria-hidden="true" />
+          <CameraAttractHud
+            active={!showExitPinModal}
+            mode="kiosk"
+            livenessStatus={activeStudent ? 'verified' : livenessState}
+            qualityHint={qualityHint}
+          />
           <div className="class-kiosk-live-pill">
             <span className="class-kiosk-live-dot" />
-            <span>{activeStudent ? 'Verified' : isProcessing ? 'Matching' : 'Live Kiosk'}</span>
+            <span>
+              {activeStudent
+                ? 'Verified'
+                : isProcessing || livenessState === 'matching'
+                  ? 'Matching'
+                  : livenessState === 'liveness'
+                    ? 'Blink Check'
+                    : 'Live Kiosk'}
+            </span>
           </div>
           <canvas hidden ref={canvasRef} />
         </div>
