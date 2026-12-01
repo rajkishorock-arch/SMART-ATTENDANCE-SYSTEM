@@ -10823,37 +10823,44 @@ export default function App() {
                 className="app-download-header-btn"
                 onClick={handleAppDownloadClick}
                 aria-label="Download Mobile App"
-                title="Download Smart Attendance App (APK)"
+                title="Download Smart Attendance App"
                 style={{
-                  position: 'relative',
                   background: darkMode
-                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(5, 150, 105, 0.14))'
-                    : 'linear-gradient(135deg, #ecfdf5, #d1fae5)',
-                  border: darkMode ? '1px solid rgba(52, 211, 153, 0.45)' : '1px solid rgba(5, 150, 105, 0.35)',
+                    ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(5, 150, 105, 0.14))'
+                    : 'linear-gradient(135deg, #d1fae5, #a7f3d0)',
+                  border: darkMode ? '1px solid rgba(52, 211, 153, 0.5)' : '1px solid rgba(5, 150, 105, 0.45)',
                   borderRadius: '10px',
-                  color: darkMode ? '#34d399' : '#047857',
+                  color: darkMode ? '#34d399' : '#065f46',
+                  width: '38px',
                   height: '38px',
-                  padding: '0 10px',
+                  padding: 0,
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '6px',
                   cursor: 'pointer',
                   marginRight: '8px',
                   transition: 'all 0.2s ease',
                   flexShrink: 0,
-                  boxShadow: darkMode ? '0 2px 8px rgba(16, 185, 129, 0.16)' : '0 2px 6px rgba(5, 150, 105, 0.12)',
+                  boxShadow: darkMode ? '0 2px 8px rgba(16, 185, 129, 0.2)' : '0 2px 6px rgba(5, 150, 105, 0.15)',
                 }}
               >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="5" y="2" width="14" height="20" rx="3" />
-                  <path d="M12 7v7" />
-                  <path d="m9 11.5 3 3 3-3" />
-                  <path d="M9.5 18h5" />
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 3.5v10.25m0 0-3.75-3.75M12 13.75l3.75-3.75"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M4.5 14.5v2.75A2.75 2.75 0 0 0 7.25 20h9.5a2.75 2.75 0 0 0 2.75-2.75V14.5"
+                    stroke="currentColor"
+                    strokeWidth="2.3"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <circle cx="18.25" cy="5.75" r="2.25" fill="currentColor" />
                 </svg>
-                <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.01em', whiteSpace: 'nowrap' }}>
-                  Get App
-                </span>
               </button>
             )}
             <NotificationBell
