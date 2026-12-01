@@ -4800,9 +4800,12 @@ export default function App() {
 
             matchSuccess = true;
             const newlyMarkedList = validMatches.filter((m) => m.newly_marked);
+            const alreadyCount = validMatches.filter((m) => m.already_marked).length;
+            const totalFacesInFrame = Number(data?.metrics?.faces_detected ?? validMatches.length) || validMatches.length;
+            const unmatchedCount = Math.max(0, totalFacesInFrame - data.results.length);
             const count = validMatches.length;
-            if (count > 1) {
-              setScanStatus(`Classroom scan: ${count} students — ${newlyMarkedList.length} newly marked`);
+            if (totalFacesInFrame > 1 || count > 1) {
+              setScanStatus(`${totalFacesInFrame} faces · ${newlyMarkedList.length} marked · ${alreadyCount} already · ${unmatchedCount} unmatched`);
             } else {
               const m = validMatches[0];
               setScanStatus(m.newly_marked ? `Recognized: ${m.name} (${m.confidence}%)` : `${m.name}: Attendance already recorded today.`);

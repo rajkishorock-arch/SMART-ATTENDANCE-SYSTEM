@@ -58,6 +58,9 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
 
   const [groupImageBase64, setGroupImageBase64] = useState('');
   const [groupImageName, setGroupImageName] = useState('');
+  const [groupSubjectId, setGroupSubjectId] = useState('');
+  const [groupPeriod, setGroupPeriod] = useState('Period 1');
+  const [groupAutoMark, setGroupAutoMark] = useState(true);
 
   const handleGroupImageSelect = (e) => {
     const file = e.target.files?.[0];
@@ -70,10 +73,14 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
     reader.readAsDataURL(file);
   };
 
-  // 1. Run Group Scan (Real server-side SFace recognition only — zero synthetic fallback)
+  // 1. Run Group Scan (Real server-side SFace recognition + optional strict security marking)
   const handleRunGroupScan = async () => {
     if (!groupImageBase64) {
       showNotification('Please select or capture a classroom photo first.');
+      return;
+    }
+    if (groupAutoMark && !groupSubjectId) {
+      showNotification('Please select a Subject before marking group attendance.');
       return;
     }
     setLoading(true);
@@ -81,7 +88,12 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
       const res = await fetch(`${apiBaseUrl}/features7/group-scan`, {
         method: 'POST',
         headers: getHeaders(),
-        body: JSON.stringify({ image_base64: groupImageBase64 })
+        body: JSON.stringify({
+          image_base64: groupImageBase64,
+          subject_id: groupSubjectId ? parseInt(groupSubjectId, 10) : null,
+          period: groupPeriod,
+          mark_attendance: Boolean(groupAutoMark && groupSubjectId),
+        })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -384,6 +396,21 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
             <p>Scans full classroom snapshot, detects all bounding boxes simultaneously, matches embeddings, and marks instant batch attendance.</p>
             <div style={styles.row}>
               <label>Simulated Bounding Box Count:</label>
+              <select value={groupSubjectId} onChange={(e) => setGroupSubjectId(e.target.value)} style={styles.select}>
+                <option value="">Select Subject ({(subjects || []).length})</option>
+                {(subjects || []).map(s => (
+                  <option key={s.id} value={String(s.id)}>{s.name} ({s.code || s.id})</option>
+                ))}
+              </select>
+              <select value={groupPeriod} onChange={(e) => setGroupPeriod(e.target.value)} style={styles.select}>
+                {['Period 1', 'Period 2', 'Period 3', 'Period 4', 'Period 5', 'Period 6'].map(p => (
+                  <option key={p} value={p}>{p}</option>
+                ))}
+              </select>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem', fontWeight: 600 }}>
+                <input type="checkbox" checked={groupAutoMark} onChange={(e) => setGroupAutoMark(e.target.checked)} />
+                <span>Mark Matched Present</span>
+              </label>
               <input
                 type="file"
                 accept="image/*"
@@ -402,7 +429,8 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
                 <h4>Scan Summary</h4>
                 <p><strong>Total Faces Detected:</strong> {groupScanResult.total_faces_detected}</p>
                 <p><strong>Matched Students:</strong> {groupScanResult.matched_students_count}</p>
-                <p><strong>Unknown Faces:</strong> {groupScanResult.unknown_faces_count}</p>
+                <p><strong>Unknown / Unmatched Faces:</strong> {groupScanResult.unknown_faces_count}</p>
+                <p><strong>Newly Marked:</strong> {groupScanResult.newly_marked_count || 0} · <strong>Already Marked:</strong> {groupScanResult.already_marked_count || 0} · <strong>Skipped (Mismatch):</strong> {groupScanResult.skipped_mismatch_count || 0}</p>
                 <p><strong>Latency:</strong> {groupScanResult.processing_time_ms} ms</p>
 
                 <h5>Recognized Students:</h5>
@@ -410,7 +438,7 @@ export default function Enterprise7FeaturesHub({ token, apiBaseUrl = '/api/v1', 
                   {groupScanResult.recognized_students?.map((s, idx) => (
                     <div key={idx} style={styles.badge}>
                       <strong>{s.name}</strong> ({s.roll})
-                      <br /><small>Dept: {s.department} | Conf: {(s.confidence * 100).toFixed(1)}%</small>
+                      <br /><small>Dept: {s.department} | Conf: {(s.confidence * 100).toFixed(1)}% | {s.status || 'Matched'}</small>
                     </div>
                   ))}
                 </div>

@@ -26,15 +26,20 @@ def get_inst_id(db: Session) -> int:
 
 class GroupScanRequest(BaseModel):
     image_base64: Optional[str] = None
-    simulated_faces_count: Optional[int] = Field(default=None, description="For UI test mode")
+    simulated_faces_count: Optional[int] = Field(default=None, description="Deprecated")
     subject_id: Optional[int] = None
     schedule_id: Optional[int] = None
+    period: Optional[str] = "Period 1"
+    mark_attendance: bool = False
 
 class GroupScanResult(BaseModel):
     success: bool
     total_faces_detected: int
     matched_students_count: int
     unknown_faces_count: int
+    newly_marked_count: int = 0
+    already_marked_count: int = 0
+    skipped_mismatch_count: int = 0
     recognized_students: List[Dict[str, Any]]
     processing_time_ms: float
     message: str
@@ -46,13 +51,45 @@ def process_group_classroom_scan(
     db: Session = Depends(get_db),
     current_identity: security.AuthIdentity = Depends(security.get_current_identity),
 ):
-    """Run real multi-face detection and SFace recognition on an uploaded classroom frame."""
+    """Run real multi-face detection & SFace recognition, with optional strict security batch marking."""
     import numpy as np
     import cv2
     from .recognition_service import recognition_service
+    from . import crud
 
     start_time = time.time()
     inst_id = current_identity.institution_id
+    role = (current_identity.role or "").strip().lower()
+
+    if payload.mark_attendance and role not in ("admin", "teacher", "hod"):
+        raise HTTPException(status_code=403, detail="Only staff or admins can mark group attendance.")
+
+    active_subject = None
+    if payload.mark_attendance:
+        if not payload.subject_id:
+            raise HTTPException(status_code=400, detail="Subject ID is required to mark group attendance.")
+        active_subject = db.query(models.Subject).filter(
+            models.Subject.id == payload.subject_id,
+            models.Subject.institution_id == inst_id,
+        ).first()
+        if not active_subject:
+            raise HTTPException(status_code=404, detail="Selected subject not found in this institution.")
+        has_teacher = bool(active_subject.teacher_id) or (
+            db.query(models.TeacherSubjectAssignment).filter(
+                models.TeacherSubjectAssignment.subject_id == active_subject.id,
+                models.TeacherSubjectAssignment.institution_id == inst_id,
+            ).first() is not None
+        )
+        if not has_teacher:
+            raise HTTPException(status_code=400, detail=f"Subject '{active_subject.name}' has no teacher assigned.")
+        if role == "teacher":
+            teacher_user = db.query(models.User).filter(
+                models.User.email == current_identity.email,
+                models.User.institution_id == inst_id,
+            ).first()
+            allowed_subs = crud.get_teacher_accessible_subjects(db, teacher_user) if teacher_user else []
+            if not any(s.id == active_subject.id for s in allowed_subs):
+                raise HTTPException(status_code=403, detail="You are not assigned to this subject.")
 
     raw_b64 = (payload.image_base64 or "").strip()
     if not raw_b64:
@@ -83,30 +120,76 @@ def process_group_classroom_scan(
 
     faces_detected = int(metrics.get("faces_detected", len(matches)) or 0)
     recognized_list = []
+    newly_marked_count = 0
+    already_marked_count = 0
+    skipped_mismatch_count = 0
+    today_str = datetime.now().strftime("%d/%m/%Y")
+    period_str = (payload.period or "Period 1").strip()
+
     for m in matches:
         if m.get("match_quality") == "BORDERLINE":
             continue
+        sid = m.get("user_id")
+        status_label = "Matched"
+        if payload.mark_attendance and active_subject and sid:
+            st = db.get(models.StudentModel, sid)
+            dep_ok = not active_subject.department or (
+                st and st.dep and crud.departments_match(db, inst_id, active_subject.department, st.dep)
+            )
+            sem_ok = not getattr(active_subject, "semester", None) or not (st and st.semester) or (
+                crud._normalize_semester_token(st.semester) == crud._normalize_semester_token(active_subject.semester)
+            )
+            if not dep_ok or not sem_ok:
+                skipped_mismatch_count += 1
+                status_label = "Skipped (Branch/Sem mismatch)"
+            else:
+                _, newly_marked = crud.mark_attendance(
+                    db,
+                    name=m.get("name") or (st.name if st else ""),
+                    roll=m.get("roll") or (st.roll if st else ""),
+                    dep=m.get("dep") or (st.dep if st else ""),
+                    date_str=today_str,
+                    time_str=period_str,
+                    institution_id=inst_id,
+                    subject_id=active_subject.id,
+                    status="Present",
+                )
+                if newly_marked:
+                    newly_marked_count += 1
+                    status_label = "Marked Present"
+                else:
+                    already_marked_count += 1
+                    status_label = "Already Marked"
+
         recognized_list.append({
-            "student_id": m.get("user_id"),
+            "student_id": sid,
             "name": m.get("name"),
             "roll": m.get("roll"),
             "department": m.get("dep"),
             "confidence": round(float(m.get("raw_score") or 0.0), 3),
             "bounding_box": m.get("box") or [],
+            "status": status_label,
         })
 
     matched_count = len(recognized_list)
     unknown_count = max(0, faces_detected - matched_count)
     elapsed_ms = round((time.time() - start_time) * 1000, 2)
 
+    msg = f"Detected {faces_detected} faces · {matched_count} matched · {unknown_count} unmatched"
+    if payload.mark_attendance:
+        msg += f" · {newly_marked_count} marked · {already_marked_count} already"
+
     return GroupScanResult(
         success=True,
         total_faces_detected=faces_detected,
         matched_students_count=matched_count,
         unknown_faces_count=unknown_count,
+        newly_marked_count=newly_marked_count,
+        already_marked_count=already_marked_count,
+        skipped_mismatch_count=skipped_mismatch_count,
         recognized_students=recognized_list,
         processing_time_ms=elapsed_ms,
-        message=f"Group scan completed. Recognized {matched_count}/{faces_detected} faces in {elapsed_ms}ms.",
+        message=msg,
     )
 
 
