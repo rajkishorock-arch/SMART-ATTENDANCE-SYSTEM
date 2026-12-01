@@ -493,15 +493,54 @@ export default function App() {
     };
   }, []);
 
-  const handleAppDownloadClick = () => {
-    playCyberSound('click');
-    triggerHaptic();
+  const [desktopInstallHint, setDesktopInstallHint] = useState('');
+  const desktopHintTimerRef = useRef(null);
+
+  const showInstallHint = (msg) => {
+    setDesktopInstallHint(msg);
+    if (desktopHintTimerRef.current) clearTimeout(desktopHintTimerRef.current);
+    desktopHintTimerRef.current = setTimeout(() => setDesktopInstallHint(''), 6500);
+  };
+
+  const triggerApkDownload = () => {
     const link = document.createElement('a');
     link.href = '/SmartAttendance.apk';
     link.download = 'SmartAttendance.apk';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  const handleAppDownloadClick = async () => {
+    playCyberSound('click');
+    triggerHaptic();
+    const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+    const isIOSDevice = /iPhone|iPad|iPod/i.test(ua);
+    const isAndroidDevice = /Android/i.test(ua);
+
+    if (isAndroidDevice) {
+      triggerApkDownload();
+      return;
+    }
+
+    if (deferredInstallPromptRef.current) {
+      try {
+        await deferredInstallPromptRef.current.prompt();
+        const choice = await deferredInstallPromptRef.current.userChoice;
+        if (choice?.outcome === 'accepted') setIsAppInstalled(true);
+        deferredInstallPromptRef.current = null;
+        return;
+      } catch {
+        // Fall through to hint
+      }
+    }
+
+    if (isIOSDevice) {
+      showInstallHint('iPhone/iPad par App install karne ke liye Share (↑) → "Add to Home Screen" chunein.');
+      return;
+    }
+
+    showInstallHint('Desktop App ke liye browser address bar me "Install / Open in app" icon par click karein.');
   };
   const [masterKeyPrompt, setMasterKeyPrompt] = useState({
     isOpen: false,
@@ -10786,55 +10825,118 @@ export default function App() {
 
             {/* Web-only App Download Icon (hidden inside installed APK / PWA) + Notification Bell + Dark Mode Toggle */}
             {!isAppInstalled && (
-              <button
-                type="button"
-                className="app-download-header-btn"
-                onClick={handleAppDownloadClick}
-                aria-label="Download Mobile App"
-                title="Download Smart Attendance App"
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  borderRadius: '10px',
-                  width: '38px',
-                  height: '38px',
-                  padding: 0,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  marginRight: '8px',
-                  flexShrink: 0,
-                  filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))',
-                }}
-              >
-                <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="dlBgGrad" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
-                      <stop offset="0%" stopColor="#add43c" />
-                      <stop offset="55%" stopColor="#92bd27" />
-                      <stop offset="100%" stopColor="#729b17" />
-                    </linearGradient>
-                    <clipPath id="dlClip">
-                      <rect x="2" y="2" width="60" height="58" rx="14" />
-                    </clipPath>
-                  </defs>
-                  <rect x="2" y="4" width="60" height="58" rx="14" fill="#527010" opacity="0.35" />
-                  <g clipPath="url(#dlClip)">
-                    <rect x="2" y="2" width="60" height="58" rx="14" fill="url(#dlBgGrad)" />
-                    <path
-                      d="M38.5 13.5 L62 37 V60 H42.5 L31 48.5 L18 33.5 L26 24.5 Z"
-                      fill="#5a7b12"
-                      opacity="0.55"
-                    />
-                    <rect x="3.5" y="3.5" width="57" height="55" rx="12.5" stroke="#d5ef7b" strokeOpacity="0.45" strokeWidth="1.5" />
-                    <path
-                      d="M27.2 13.5h9.6c1.2 0 2.2 1 2.2 2.2v15.8h5.8c1.7 0 2.6 2 1.4 3.3L33.4 48.6c-.8.8-2 .8-2.8 0L17.8 34.8c-1.2-1.3-.3-3.3 1.4-3.3H25V15.7c0-1.2 1-2.2 2.2-2.2z"
-                      fill="#ffffff"
-                    />
-                  </g>
-                </svg>
-              </button>
+              <div style={{ position: 'relative', display: 'inline-flex', alignItems: 'center' }}>
+                <button
+                  type="button"
+                  className="app-download-header-btn"
+                  onClick={handleAppDownloadClick}
+                  aria-label="Download App"
+                  title="Install Desktop App / Download Android APK"
+                  style={{
+                    background: 'transparent',
+                    border: 'none',
+                    borderRadius: '10px',
+                    width: '38px',
+                    height: '38px',
+                    padding: 0,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    cursor: 'pointer',
+                    marginRight: '8px',
+                    flexShrink: 0,
+                    filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.2))',
+                  }}
+                >
+                  <svg width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="dlBgGrad" x1="10" y1="4" x2="54" y2="60" gradientUnits="userSpaceOnUse">
+                        <stop offset="0%" stopColor="#add43c" />
+                        <stop offset="55%" stopColor="#92bd27" />
+                        <stop offset="100%" stopColor="#729b17" />
+                      </linearGradient>
+                      <clipPath id="dlClip">
+                        <rect x="2" y="2" width="60" height="58" rx="14" />
+                      </clipPath>
+                    </defs>
+                    <rect x="2" y="4" width="60" height="58" rx="14" fill="#527010" opacity="0.35" />
+                    <g clipPath="url(#dlClip)">
+                      <rect x="2" y="2" width="60" height="58" rx="14" fill="url(#dlBgGrad)" />
+                      <path
+                        d="M38.5 13.5 L62 37 V60 H42.5 L31 48.5 L18 33.5 L26 24.5 Z"
+                        fill="#5a7b12"
+                        opacity="0.55"
+                      />
+                      <rect x="3.5" y="3.5" width="57" height="55" rx="12.5" stroke="#d5ef7b" strokeOpacity="0.45" strokeWidth="1.5" />
+                      <path
+                        d="M27.2 13.5h9.6c1.2 0 2.2 1 2.2 2.2v15.8h5.8c1.7 0 2.6 2 1.4 3.3L33.4 48.6c-.8.8-2 .8-2.8 0L17.8 34.8c-1.2-1.3-.3-3.3 1.4-3.3H25V15.7c0-1.2 1-2.2 2.2-2.2z"
+                        fill="#ffffff"
+                      />
+                    </g>
+                  </svg>
+                </button>
+                {desktopInstallHint && (
+                  <div
+                    role="status"
+                    style={{
+                      position: 'fixed',
+                      top: '64px',
+                      right: '16px',
+                      zIndex: 9999,
+                      maxWidth: '320px',
+                      background: darkMode ? '#1e293b' : '#ffffff',
+                      color: darkMode ? '#f8fafc' : '#0f172a',
+                      border: darkMode ? '1px solid rgba(148, 163, 184, 0.3)' : '1px solid rgba(15, 23, 42, 0.14)',
+                      borderRadius: '12px',
+                      padding: '10px 12px',
+                      boxShadow: '0 10px 28px rgba(0, 0, 0, 0.22)',
+                      fontSize: '12.5px',
+                      lineHeight: 1.45,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '6px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px' }}>
+                      <span>{desktopInstallHint}</span>
+                      <button
+                        type="button"
+                        onClick={() => setDesktopInstallHint('')}
+                        aria-label="Close"
+                        style={{
+                          background: 'transparent',
+                          border: 'none',
+                          color: 'inherit',
+                          cursor: 'pointer',
+                          fontWeight: 700,
+                          fontSize: '14px',
+                          lineHeight: 1,
+                          padding: '0 2px',
+                        }}
+                      >
+                        ×
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setDesktopInstallHint(''); triggerApkDownload(); }}
+                      style={{
+                        alignSelf: 'flex-start',
+                        background: 'rgba(114, 155, 23, 0.14)',
+                        color: darkMode ? '#bef264' : '#4d7c0f',
+                        border: '1px solid rgba(114, 155, 23, 0.35)',
+                        borderRadius: '7px',
+                        padding: '4px 9px',
+                        fontSize: '11.5px',
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Download Android APK
+                    </button>
+                  </div>
+                )}
+              </div>
             )}
             <NotificationBell
               unreadCount={realtimeUnreadCount}
