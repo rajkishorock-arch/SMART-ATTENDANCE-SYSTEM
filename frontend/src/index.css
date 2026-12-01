@@ -10269,6 +10269,28 @@ html.dark-mode [style*="color: rgb(107, 114, 128)"] {
   color: #a1a1aa !important;
 }
 
+/* Login Portal Dark Mode Backdrop & Role Switcher */
+html.dark-mode .login-portal-backdrop {
+  background: #0d0d0f !important;
+  background-color: #0d0d0f !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .login-role-tabs,
+html.dark-mode [style*="background: rgb(241, 235, 224)"] {
+  background: #111114 !important;
+  border-color: #26262a !important;
+}
+html.dark-mode .login-role-tabs button[aria-pressed="false"] {
+  background: transparent !important;
+  color: #a1a1aa !important;
+}
+html.dark-mode .login-role-tabs button[aria-pressed="true"] {
+  background: #d4a853 !important;
+  color: #111114 !important;
+  font-weight: 800 !important;
+  box-shadow: none !important;
+}
+
 /* Live Ticker, QR Modal, Feedback Cards, Charts & Metrics */
 html.dark-mode .glass-ticker-container {
   background: #17171a !important;

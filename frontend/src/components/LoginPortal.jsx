@@ -344,7 +344,7 @@ export default function LoginPortal({
   const activeErrorMessage = regError || (authError === 'Unauthorized' ? 'Email or password is incorrect.' : authError);
 
   return (
-    <div style={{
+    <div className="login-portal-backdrop" style={{
       minHeight: '100dvh',
       width: '100%',
       background: 'linear-gradient(155deg, #fbf8f1 0%, #f3ecdc 55%, #f9f6ef 100%)',
@@ -649,7 +649,7 @@ export default function LoginPortal({
             /* ================= ORGANIZED GOLDEN GATE LOGIN ================= */
             <>
               {/* Segmented Role Tabs */}
-              <div style={{
+              <div className="login-role-tabs" style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
                 gap: '5px',
