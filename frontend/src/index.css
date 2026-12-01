@@ -6775,6 +6775,13 @@ html {
   height: 100% !important;
   object-fit: cover !important;
 }
+.clean-camera-viewport video::-webkit-media-controls-start-playback-button,
+.clean-camera-viewport video::-webkit-media-controls-overlay-play-button,
+.class-kiosk-preview video::-webkit-media-controls-start-playback-button,
+.qr-camera-preview video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none !important;
+}
 
 /* Floating State Pill (Directly below top bar) */
 .clean-scanner-state-bar {

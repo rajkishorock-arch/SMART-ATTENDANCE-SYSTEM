@@ -4365,26 +4365,29 @@ export default function App() {
     }
 
     try {
-      await requestNativePermissions();
-      const preset = getCameraPreset(cameraScanSettings.preset || 'turbo');
-      const stream = await openCameraStream(cameraScanSettings.preset || 'turbo', attendanceFacingModeRef.current);
-      if (attendanceVideoRef.current) {
-        attendanceVideoRef.current.srcObject = stream;
-        attendanceVideoRef.current.setAttribute('playsinline', 'true');
-        attendanceVideoRef.current.muted = true;
-        const shouldMirror = attendanceFacingModeRef.current === 'user' && cameraScanSettings.mirrorPreview !== false;
-        if (shouldMirror) {
-          attendanceVideoRef.current.style.transform = 'scaleX(-1)';
-        } else {
-          attendanceVideoRef.current.style.transform = 'none';
-        }
+      // Release any stale camera tracks first so mobile browsers never throw NotReadableError
+      if (attendanceStreamRef.current) {
         try {
-          await attendanceVideoRef.current.play();
-        } catch (playErr) {
-          console.warn('Camera play() deferred:', playErr);
-        }
+          attendanceStreamRef.current.getTracks().forEach(track => track.stop());
+        } catch { /* ignore */ }
+        attendanceStreamRef.current = null;
       }
+      // Fire native permissions non-blocking on web so user-gesture stays fresh for instant getUserMedia + play()
+      requestNativePermissions().catch(() => {});
+      const stream = await openCameraStream(cameraScanSettings.preset || 'turbo', attendanceFacingModeRef.current);
       attendanceStreamRef.current = stream;
+      const vid = attendanceVideoRef.current;
+      if (vid) {
+        if (vid.srcObject !== stream) vid.srcObject = stream;
+        vid.setAttribute('playsinline', 'true');
+        vid.setAttribute('autoplay', 'true');
+        vid.muted = true;
+        const shouldMirror = attendanceFacingModeRef.current === 'user' && cameraScanSettings.mirrorPreview !== false;
+        vid.style.transform = shouldMirror ? 'scaleX(-1)' : 'none';
+        vid.play().catch((playErr) => {
+          console.warn('Camera play() deferred:', playErr);
+        });
+      }
       handleScannerBootComplete();
     } catch (err) {
       setScannerBootActive(false);
@@ -4393,6 +4396,22 @@ export default function App() {
       addDiagnosticLog('ERROR: Camera interface binding failed.');
     }
   };
+
+  // Ensure video element always binds to active stream even if modal mounts after getUserMedia resolves
+  useEffect(() => {
+    if (!showScannerModal && !attendanceActive && !scannerBootActive) return;
+    const vid = attendanceVideoRef.current;
+    const stream = attendanceStreamRef.current;
+    if (vid && stream) {
+      if (vid.srcObject !== stream) vid.srcObject = stream;
+      vid.setAttribute('playsinline', 'true');
+      vid.setAttribute('autoplay', 'true');
+      vid.muted = true;
+      const shouldMirror = attendanceFacingModeRef.current === 'user' && cameraScanSettings.mirrorPreview !== false;
+      vid.style.transform = shouldMirror ? 'scaleX(-1)' : 'none';
+      vid.play().catch(() => {});
+    }
+  }, [showScannerModal, attendanceActive, scannerBootActive, cameraScanSettings.mirrorPreview]);
 
   const handleScannerBootComplete = useCallback(() => {
     setScannerBootActive(false);
