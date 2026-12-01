@@ -8980,11 +8980,15 @@ export default function App() {
             : true;
           matchesDept = deptOk && semOk;
         } else {
-          const teacherDepts = subjects
-            .filter(isAssignedToMe)
-            .map(s => s.department)
-            .filter(Boolean);
-          matchesDept = teacherDepts.length === 0 ? true : teacherDepts.some(td => departmentsMatch(sDept, td));
+          const assignedSubs = subjects.filter(isAssignedToMe);
+          const scopeSubs = assignedSubs.length > 0 ? assignedSubs : subjects;
+          matchesDept = scopeSubs.some(s => {
+            const deptOk = !s.department || departmentsMatch(sDept, s.department);
+            const semOk = s.semester && student.semester
+              ? normSemTok(s.semester) === normSemTok(student.semester)
+              : true;
+            return deptOk && semOk;
+          });
         }
       }
       return matchesSearch && matchesDept;

@@ -996,40 +996,33 @@ def list_students(
 
     if current_user.role == "teacher":
         teacher_subjects = crud.get_teacher_accessible_subjects(db, current_user)
-        teacher_depts = [s.department for s in teacher_subjects if s.department]
-        if current_user.department and current_user.department not in teacher_depts:
-            teacher_depts.append(current_user.department)
+        subject_scopes = []
+        for s in teacher_subjects:
+            aliases = crud.get_department_aliases(db, current_user.institution_id, s.department) if s.department else set()
+            sem_tok = crud._normalize_semester_token(getattr(s, "semester", None))
+            subject_scopes.append((aliases, sem_tok))
 
-        teacher_aliases = set()
-        for dept in teacher_depts:
-            teacher_aliases.update(crud.get_department_aliases(db, current_user.institution_id, dept))
-
-        if not teacher_aliases and not teacher_subjects:
-            return []
+        # Only if teacher has zero assigned subjects yet, fall back to their registered branch
+        if not subject_scopes:
+            if not current_user.department:
+                return []
+            aliases = crud.get_department_aliases(db, current_user.institution_id, current_user.department)
+            if not aliases:
+                return []
+            subject_scopes.append((aliases, ""))
 
         all_inst_students = crud.get_students(db, skip=0, limit=max(limit, 500), institution_id=current_user.institution_id)
-        if teacher_aliases:
-            students = [
-                st for st in all_inst_students
-                if (st.dep or "").strip().casefold() in teacher_aliases
-            ][skip:skip + limit]
-        else:
-            students = []
-
-        # If no students matched by branch yet, include students who attended this teacher's assigned subjects
-        if not students and teacher_subjects:
-            subject_ids = [s.id for s in teacher_subjects]
-            attended_ids_raw = db.query(models.AttendanceModel.id).filter(
-                models.AttendanceModel.subject_id.in_(subject_ids),
-                models.AttendanceModel.institution_id == current_user.institution_id
-            ).distinct().all()
-            attended_ids = [int(r[0]) for r in attended_ids_raw if r[0] and str(r[0]).isdigit()]
-            if attended_ids:
-                students = db.query(models.StudentModel).filter(
-                    models.StudentModel.id.in_(attended_ids),
-                    models.StudentModel.institution_id == current_user.institution_id
-                ).offset(skip).limit(limit).all()
-
+        students = []
+        for st in all_inst_students:
+            st_dep = (st.dep or "").strip().casefold()
+            st_sem = crud._normalize_semester_token(st.semester) if (st.semester or "").strip() else ""
+            for aliases, sem_tok in subject_scopes:
+                dep_ok = (not aliases) or (st_dep in aliases)
+                sem_ok = (not sem_tok) or (not st_sem) or (st_sem == sem_tok)
+                if dep_ok and sem_ok:
+                    students.append(st)
+                    break
+        students = students[skip:skip + limit]
         return students
         
     return crud.get_students(db, skip=skip, limit=limit, institution_id=current_user.institution_id)
