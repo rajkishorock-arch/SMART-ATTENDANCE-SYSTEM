@@ -258,71 +258,85 @@ class RecognitionService:
                 continue
 
             t_embed_start = time.perf_counter()
-            try:
-                # Align and crop the face using YuNet landmarks
-                aligned = self.recognizer.alignCrop(align_source, face)
-                # Extract the 128-D SFace feature vector
-                feat = self.recognizer.feature(aligned)
-            except Exception as extract_err:
-                print(f"Failed SFace feature extraction: {extract_err}")
+            alt_source = image if align_source is enhanced else enhanced
+            candidate_feats = []
+            for src_img in (align_source, alt_source):
+                try:
+                    aligned = self.recognizer.alignCrop(src_img, face)
+                    candidate_feats.append(self.recognizer.feature(aligned))
+                except Exception as extract_err:
+                    print(f"Failed SFace feature extraction: {extract_err}")
+            if not candidate_feats:
                 continue
             total_embed_time += (time.perf_counter() - t_embed_start)
 
-            # Ultra-fast vectorized cosine matching (Matrix dot product via VectorIndexService)
+            # Ultra-fast vectorized cosine matching across raw + CLAHE-enhanced embeddings
             t_match_start = time.perf_counter()
             best_id = None
             best_score = -1.0
             second_best_score = -1.0
             best_student = None
 
-            if idx_service and idx_service.is_built and len(idx_service.students) > 0:
-                matches = idx_service.query(feat, top_k=2)
-                if matches:
-                    best_student, best_score = matches[0]
-                    best_id = best_student["user_id"]
-                    if len(matches) > 1:
-                        second_best_score = float(matches[1][1])
-            else:
-                inst_cache = self._institution_matrices.get(institution_id)
-                if inst_cache and len(inst_cache["students"]) > 0:
-                    matrix = inst_cache["matrix"]
-                    students_list = inst_cache["students"]
-                    feat_flat = feat.flatten()
-                    norm = float(np.linalg.norm(feat_flat))
-                    feat_norm = (feat_flat / norm) if norm > 1e-9 else feat_flat
-                    scores = np.dot(matrix, feat_norm)
-                    best_idx = int(np.argmax(scores))
-                    best_score = float(scores[best_idx])
-                    best_student = students_list[best_idx]
-                    best_id = best_student["user_id"]
-                    if len(scores) > 1:
-                        sorted_scores = np.sort(scores)
-                        second_best_score = float(sorted_scores[-2])
+            for feat in candidate_feats:
+                cand_id = None
+                cand_score = -1.0
+                cand_second = -1.0
+                cand_student = None
+
+                if idx_service and idx_service.is_built and len(idx_service.students) > 0:
+                    matches = idx_service.query(feat, top_k=2)
+                    if matches:
+                        cand_student, cand_score = matches[0]
+                        cand_id = cand_student["user_id"]
+                        if len(matches) > 1:
+                            cand_second = float(matches[1][1])
                 else:
-                    # Fallback: single comparison loop
-                    for student_id, record in self.student_records.items():
-                        if institution_id is not None and record.get("institution_id") != institution_id:
-                            continue
-                        ref_emb = record["embedding"]
-                        score = self.recognizer.match(feat, ref_emb, cv2.FaceRecognizerSF_FR_COSINE)
-                        if score > best_score:
-                            second_best_score = best_score
-                            best_score = score
-                            best_id = student_id
-                        elif score > second_best_score:
-                            second_best_score = score
-                    if best_id is not None:
-                        best_student = self.student_records[best_id]
+                    inst_cache = self._institution_matrices.get(institution_id)
+                    if inst_cache and len(inst_cache["students"]) > 0:
+                        matrix = inst_cache["matrix"]
+                        students_list = inst_cache["students"]
+                        feat_flat = feat.flatten()
+                        norm = float(np.linalg.norm(feat_flat))
+                        feat_norm = (feat_flat / norm) if norm > 1e-9 else feat_flat
+                        scores = np.dot(matrix, feat_norm)
+                        best_idx = int(np.argmax(scores))
+                        cand_score = float(scores[best_idx])
+                        cand_student = students_list[best_idx]
+                        cand_id = cand_student["user_id"]
+                        if len(scores) > 1:
+                            sorted_scores = np.sort(scores)
+                            cand_second = float(sorted_scores[-2])
+                    else:
+                        # Fallback: single comparison loop
+                        for student_id, record in self.student_records.items():
+                            if institution_id is not None and record.get("institution_id") != institution_id:
+                                continue
+                            ref_emb = record["embedding"]
+                            score = self.recognizer.match(feat, ref_emb, cv2.FaceRecognizerSF_FR_COSINE)
+                            if score > cand_score:
+                                cand_second = cand_score
+                                cand_score = score
+                                cand_id = student_id
+                            elif score > cand_second:
+                                cand_second = score
+                        if cand_id is not None:
+                            cand_student = self.student_records[cand_id]
+
+                if cand_score > best_score:
+                    best_score = cand_score
+                    second_best_score = cand_second
+                    best_id = cand_id
+                    best_student = cand_student
 
             total_match_time += (time.perf_counter() - t_match_start)
 
-            # Strict two-tier SFace FR_COSINE thresholds to prevent false positives on unenrolled faces:
-            # >= 0.50 (with >= 0.04 margin over runner-up if < 0.56): High confidence auto-attendance
-            # 0.40 <= score < 0.50 (or ambiguous tie): Borderline staged for human review
-            # < 0.40: Rejected (unenrolled / impostor face)
-            if best_id is not None and best_score >= 0.40 and best_student is not None:
-                is_ambiguous = second_best_score > 0 and best_score < 0.56 and (best_score - second_best_score) < 0.04
-                match_quality = "HIGH" if (best_score >= 0.50 and not is_ambiguous) else "BORDERLINE"
+            # Calibrated SFace FR_COSINE thresholds (OpenCV official same-person cutoff is 0.363):
+            # >= 0.42 (with >= 0.04 margin over runner-up if < 0.50): High confidence auto-attendance
+            # 0.36 <= score < 0.42 (or ambiguous tie): Borderline staged for human review
+            # < 0.36: Rejected (unenrolled / impostor face)
+            if best_id is not None and best_score >= 0.36 and best_student is not None:
+                is_ambiguous = second_best_score > 0 and best_score < 0.50 and (best_score - second_best_score) < 0.04
+                match_quality = "HIGH" if (best_score >= 0.42 and not is_ambiguous) else "BORDERLINE"
                 recognized_faces.append({
                     "user_id": best_id,
                     "name": best_student["name"],
