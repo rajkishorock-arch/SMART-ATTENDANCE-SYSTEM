@@ -5571,40 +5571,16 @@ export default function App() {
                 const h = isVideo ? video.videoHeight : video.naturalHeight;
                 canvas.width = w;
                 canvas.height = h;
-                 const ctx = canvas.getContext('2d');
-                 if (ctx) {
-                   ctx.clearRect(0, 0, canvas.width, canvas.height);
-                   const isMobile = window.innerWidth <= 768;
-                   if (!isMobile) {
-                     const srvFaces = serverRecognizedFacesRef.current;
-                     if (srvFaces && srvFaces.faces && srvFaces.faces.length > 0) {
-                       srvFaces.faces.forEach((face) => {
-                         if (face.box) {
-                           const scaledBox = {
-                             x: face.box[0] * (canvas.width / srvFaces.captureWidth),
-                             y: face.box[1] * (canvas.height / srvFaces.captureHeight),
-                             w: face.box[2] * (canvas.width / srvFaces.captureWidth),
-                             h: face.box[3] * (canvas.height / srvFaces.captureHeight),
-                           };
-                           // Only draw green box if newly marked, do not draw yellow box for already marked faces
-                           if (face.newly_marked) {
-                             drawFaceBox(ctx, scaledBox, {
-                               color: '#10b981',
-                               label: `${face.name.toUpperCase()} (${face.confidence}%) - PRESENT`,
-                             });
-                           }
-                         }
-                       });
-                     } else {
-                       lastFaceBoxesRef.current.forEach((box, index) => {
-                         drawFaceBox(ctx, box, {
-                           color: livenessStatusRef.current === 'verified' ? '#10b981' : '#00f2fe',
-                           label: index === 0 ? 'PRIMARY FACE' : `FACE #${index + 1}`,
-                         });
-                       });
-                     }
-                   }
-                 }
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+              }
+            } else {
+              const canvas = attendanceCanvasRef.current;
+              if (canvas) {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
               }
             }
           }
@@ -9869,7 +9845,15 @@ export default function App() {
               <CameraAttractHud
                 active={attendanceActive}
                 mode="attendance"
-                livenessStatus={scannedStudent ? 'verified' : (attendanceError ? 'failed' : livenessStatus)}
+                livenessStatus={
+                  scannedStudent
+                    ? 'verified'
+                    : (scannerStateInfo?.type === 'failed' || attendanceError)
+                      ? 'failed'
+                      : (scannerStateInfo?.type === 'recognizing' || livenessStatus === 'verified')
+                        ? 'matching'
+                        : livenessStatus
+                }
                 isAlreadyMarked={Boolean(scannedStudent?.already_marked || scannedStudent?.status === 'Already Marked')}
                 qualityHint={scannerQualityHint}
                 clean={true}
