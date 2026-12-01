@@ -983,7 +983,7 @@ export default function App() {
 
   const getScopedListKey = useCallback((domain, authToken) => {
     try {
-      const t = authToken || localStorage.getItem('token') || '';
+      const t = authToken || localStorage.getItem('token') || sessionStorage.getItem('token') || '';
       if (!t) return null;
       const slug = getActiveTenantSlug() || 'default';
       return `sg_${domain}_v1_${slug}_${String(t).slice(-16)}`;
@@ -2723,7 +2723,7 @@ export default function App() {
   const [reportData, setReportData] = useState(() => {
     try {
       const slug = getActiveTenantSlug() || 'default';
-      const tok = localStorage.getItem('token') || '';
+      const tok = localStorage.getItem('token') || sessionStorage.getItem('token') || '';
       if (!tok) return { total_working_days: 0, students: [] };
       const raw = localStorage.getItem(`sg_reports_v1_${slug}_${String(tok).slice(-16)}`);
       const parsed = raw ? JSON.parse(raw) : null;
@@ -7227,7 +7227,7 @@ export default function App() {
       } else {
         expectedHashRef.current = expectedHash;
       }
-    } else if (!token && !localStorage.getItem('token')) {
+    } else if (!token && !localStorage.getItem('token') && !sessionStorage.getItem('token')) {
       // Only clear hash if the user is truly logged out
       pushedHashStackRef.current = [];
       expectedHashRef.current = '';
@@ -8118,7 +8118,7 @@ export default function App() {
   };
 
   // Handle Login submission (delegated to AuthContext)
-  const handleLogin = async (e) => {
+  const handleLogin = async (e, rememberMe = true) => {
     await authHandleLogin(e, ({ token: newToken, currentUser: meData }) => {
       loginJustCompletedRef.current = true;
       loginBootstrapDoneRef.current = true;
@@ -8132,7 +8132,7 @@ export default function App() {
         try { window.location.hash = '#/dashboard'; } catch { /* ignore */ }
       }
       hydratePortalOnLogin(newToken, meData);
-    });
+    }, rememberMe);
   };
 
   // Handle Logout (delegated to AuthContext) - complete state and cache isolation

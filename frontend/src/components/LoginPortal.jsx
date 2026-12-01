@@ -212,11 +212,77 @@ export default function LoginPortal({
   const [showForgotPasswordModal, setShowForgotPasswordModal] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotSubmitted, setForgotSubmitted] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
+  const [forgotError, setForgotError] = useState('');
+  const [forgotServerMsg, setForgotServerMsg] = useState('');
+  const [resetTokenInput, setResetTokenInput] = useState('');
+  const [resetNewPassword, setResetNewPassword] = useState('');
+  const [resetCompletedMsg, setResetCompletedMsg] = useState('');
 
-  const handleForgotPasswordSubmit = (e) => {
+  const handleForgotPasswordSubmit = async (e) => {
     e.preventDefault();
-    if (!forgotEmail || !forgotEmail.includes('@')) return;
-    setForgotSubmitted(true);
+    const cleaned = forgotEmail.trim();
+    if (!cleaned || !cleaned.includes('@')) {
+      setForgotError('Please enter a valid email address.');
+      return;
+    }
+    setForgotError('');
+    setForgotLoading(true);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: cleaned,
+          institution_code: (loginWorkspaceSlug || '').trim() || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Could not process password recovery request.');
+      }
+      setForgotServerMsg(
+        data.message || 'If an account exists for that email, a password recovery token has been sent.'
+      );
+      setForgotSubmitted(true);
+    } catch (err) {
+      setForgotError(err.message || 'Server unavailable. Please try again shortly.');
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleCompletePasswordReset = async (e) => {
+    e.preventDefault();
+    if (!resetTokenInput.trim()) {
+      setForgotError('Please paste the recovery token sent to your email.');
+      return;
+    }
+    if (resetNewPassword.length < 6) {
+      setForgotError('New password must be at least 6 characters.');
+      return;
+    }
+    setForgotError('');
+    setForgotLoading(true);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/auth/reset-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          token: resetTokenInput.trim(),
+          new_password: resetNewPassword,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.detail || 'Invalid or expired recovery token.');
+      }
+      setResetCompletedMsg(data.message || 'Password updated! You can now sign in.');
+    } catch (err) {
+      setForgotError(err.message || 'Password reset failed.');
+    } finally {
+      setForgotLoading(false);
+    }
   };
 
   const validateStep1 = () => {
@@ -763,7 +829,7 @@ export default function LoginPortal({
                 })}
               </div>
 
-              <form onSubmit={onSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <form onSubmit={(e) => onSubmit(e, rememberMe)} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 {/* Institution Code (Optional) */}
                 <div>
                   <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#46423b', display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
@@ -1431,33 +1497,100 @@ export default function LoginPortal({
               </div>
               <button
                 type="button"
-                onClick={() => { setShowForgotPasswordModal(false); setForgotSubmitted(false); setForgotEmail(''); }}
+                onClick={() => {
+                  setShowForgotPasswordModal(false);
+                  setForgotSubmitted(false);
+                  setForgotEmail('');
+                  setForgotError('');
+                  setForgotServerMsg('');
+                  setResetTokenInput('');
+                  setResetNewPassword('');
+                  setResetCompletedMsg('');
+                }}
                 style={{ background: 'none', border: 'none', color: '#696358', cursor: 'pointer', padding: '4px' }}
               >
                 <X size={18} />
               </button>
             </div>
 
-            {forgotSubmitted ? (
+            {forgotError && (
+              <div role="alert" style={{ padding: '8px 11px', borderRadius: '9px', background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626', fontSize: '0.78rem', fontWeight: 600, marginBottom: '10px' }}>
+                {forgotError}
+              </div>
+            )}
+
+            {resetCompletedMsg ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', textAlign: 'center', padding: '6px 0' }}>
                 <CheckCircle2 size={38} color="#059669" style={{ margin: '0 auto' }} />
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#25231f' }}>Reset Request Generated</div>
+                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#25231f' }}>Password Updated</div>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: '#58534a', lineHeight: 1.45 }}>
-                  If <strong>{forgotEmail}</strong> is registered, contact your institution administrator if you do not receive instructions.
+                  {resetCompletedMsg}
                 </p>
                 <button
                   type="button"
                   className="golden-os-primary-action"
                   style={{ justifyContent: 'center' }}
-                  onClick={() => { setShowForgotPasswordModal(false); setForgotSubmitted(false); setForgotEmail(''); }}
+                  onClick={() => {
+                    setShowForgotPasswordModal(false);
+                    setForgotSubmitted(false);
+                    setForgotEmail('');
+                    setResetTokenInput('');
+                    setResetNewPassword('');
+                    setResetCompletedMsg('');
+                  }}
                 >
                   Return to Sign In
                 </button>
               </div>
+            ) : forgotSubmitted ? (
+              <form onSubmit={handleCompletePasswordReset} style={{ display: 'flex', flexDirection: 'column', gap: '11px', padding: '4px 0' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '9px 11px', borderRadius: '10px', background: '#ecfdf5', border: '1px solid #a7f3d0', color: '#065f46', fontSize: '0.78rem', fontWeight: 600 }}>
+                  <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
+                  <span>{forgotServerMsg}</span>
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '4px' }}>Recovery Token</label>
+                  <input
+                    type="text"
+                    placeholder="Paste token from email"
+                    value={resetTokenInput}
+                    onChange={(e) => setResetTokenInput(e.target.value)}
+                    style={inputStyleBase}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '4px' }}>New Password</label>
+                  <input
+                    type="password"
+                    placeholder="At least 6 characters"
+                    value={resetNewPassword}
+                    onChange={(e) => setResetNewPassword(e.target.value)}
+                    style={inputStyleBase}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '10px', marginTop: '2px' }}>
+                  <button
+                    type="button"
+                    className="golden-os-feedback-filter-btn"
+                    onClick={() => { setShowForgotPasswordModal(false); setForgotSubmitted(false); setForgotEmail(''); setForgotError(''); }}
+                    style={{ flex: 1, justifyContent: 'center', padding: '10px' }}
+                  >
+                    Close
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="golden-os-primary-action"
+                    style={{ flex: 1.5, justifyContent: 'center', opacity: forgotLoading ? 0.7 : 1 }}
+                  >
+                    {forgotLoading ? 'Updating...' : 'Reset Password'}
+                  </button>
+                </div>
+              </form>
             ) : (
               <form onSubmit={handleForgotPasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                 <p style={{ margin: 0, fontSize: '0.8rem', color: '#58534a', lineHeight: 1.45 }}>
-                  Enter your registered email address to request credential assistance.
+                  Enter your registered email address to request a server-verified recovery token.
                 </p>
                 <div>
                   <label style={{ fontSize: '0.76rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '5px' }}>Email Address</label>
@@ -1481,10 +1614,11 @@ export default function LoginPortal({
                   </button>
                   <button
                     type="submit"
+                    disabled={forgotLoading}
                     className="golden-os-primary-action"
-                    style={{ flex: 1.5, justifyContent: 'center' }}
+                    style={{ flex: 1.5, justifyContent: 'center', opacity: forgotLoading ? 0.7 : 1 }}
                   >
-                    Request Reset
+                    {forgotLoading ? 'Sending...' : 'Request Reset'}
                   </button>
                 </div>
               </form>

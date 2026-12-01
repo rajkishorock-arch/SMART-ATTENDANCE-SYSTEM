@@ -187,7 +187,19 @@ export default function StaffPayrollView({
           default_base_salary: parseFloat(baseSalary)
         })
       });
-      if (!res.ok) throw new Error('Payroll calculation failed.');
+      if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        const detail = Array.isArray(errBody?.detail)
+          ? errBody.detail.map((d) => d.msg || JSON.stringify(d)).join(', ')
+          : (errBody?.detail || errBody?.message || '');
+        if (res.status === 401 || res.status === 403) {
+          throw new Error('Session expired or unauthorized. Please sign in again.');
+        }
+        if (res.status >= 400 && res.status < 500) {
+          throw new Error(detail || 'Invalid payroll inputs. Please check month, working days, and base salary.');
+        }
+        throw new Error(detail || 'Server unavailable while calculating payroll. Please try again shortly.');
+      }
       const data = await res.json();
       playCyberSound('success');
       setSuccessMsg(`Calculated payroll for ${data.length} staff members!`);

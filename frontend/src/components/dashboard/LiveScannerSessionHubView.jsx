@@ -323,15 +323,17 @@ export default function LiveScannerSessionHubView({
                 ) : (
                   <div style={{ fontSize: '0.84rem', color: '#6b5b3e', padding: '10px 12px', background: '#faf6ec', border: '1px solid #e4d9be', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
                     <span>
-                      {subjectLoadState === 'loading' ? 'Loading subjects…' :
+                      {subjectLoadState === 'loading' ? 'Loading subjects… (Slow network? Tap Retry)' :
                         subjectLoadState === 'error' ? 'Could not load subjects.' :
                         userRole === 'admin' ? 'No subjects configured yet.' : 'No subjects assigned to this account.'}
                     </span>
-                    {subjectLoadState !== 'loading' && (
-                      <button type="button" onClick={reloadSubjects} className="golden-os-feedback-filter-btn">
-                        Refresh
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => reloadSubjects && reloadSubjects()}
+                      className="golden-os-feedback-filter-btn"
+                    >
+                      {subjectLoadState === 'loading' ? 'Retry' : 'Refresh'}
+                    </button>
                   </div>
                 )}
 

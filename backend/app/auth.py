@@ -3,6 +3,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 from jose import JWTError, jwt
+from pydantic import BaseModel, EmailStr
 from datetime import datetime, timedelta
 from collections import defaultdict
 
@@ -1058,6 +1059,139 @@ def register_institution_public(
         "master_key": generated_master_key,
         "admin_email": admin_email_clean
     }
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+    institution_code: Optional[str] = None
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+
+@router.post("/forgot-password")
+def request_password_reset(payload: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    """
+    Initiates server-side password recovery for Staff/Admin or Student accounts.
+    Returns a non-enumerating generic response and dispatches a signed 15-minute
+    reset token via email when SMTP/Brevo is configured.
+    """
+    email_clean = payload.email.strip().lower()
+    target_inst = _resolve_institution_by_code(db, payload.institution_code) if payload.institution_code else None
+
+    user_q = db.query(models.User).filter(func.lower(models.User.email) == email_clean)
+    if target_inst:
+        user_q = user_q.filter(models.User.institution_id == target_inst.id)
+    account = user_q.first()
+    account_type = "user"
+
+    if not account:
+        st_q = db.query(models.StudentModel).filter(func.lower(models.StudentModel.email) == email_clean)
+        if target_inst:
+            st_q = st_q.filter(models.StudentModel.institution_id == target_inst.id)
+        account = st_q.first()
+        account_type = "student"
+
+    if account:
+        from datetime import datetime, timedelta, timezone
+        from jose import jwt
+        import threading
+        from .core import config
+        from . import email_service
+
+        exp = datetime.now(timezone.utc) + timedelta(minutes=15)
+        reset_token = jwt.encode(
+            {
+                "sub": email_clean,
+                "purpose": "password_reset",
+                "account_type": account_type,
+                "institution_id": account.institution_id,
+                "exp": exp,
+            },
+            config.JWT_SECRET_KEY,
+            algorithm=config.ALGORITHM,
+        )
+        html_body = (
+            f"<h3>Password Reset Request</h3>"
+            f"<p>A password reset was requested for <strong>{email_clean}</strong>.</p>"
+            f"<p>Use this 15-minute recovery token in the app's <strong>Password Recovery</strong> dialog:</p>"
+            f"<pre style='padding:10px;background:#f4f4f5;border-radius:8px;word-break:break-all;'>{reset_token}</pre>"
+            f"<p>If you did not request this, you can safely ignore this email.</p>"
+        )
+        threading.Thread(
+            target=email_service._execute_send_email,
+            args=(email_clean, "Smart Attendance — Password Recovery Token", html_body),
+            daemon=True,
+        ).start()
+
+        crud.create_audit_log(
+            db,
+            log=schemas.AuditLogCreate(
+                user_email=email_clean,
+                action="Password reset requested",
+            ),
+            institution_id=account.institution_id,
+        )
+
+    return {
+        "status": "ok",
+        "message": "If an account exists for that email, a password recovery token has been sent.",
+    }
+
+
+@router.post("/reset-password")
+def complete_password_reset(payload: ResetPasswordRequest, db: Session = Depends(get_db)):
+    """Validates a signed password-reset JWT and updates the user's password."""
+    from jose import jwt, JWTError
+    from .core import config
+
+    new_pw = (payload.new_password or "").strip()
+    if len(new_pw) < 6:
+        raise HTTPException(status_code=400, detail="New password must be at least 6 characters.")
+
+    try:
+        claims = jwt.decode(payload.token.strip(), config.JWT_SECRET_KEY, algorithms=[config.ALGORITHM])
+    except JWTError:
+        raise HTTPException(status_code=400, detail="Invalid or expired password reset token.")
+
+    if claims.get("purpose") != "password_reset" or not claims.get("sub"):
+        raise HTTPException(status_code=400, detail="Invalid password reset token.")
+
+    email_clean = claims["sub"].strip().lower()
+    inst_id = claims.get("institution_id")
+    account_type = claims.get("account_type", "user")
+    hashed_pw = security.get_password_hash(new_pw)
+
+    if account_type == "student":
+        st = db.query(models.StudentModel).filter(
+            func.lower(models.StudentModel.email) == email_clean,
+            models.StudentModel.institution_id == inst_id,
+        ).first()
+        if not st:
+            raise HTTPException(status_code=404, detail="Account not found.")
+        st.password_hash = hashed_pw
+        db.commit()
+    else:
+        usr = db.query(models.User).filter(
+            func.lower(models.User.email) == email_clean,
+            models.User.institution_id == inst_id,
+        ).first()
+        if not usr:
+            raise HTTPException(status_code=404, detail="Account not found.")
+        usr.hashed_password = hashed_pw
+        db.commit()
+
+    crud.create_audit_log(
+        db,
+        log=schemas.AuditLogCreate(
+            user_email=email_clean,
+            action="Password reset completed via recovery token",
+        ),
+        institution_id=inst_id,
+    )
+    return {"status": "ok", "message": "Password updated successfully. You can now sign in."}
 
 
 

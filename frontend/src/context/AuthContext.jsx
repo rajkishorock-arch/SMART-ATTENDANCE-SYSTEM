@@ -65,13 +65,40 @@ const postWithColdStartRetry = async (apiBaseUrl, endpoint, requestOptions, onWa
   }
 };
 
+const getStoredAuthItem = (key) => {
+  try {
+    return localStorage.getItem(key) || sessionStorage.getItem(key) || '';
+  } catch {
+    return '';
+  }
+};
+
+const clearAuthStorage = () => {
+  const keys = ['token', 'loginRole', 'userRole', 'cached_user'];
+  keys.forEach((k) => {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+    try { sessionStorage.removeItem(k); } catch { /* ignore */ }
+  });
+};
+
+const persistAuthSession = ({ accessToken, roleChoice, userObj, rememberMe = true }) => {
+  clearAuthStorage();
+  const target = rememberMe ? localStorage : sessionStorage;
+  try {
+    target.setItem('token', accessToken);
+    if (roleChoice) target.setItem('loginRole', roleChoice);
+    target.setItem('userRole', userObj.role);
+    target.setItem('cached_user', JSON.stringify(userObj));
+  } catch { /* ignore */ }
+};
+
 export function AuthProvider({ children }) {
-  // Authentication State
-  const [token, setToken] = useState(() => localStorage.getItem('token') || '');
-  const [userRole, setUserRole] = useState(() => localStorage.getItem('userRole') || '');
+  // Authentication State (checks both persistent localStorage and session-only sessionStorage)
+  const [token, setToken] = useState(() => getStoredAuthItem('token'));
+  const [userRole, setUserRole] = useState(() => getStoredAuthItem('userRole'));
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const savedUser = localStorage.getItem('cached_user');
+      const savedUser = getStoredAuthItem('cached_user');
       return savedUser ? JSON.parse(savedUser) : null;
     } catch {
       return null;
@@ -127,10 +154,8 @@ export function AuthProvider({ children }) {
   const handleLogout = useCallback((onLogoutCallback) => {
     playSound('click');
     clearApiClientCache();
-    localStorage.removeItem('token');
-    localStorage.removeItem('userRole');
+    clearAuthStorage();
     localStorage.removeItem('isDemoMode');
-    localStorage.removeItem('cached_user');
     localStorage.removeItem('onboarding_tour_done');
     localStorage.removeItem('onboarding_guide_done');
     localStorage.removeItem('last_active_tab');
@@ -225,7 +250,7 @@ export function AuthProvider({ children }) {
   }, [token]);
 
   // Handle Login submission cleanly without false "server waking up" flashes
-  const handleLogin = useCallback(async (e, onSuccess) => {
+  const handleLogin = useCallback(async (e, onSuccess, rememberMe = true) => {
     if (e && e.preventDefault) e.preventDefault();
     playSound('click');
     setAuthError('');
@@ -306,10 +331,12 @@ export function AuthProvider({ children }) {
         playSound('success');
         setAuthError('');
         setServerWarmingUp(false);
-        localStorage.setItem('token', data.access_token);
-        localStorage.setItem('loginRole', loginRole);
-        localStorage.setItem('userRole', meData.role);
-        localStorage.setItem('cached_user', JSON.stringify(meData));
+        persistAuthSession({
+          accessToken: data.access_token,
+          roleChoice: loginRole,
+          userObj: meData,
+          rememberMe,
+        });
         if (meData.institution_slug) {
           syncStoredTenantSlug(meData.institution_slug);
         }

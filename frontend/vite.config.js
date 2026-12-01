@@ -11,6 +11,14 @@ export default defineConfig({
     rolldownOptions: {
       output: {
         keepNames: true,
+        manualChunks(id) {
+          if (id.includes('node_modules')) {
+            if (id.includes('react') || id.includes('scheduler')) return 'vendor-react';
+            if (id.includes('recharts') || id.includes('d3-')) return 'vendor-charts';
+            if (id.includes('lucide-react')) return 'vendor-icons';
+            if (id.includes('jspdf') || id.includes('html2canvas')) return 'vendor-pdf';
+          }
+        },
       },
     },
   },
