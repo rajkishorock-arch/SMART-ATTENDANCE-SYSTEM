@@ -19,6 +19,7 @@ class AttendanceBase(BaseModel):
     period_label: Optional[str] = None
     remarks: Optional[str] = None
     marked_by: Optional[str] = None
+    profile_pic: Optional[str] = None
 
 
 class AttendanceCreate(AttendanceBase):

@@ -15,6 +15,7 @@ class UserCreate(UserBase):
     subject_name: Optional[str] = None
     subject_code: Optional[str] = None
     subject_department: Optional[str] = None
+    profile_pic: Optional[str] = None
 
 
 class User(_OrmBase, UserBase):
@@ -25,6 +26,7 @@ class User(_OrmBase, UserBase):
     subject_name: Optional[str] = None
     subject_code: Optional[str] = None
     subject_department: Optional[str] = None
+    profile_pic: Optional[str] = None
 
 
 class UserUpdate(BaseModel):
@@ -36,6 +38,7 @@ class UserUpdate(BaseModel):
     subject_name: Optional[str] = None
     subject_code: Optional[str] = None
     subject_department: Optional[str] = None
+    profile_pic: Optional[str] = None
 
 
 class UserChangePassword(BaseModel):

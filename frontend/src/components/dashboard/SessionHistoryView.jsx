@@ -10,6 +10,7 @@ import {
   compareSessionsNewestFirst,
   getInitials,
 } from '../../utils/attendanceDateUtils';
+import UserAvatar from '../common/UserAvatar';
 
 const PERIOD_OPTIONS = [
   { value: 'Period 1', label: 'Period 1 (09:00 - 10:00 AM)' },
@@ -276,7 +277,7 @@ export default function SessionHistoryView({
                       onClick={() => setExpandedStudentId(isOpen ? null : st.id)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">{getInitials(st.name)}</div>
+                        <UserAvatar user={st} name={st.name} fallback="ST" />
                         <span style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {st.name}
                         </span>
@@ -338,19 +339,18 @@ export default function SessionHistoryView({
                       background: '#ffffff',
                     }}
                   >
-                    <div
-                      className="golden-os-avatar"
+                    <UserAvatar
+                      user={st}
+                      name={st.name}
+                      fallback="ST"
+                      size={32}
                       style={{
-                        width: '32px',
-                        height: '32px',
                         fontSize: '0.74rem',
                         background: isPresent ? '#ecfdf5' : '#fef2f2',
                         borderColor: isPresent ? '#a7f3d0' : '#fecaca',
                         color: isPresent ? '#047857' : '#dc2626',
                       }}
-                    >
-                      {getInitials(st.name)}
-                    </div>
+                    />
                     <span style={{ fontSize: '0.76rem', fontWeight: 700, color: '#25231f', width: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {st.name}
                     </span>

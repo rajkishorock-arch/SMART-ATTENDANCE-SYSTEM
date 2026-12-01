@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
+import UserAvatar from './common/UserAvatar';
 import {
   CheckCircle2,
   XCircle,
@@ -307,9 +308,7 @@ export default function AttendanceDisputesQueue({
           {/* Student & Status Header Card */}
           <div className="golden-os-form-section" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
-              <div className="golden-os-avatar" style={{ width: '44px', height: '44px', fontSize: '0.96rem' }}>
-                {getInitials(d.student_name)}
-              </div>
+              <UserAvatar user={{ id: d.student_id, roll: d.student_roll, name: d.student_name }} name={d.student_name} fallback="ST" size={44} style={{ fontSize: '0.96rem' }} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {d.student_name || 'Student'}
@@ -704,7 +703,7 @@ export default function AttendanceDisputesQueue({
                   onClick={() => openDetailPage(d)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <div className="golden-os-avatar">{getInitials(d.student_name)}</div>
+                    <UserAvatar user={{ id: d.student_id, roll: d.student_roll, name: d.student_name }} name={d.student_name} fallback="ST" />
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{
                         fontSize: '0.94rem',

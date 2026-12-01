@@ -76,9 +76,16 @@ def get_attendance_logs(
         institution_id=current_user.institution_id
     )
 
-    # Pre-fetch subjects map for the institution
+    # Pre-fetch subjects map and student profile photos for the institution
     inst_subjects = db.query(models.Subject).filter(models.Subject.institution_id == current_user.institution_id).all()
     sub_map = {s.id: f"{s.name} ({s.code})" if s.code else s.name for s in inst_subjects}
+    student_pics = {
+        str(s_id): pic
+        for s_id, pic in db.query(models.Student.id, models.Student.profile_pic).filter(
+            models.Student.institution_id == current_user.institution_id
+        ).all()
+        if pic and pic != "no"
+    }
 
     output_logs = []
     for log in logs:
@@ -100,7 +107,8 @@ def get_attendance_logs(
             period=p_name,
             period_label=p_label,
             remarks=getattr(log, "fallback_reason", None) or getattr(log, "remarks", None),
-            marked_by=getattr(log, "verification_method", None)
+            marked_by=getattr(log, "verification_method", None),
+            profile_pic=student_pics.get(str(log.id))
         ))
 
     try:

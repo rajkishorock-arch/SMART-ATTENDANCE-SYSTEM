@@ -34,6 +34,7 @@ import CyberBotWidget from './components/CyberBotWidget';
 import FeedbackModal from './components/FeedbackModal';
 import UpdateNotification from './components/UpdateNotification';
 import NotificationBell from './components/NotificationBell';
+import { registerUserPhotos } from './components/common/UserAvatar';
 import { useFeedback, useUpdateChecker, useOnboarding, useOfflineSync, useNotifications } from './hooks/index.js';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import VirtualIdCardModal from './components/VirtualIdCardModal';
@@ -3657,6 +3658,7 @@ export default function App() {
               return Number(s.institution_id) === userInst;
             })
           : [];
+        registerUserPhotos(safeData);
         setStudents(safeData);
         // Instant sync with dashboard stats so enrolled count updates with 0ms lag!
         setStats(prev => ({
@@ -4065,6 +4067,7 @@ export default function App() {
       if (res.ok) {
         const data = await res.json();
         const teacherUsers = data.filter(u => u.role === 'teacher' || u.role === 'admin');
+        registerUserPhotos(teacherUsers);
         setTeachers(teacherUsers);
         localStorage.setItem('cached_teachers', JSON.stringify(teacherUsers));
       }

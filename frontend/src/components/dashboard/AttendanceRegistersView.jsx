@@ -10,6 +10,7 @@ import {
   findLogByRouteId,
   extractPeriodNumber,
 } from '../../utils/attendanceDateUtils';
+import UserAvatar from '../common/UserAvatar';
 
 export function AttendanceRegistersHeaderAction() {
   return null;
@@ -225,9 +226,7 @@ export default function AttendanceRegistersView({
           {/* Student Identity Card */}
           <div className="golden-os-form-section" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
-              <div className="golden-os-avatar" style={{ width: '44px', height: '44px', fontSize: '0.96rem' }}>
-                {getInitials(resolvedDetailLog.name)}
-              </div>
+              <UserAvatar user={resolvedDetailLog} name={resolvedDetailLog.name} fallback="ST" size={44} style={{ fontSize: '0.96rem' }} />
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {resolvedDetailLog.name || 'Student'}
@@ -661,7 +660,7 @@ export default function AttendanceRegistersView({
                       onClick={() => openLogDetail(log)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">{getInitials(log.name)}</div>
+                        <UserAvatar user={log} name={log.name} fallback="ST" />
                         <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
                           <span style={{
                             fontSize: '0.92rem',

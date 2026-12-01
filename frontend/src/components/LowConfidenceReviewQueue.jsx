@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
 import { getInitials } from '../utils/attendanceDateUtils';
+import UserAvatar from './common/UserAvatar';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -266,9 +267,7 @@ export default function LowConfidenceReviewQueue({
 
             <div className="golden-os-form-section" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                <div className="golden-os-avatar" style={{ width: '46px', height: '46px', fontSize: '0.96rem' }}>
-                  {getInitials(selectedItem.candidate_name, 'FM')}
-                </div>
+                <UserAvatar user={{ id: selectedItem.candidate_student_id, roll: selectedItem.candidate_roll, name: selectedItem.candidate_name }} name={selectedItem.candidate_name} fallback="FM" size={46} style={{ fontSize: '0.96rem' }} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#785927', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                     {pct}% Similarity Match · {st}
@@ -526,7 +525,7 @@ export default function LowConfidenceReviewQueue({
                     className="golden-os-list-row"
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div className="golden-os-avatar">{getInitials(item.candidate_name, 'FM')}</div>
+                      <UserAvatar user={{ id: item.candidate_student_id, roll: item.candidate_roll, name: item.candidate_name }} name={item.candidate_name} fallback="FM" />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {item.candidate_name}

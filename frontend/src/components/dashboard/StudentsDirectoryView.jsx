@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import UserAvatar from '../common/UserAvatar';
 
 export function StudentsDirectoryHeaderAction({
   serverWarmingUp,
@@ -384,9 +385,7 @@ export default function StudentsDirectoryView({
           {/* Hero Student Card */}
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
-              <div className="golden-os-avatar" style={{ width: '48px', height: '48px', fontSize: '1rem' }}>
-                {getInitials(editingStudent.name)}
-              </div>
+              <UserAvatar user={editingStudent} name={editingStudent.name} fallback="ST" size={48} style={{ fontSize: '1rem' }} />
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#2b2112', overflowWrap: 'anywhere' }}>
                   {editingStudent.name}
@@ -831,7 +830,7 @@ export default function StudentsDirectoryView({
                 onClick={() => handleOpenStudentDetail(student)}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <div className="golden-os-avatar">{getInitials(student.name)}</div>
+                  <UserAvatar user={student} name={student.name} fallback="ST" />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                       {student.name}

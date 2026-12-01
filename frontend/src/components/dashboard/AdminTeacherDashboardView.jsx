@@ -15,6 +15,7 @@ import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
 import { getApiBaseUrl } from '../../utils/platform';
 import { getInitials } from '../../utils/attendanceDateUtils';
+import UserAvatar from '../common/UserAvatar';
 
 export default function AdminTeacherDashboardView({
   fetchStats,
@@ -132,20 +133,19 @@ export default function AdminTeacherDashboardView({
                   >
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0 }}>
-                        <div
-                          className="golden-os-avatar"
+                        <UserAvatar
+                          user={currentUser}
+                          name={currentUser?.name}
+                          fallback="T"
+                          size={42}
                           style={{
-                            width: '42px',
-                            height: '42px',
                             fontSize: '0.92rem',
                             background: 'linear-gradient(135deg, #785927, #5e441b)',
                             color: '#fffdf8',
                             borderColor: '#785927',
                             flexShrink: 0,
                           }}
-                        >
-                          {(currentUser?.name || 'T').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase()}
-                        </div>
+                        />
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px', color: '#785927' }}>
                             Faculty Home · {new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
@@ -399,9 +399,7 @@ export default function AdminTeacherDashboardView({
                             className="golden-os-list-row"
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                              <div className="golden-os-avatar">
-                                {getInitials(log.name, 'ST')}
-                              </div>
+                              <UserAvatar user={log} name={log.name} fallback="ST" />
                               <div style={{ minWidth: 0, flex: 1, fontSize: '0.88rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 {log.name} {log.roll ? `(${log.roll})` : ''}
                               </div>

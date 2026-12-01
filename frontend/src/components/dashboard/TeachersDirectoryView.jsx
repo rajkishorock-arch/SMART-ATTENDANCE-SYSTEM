@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
 import { WEEKDAYS_7 } from '../../utils/scheduleUtils';
 import WeeklyTimetableGrid from '../WeeklyTimetableGrid';
+import UserAvatar from '../common/UserAvatar';
 
 const getInitials = (name, fallback = 'TR') => {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -325,7 +326,7 @@ export default function TeachersDirectoryView({
                       onClick={() => openTeacherDetail(t)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">{getInitials(t.name, 'TR')}</div>
+                        <UserAvatar user={t} name={t.name} fallback="TR" />
                         <div style={{ minWidth: 0, flex: 1 }}>
                           <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                             {t.name}
@@ -362,9 +363,13 @@ export default function TeachersDirectoryView({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
-                <div className="golden-os-avatar" style={{ width: '44px', height: '44px' }}>
-                  {teacherView === 'detail' && editingTeacher ? getInitials(editingTeacher.name, 'TR') : <UserPlus size={18} />}
-                </div>
+                {teacherView === 'detail' && editingTeacher ? (
+                  <UserAvatar user={editingTeacher} name={editingTeacher.name} fallback="TR" size={44} />
+                ) : (
+                  <div className="golden-os-avatar" style={{ width: '44px', height: '44px' }}>
+                    <UserPlus size={18} />
+                  </div>
+                )}
                 <div style={{ minWidth: 0 }}>
                   <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#2b2112', overflowWrap: 'anywhere' }}>
                     {teacherView === 'detail' && editingTeacher ? editingTeacher.name : 'Register New Teacher'}
