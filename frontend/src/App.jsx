@@ -3764,7 +3764,7 @@ export default function App() {
       playCyberSound('error');
       return;
     }
-    const targetSubjectId = manualSubjectId || selectedSubjectId || (subjects && subjects.length > 0 ? String(subjects[0].id) : '');
+    const targetSubjectId = manualSubjectId || selectedSubjectId || '';
     const parsedSubjectId = parseInt(targetSubjectId, 10);
     if (!targetSubjectId || Number.isNaN(parsedSubjectId)) {
       alert('Please select a subject before submitting manual attendance.');

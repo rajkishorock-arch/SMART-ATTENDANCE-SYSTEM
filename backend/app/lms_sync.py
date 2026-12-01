@@ -108,7 +108,10 @@ def run_sync(db, institution_id, outbound):
     error = None
     try:
         if outbound:
-            records = db.query(models.AttendanceModel).filter_by(institution_id=institution_id).all()
+            q = db.query(models.AttendanceModel).filter_by(institution_id=institution_id)
+            if getattr(cfg, "last_sync_at", None) is not None and hasattr(models.AttendanceModel, "timestamp"):
+                q = q.filter(models.AttendanceModel.timestamp >= cfg.last_sync_at)
+            records = q.order_by(models.AttendanceModel.id.desc()).limit(500).all()
             fields = ("id", "roll", "date", "time", "attendance", "subject_id")
             rows = [{field: getattr(record, field) for field in fields} for record in records]
             response = requests.post(endpoint + "/attendance", headers=headers,

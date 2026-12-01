@@ -199,11 +199,19 @@ def calculate_monthly_payroll(
         ).all()
 
         present_count = sum(1 for l in logs if l.status in ["PRESENT", "OVERTIME"])
+        overtime_days = sum(1 for l in logs if l.status == "OVERTIME")
+        overtime_hours = sum(float(getattr(l, "overtime_hours", 0) or 0) for l in logs)
         half_count = sum(1 for l in logs if l.status == "HALF_DAY")
         absent_count = max(0, working_days - (present_count + half_count))
 
+        # Add paid overtime (1.5x hourly rate if hours logged, else +0.5x daily bonus per OVERTIME day)
+        hourly_rate = base_salary / float(working_days * 8.0)
+        overtime_pay = round(
+            (overtime_hours * hourly_rate * 1.5) if overtime_hours > 0 else (overtime_days * daily_rate * 0.5),
+            2,
+        )
         deductions = round((absent_count * daily_rate) + (half_count * daily_rate * 0.5), 2)
-        gross = base_salary
+        gross = round(base_salary + overtime_pay, 2)
         net = round(max(0.0, gross - deductions), 2)
 
         # Upsert payroll record

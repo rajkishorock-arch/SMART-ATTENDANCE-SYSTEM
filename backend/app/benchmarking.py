@@ -17,7 +17,7 @@ NATIONAL_BENCHMARKS = {
     "avg_streak_days": 4.2,
     "low_attendance_rate": 0.18,    # 18% students below 75%
     "avg_points_per_student": 320,
-    "source": "Smart Attendance System Aggregated Data (Anonymized)",
+    "source": "Reference Baseline (Simulated — Not Live National Feed)",
 }
 
 
@@ -63,6 +63,7 @@ def compare_with_benchmarks(
             "avg_streak_days": delta(round(avg_streak_val, 2), NATIONAL_BENCHMARKS["avg_streak_days"]),
         },
         "benchmark_source": NATIONAL_BENCHMARKS["source"],
+        "is_simulated": True,
         "insights": _generate_insights(avg_pct, low_att, avg_streak_val),
     }
 

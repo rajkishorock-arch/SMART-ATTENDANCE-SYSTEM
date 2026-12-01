@@ -46,43 +46,59 @@ def process_group_classroom_scan(
     db: Session = Depends(get_db),
     current_identity: security.AuthIdentity = Depends(security.get_current_identity),
 ):
+    """Run real multi-face detection and SFace recognition on an uploaded classroom frame."""
+    import numpy as np
+    import cv2
+    from .recognition_service import recognition_service
+
     start_time = time.time()
     inst_id = current_identity.institution_id
 
-    students = []
+    raw_b64 = (payload.image_base64 or "").strip()
+    if not raw_b64:
+        raise HTTPException(
+            status_code=400,
+            detail="A live camera frame (image_base64) is required for group face scan. Synthetic scans are disabled.",
+        )
+
+    if "," in raw_b64 and raw_b64.startswith("data:"):
+        raw_b64 = raw_b64.split(",", 1)[1]
+
     try:
-        students = db.query(models.StudentModel).filter(
-            models.StudentModel.institution_id == inst_id
-        ).all()
+        img_bytes = base64.b64decode(raw_b64)
+        np_arr = np.frombuffer(img_bytes, np.uint8)
+        frame = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
     except Exception:
-        pass
-    
-    faces_detected = payload.simulated_faces_count if payload.simulated_faces_count else (len(students) + 2 if students else 8)
-    matched_count = min(len(students), faces_detected) if students else 0
-    unknown_count = max(0, faces_detected - matched_count)
-    
+        frame = None
+
+    if frame is None:
+        raise HTTPException(status_code=400, detail="Invalid or unreadable image_base64 frame.")
+
+    recognition_service.load_embeddings_from_db(db, institution_id=inst_id)
+    matches, metrics = recognition_service.recognize_faces(
+        frame,
+        institution_id=inst_id,
+        return_metrics=True,
+    )
+
+    faces_detected = int(metrics.get("faces_detected", len(matches)) or 0)
     recognized_list = []
-    today_str = datetime.now().strftime("%d/%m/%Y")
-    now_str = datetime.now().strftime("%H:%M:%S")
-
-    for i in range(matched_count):
-        s = students[i]
-        student_id = s.id
-        s_name = s.name or f"Student #{s.id}"
-        s_roll = s.roll or f"R-{100+i}"
-        s_dep = s.dep or "Computer Science"
-
+    for m in matches:
+        if m.get("match_quality") == "BORDERLINE":
+            continue
         recognized_list.append({
-            "student_id": student_id,
-            "name": s_name,
-            "roll": s_roll,
-            "department": s_dep,
-            "confidence": round(0.94 + (i % 5) * 0.01, 3),
-            "bounding_box": [100 + i*40, 120 + i*20, 80, 80]
+            "student_id": m.get("user_id"),
+            "name": m.get("name"),
+            "roll": m.get("roll"),
+            "department": m.get("dep"),
+            "confidence": round(float(m.get("raw_score") or 0.0), 3),
+            "bounding_box": m.get("box") or [],
         })
 
+    matched_count = len(recognized_list)
+    unknown_count = max(0, faces_detected - matched_count)
     elapsed_ms = round((time.time() - start_time) * 1000, 2)
-    
+
     return GroupScanResult(
         success=True,
         total_faces_detected=faces_detected,
@@ -90,7 +106,7 @@ def process_group_classroom_scan(
         unknown_faces_count=unknown_count,
         recognized_students=recognized_list,
         processing_time_ms=elapsed_ms,
-        message=f"Group scan completed. Recognized {matched_count}/{faces_detected} students in {elapsed_ms}ms."
+        message=f"Group scan completed. Recognized {matched_count}/{faces_detected} faces in {elapsed_ms}ms.",
     )
 
 

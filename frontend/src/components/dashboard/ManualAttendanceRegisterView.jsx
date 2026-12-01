@@ -48,7 +48,7 @@ export default function ManualAttendanceRegisterView({
 }) {
   const [expandedNoteIds, setExpandedNoteIds] = useState({});
 
-  const activeManualSubId = manualSubjectId || (subjects.length > 0 ? String(subjects[0].id) : '');
+  const activeManualSubId = manualSubjectId || (userRole === 'teacher' && subjects.length === 1 ? String(subjects[0].id) : '');
   const selectedSubject = subjects.find(sub => String(sub.id) === String(activeManualSubId));
   const subjectDept = selectedSubject ? selectedSubject.department : '';
   const subjectSem = selectedSubject ? (selectedSubject.semester || '') : '';
@@ -176,9 +176,14 @@ export default function ManualAttendanceRegisterView({
                   }}
                 >
                   {subjects.length > 0 ? (
-                    subjects.map(s => (
-                      <option key={s.id} value={String(s.id)}>{s.name} ({s.code || s.id})</option>
-                    ))
+                    <>
+                      {!(userRole === 'teacher' && subjects.length === 1) && (
+                        <option value="">Select Subject ({subjects.length})</option>
+                      )}
+                      {subjects.map(s => (
+                        <option key={s.id} value={String(s.id)}>{s.name} ({s.code || s.id})</option>
+                      ))}
+                    </>
                   ) : (
                     <option value="">No subjects configured</option>
                   )}
@@ -452,7 +457,7 @@ export default function ManualAttendanceRegisterView({
             </button>
             <button
               type="button"
-              disabled={isSubmittingManual || deptStudents.length === 0 || sundayBlocked}
+              disabled={isSubmittingManual || !activeManualSubId || deptStudents.length === 0 || sundayBlocked}
               onClick={onSubmitRegister}
               className="golden-os-action-pill"
               style={{
