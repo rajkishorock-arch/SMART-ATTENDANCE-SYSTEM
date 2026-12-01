@@ -162,8 +162,17 @@ export default function AdminTeacherDashboardView({
                   logs={dashboardRecentLogs}
                   students={filteredStudents}
                   sessionActive={attendanceActive}
+                  activeSubjectId={selectedTeacherSubjectId || selectedSubjectId}
+                  onSubjectChange={(val) => {
+                    if (setSelectedTeacherSubjectId) setSelectedTeacherSubjectId(val);
+                    else if (setSelectedSubjectId) setSelectedSubjectId(val);
+                  }}
                   onStartSession={(subId, period) => {
-                    if (subId) setSelectedSubjectId(String(subId));
+                    if (subId) {
+                      const nextId = String(subId);
+                      if (setSelectedTeacherSubjectId) setSelectedTeacherSubjectId(nextId);
+                      setSelectedSubjectId(nextId);
+                    }
                     if (period) setSessionPeriod(period);
                     setSessionActive(true);
                     setActiveTab('attendance');

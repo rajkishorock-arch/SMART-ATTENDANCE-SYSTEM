@@ -10812,7 +10812,20 @@ export default function App() {
               stats={stats}
               scopedDashboardStats={scopedDashboardStats}
               selectedTeacherSubjectId={selectedTeacherSubjectId}
-              setSelectedTeacherSubjectId={setSelectedTeacherSubjectId}
+              setSelectedTeacherSubjectId={(val) => {
+                const nextVal = val ? String(val) : '';
+                setSelectedTeacherSubjectId(nextVal);
+                if (nextVal) {
+                  setSelectedSubjectId(nextVal);
+                  setManualSubjectId(nextVal);
+                  setSelectedHistorySubjectId(nextVal);
+                  setSelectedTeacherLogSubjectId(nextVal);
+                  setSelectedReportSubjectId(nextVal);
+                } else {
+                  setSelectedTeacherLogSubjectId('');
+                  setSelectedReportSubjectId('');
+                }
+              }}
               isMobileView={isMobileView}
               setSelectedAuditLog={(log) => {
                 if (log) {

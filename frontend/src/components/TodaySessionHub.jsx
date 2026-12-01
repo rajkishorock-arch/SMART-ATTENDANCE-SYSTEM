@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import {
   Play,
   Square,
@@ -24,8 +24,10 @@ export default function TodaySessionHub({
   onSendAbsenteeAlerts,
   lang = 'en',
   onNavigateTab,
+  activeSubjectId = '',
+  onSubjectChange = null,
 }) {
-  const [selectedSubjectId, setSelectedSubjectId] = useState('');
+  const [selectedSubjectId, setSelectedSubjectId] = useState(activeSubjectId ? String(activeSubjectId) : '');
   const [selectedPeriod, setSelectedPeriod] = useState('Period 1');
   const [showSummaryModal, setShowSummaryModal] = useState(false);
   const [lastEndedSummary, setLastEndedSummary] = useState(null);
@@ -68,6 +70,12 @@ export default function TodaySessionHub({
     return safeSubjects.find(s => String(s.id) === String(effectiveSubjectId)) || safeSubjects[0] || null;
   }, [safeSubjects, effectiveSubjectId]);
 
+  useEffect(() => {
+    if (activeSubjectId && safeSubjects.some(s => String(s.id) === String(activeSubjectId))) {
+      setSelectedSubjectId(String(activeSubjectId));
+    }
+  }, [activeSubjectId, safeSubjects]);
+
   const handlePeriodClick = (p) => {
     setSelectedPeriod(p);
     const pNum = parseInt(p.replace(/\D/g, ''), 10);
@@ -80,7 +88,9 @@ export default function TodaySessionHub({
         return hour === targetHour;
       });
       if (match && match.subject_id) {
-        setSelectedSubjectId(String(match.subject_id));
+        const nextId = String(match.subject_id);
+        setSelectedSubjectId(nextId);
+        if (onSubjectChange) onSubjectChange(nextId);
       }
     }
   };
@@ -313,7 +323,11 @@ export default function TodaySessionHub({
               {safeSubjects.length > 0 ? (
                 <select
                   value={effectiveSubjectId}
-                  onChange={e => setSelectedSubjectId(e.target.value)}
+                  onChange={e => {
+                    const val = e.target.value;
+                    setSelectedSubjectId(val);
+                    if (onSubjectChange) onSubjectChange(val);
+                  }}
                   className="golden-os-input"
                   style={{ fontWeight: 700 }}
                 >
