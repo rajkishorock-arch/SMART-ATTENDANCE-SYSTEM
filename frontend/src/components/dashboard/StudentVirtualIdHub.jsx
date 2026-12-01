@@ -249,6 +249,7 @@ export default function StudentVirtualIdHub({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div
+                className="student-virtual-id-avatar"
                 style={{
                   width: '64px',
                   height: '72px',
@@ -286,9 +287,9 @@ export default function StudentVirtualIdHub({
             </div>
 
             <div className="golden-os-form-section" style={{ gap: '8px', padding: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.84rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid rgba(140, 122, 91, 0.22)', fontSize: '0.84rem' }}>
                 <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Roll Number</span>
-                <span style={{ color: '#684c20', fontWeight: 800 }}>{studentRoll}</span>
+                <span className="student-virtual-id-roll" style={{ color: '#684c20', fontWeight: 800 }}>{studentRoll}</span>
               </div>
               <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: studentCourse ? '1px solid #f2ead9' : 'none', fontSize: '0.84rem' }}>
                 <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Branch / Dept</span>

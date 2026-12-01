@@ -27,49 +27,54 @@ export default function OfflineBanner() {
   return (
     <div
       className="offline-banner"
+      role="status"
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        width: '100%',
+        top: 'max(10px, env(safe-area-inset-top, 10px))',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        maxWidth: 'calc(100% - 24px)',
         zIndex: 99999,
-        background: 'linear-gradient(90deg, #b45309, #d97706)',
-        color: '#ffffff',
-        display: 'flex',
+        background: 'rgba(24, 20, 14, 0.92)',
+        border: '1px solid rgba(245, 158, 11, 0.5)',
+        borderRadius: '999px',
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+        color: '#fde68a',
+        display: 'inline-flex',
         alignItems: 'center',
-        justifyContent: 'center',
-        gap: '12px',
-        padding: '8px 16px',
-        fontSize: '0.82rem',
-        fontWeight: 600,
-        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
-        boxSizing: 'border-box'
+        gap: '8px',
+        padding: '5px 12px',
+        fontSize: '0.74rem',
+        fontWeight: 700,
+        whiteSpace: 'nowrap',
+        boxShadow: '0 6px 20px rgba(0, 0, 0, 0.35)',
+        boxSizing: 'border-box',
       }}
     >
-      <WifiOff size={16} style={{ flexShrink: 0 }} />
-      <span>Offline Mode — Displaying cached data. Will auto-sync when network reconnects.</span>
+      <WifiOff size={13} style={{ flexShrink: 0, color: '#f59e0b' }} />
+      <span>Offline · Cached mode</span>
       <button
+        type="button"
         onClick={() => setDismissed(true)}
+        aria-label="Dismiss offline notice"
+        title="Dismiss"
         style={{
-          background: 'rgba(255, 255, 255, 0.2)',
+          background: 'rgba(255, 255, 255, 0.12)',
           border: 'none',
-          borderRadius: '4px',
-          color: '#ffffff',
+          borderRadius: '999px',
+          color: '#fde68a',
           cursor: 'pointer',
-          padding: '3px 8px',
-          marginLeft: '8px',
-          display: 'flex',
+          width: '20px',
+          height: '20px',
+          padding: 0,
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: '4px',
-          fontSize: '0.75rem',
-          fontWeight: 700,
-          opacity: 0.9,
-          transition: 'all 0.2s ease'
+          justifyContent: 'center',
+          flexShrink: 0,
         }}
-        title="Dismiss banner"
       >
-        <X size={14} /> Close
+        <X size={12} />
       </button>
     </div>
   );

@@ -11061,3 +11061,28 @@ html.dark-mode .student-id-pass-card > div:nth-child(2) > div:last-child {
   border-color: #3a3a46 !important;
   color: #f4f4f5 !important;
 }
+html.dark-mode .feedback-banner.is-success,
+html.dark-mode .feedback-banner.is-success div,
+html.dark-mode .feedback-banner.is-success span {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(16, 185, 129, 0.38) !important;
+  color: #6ee7b7 !important;
+}
+html.dark-mode .feedback-banner.is-success svg {
+  color: #34d399 !important;
+}
+html.dark-mode .feedback-banner.is-error,
+html.dark-mode .feedback-banner.is-error div,
+html.dark-mode .feedback-banner.is-error span {
+  background: rgba(239, 68, 68, 0.14) !important;
+  border-color: rgba(239, 68, 68, 0.38) !important;
+  color: #fca5a5 !important;
+}
+html.dark-mode .student-virtual-id-avatar {
+  background: #22222a !important;
+  border-color: #3a3a46 !important;
+  color: #e8c374 !important;
+}
+html.dark-mode .student-virtual-id-roll {
+  color: #e8c374 !important;
+}
