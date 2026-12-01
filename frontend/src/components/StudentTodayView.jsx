@@ -133,7 +133,7 @@ export default function StudentTodayView({
       {/* ── Today's Check-in Status Card ── */}
       <div style={{ width: '100%', minWidth: 0 }}>
         {/* Card 1: Today's Check-in Status */}
-        <div style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
+        <div className="student-today-card" style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
             <div
               className="golden-os-avatar"
