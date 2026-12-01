@@ -513,45 +513,6 @@ export default function App() {
   const [lockdownActive, setLockdownActive] = useState(false);
   const [lockdownFleetSummary, setLockdownFleetSummary] = useState({ loading: false, total: 0, online: 0, offline: 0, pending: 0, error: '' });
   const [allowSundayAttendance, setAllowSundayAttendance] = useState(false);
-
-  // Re-fetch logs and stats whenever offline queue reconciles records with backend
-  useEffect(() => {
-    const onQueueSynced = () => {
-      if (token && userRole !== 'student') {
-        fetchStats(token);
-        fetchLogs(token);
-      }
-    };
-    window.addEventListener('smart-attendance:queue-synced', onQueueSynced);
-    return () => window.removeEventListener('smart-attendance:queue-synced', onQueueSynced);
-  }, [token, userRole]);
-
-  // Fetch per-scanner lockdown confirmation telemetry when Campus Lockdown is active
-  useEffect(() => {
-    if (!lockdownActive || !token || (userRole !== 'admin' && userRole !== 'teacher')) return undefined;
-    let active = true;
-    const loadFleet = async () => {
-      try {
-        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: true, error: '' }));
-        const res = await fetch(`${API_BASE_URL}/devices/summary`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) throw new Error('Unable to read scanner fleet status');
-        const data = await res.json();
-        if (!active) return;
-        const total = Number(data.total_devices || 0);
-        const online = Number(data.online_devices || 0);
-        const offline = Number(data.offline_devices || 0);
-        const pending = Math.max(0, total - online - offline);
-        setLockdownFleetSummary({ loading: false, total, online, offline, pending, error: '' });
-      } catch {
-        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: false, error: 'Fleet telemetry unavailable' }));
-      }
-    };
-    loadFleet();
-    const timer = setInterval(loadFleet, 10000);
-    return () => { active = false; clearInterval(timer); };
-  }, [lockdownActive, token, userRole, API_BASE_URL]);
   const [scannedStudent, setScannedStudent] = useState(null);
   const [showConsentModal, setShowConsentModal] = useState(
     () => localStorage.getItem('biometric_consent') !== 'true'
@@ -649,6 +610,45 @@ export default function App() {
     sendHeartbeat: authSendHeartbeat,
     fetchActiveUsers: authFetchActiveUsers,
   } = useAuth();
+
+  // Re-fetch logs and stats whenever offline queue reconciles records with backend
+  useEffect(() => {
+    const onQueueSynced = () => {
+      if (token && userRole !== 'student') {
+        fetchStats(token);
+        fetchLogs(token);
+      }
+    };
+    window.addEventListener('smart-attendance:queue-synced', onQueueSynced);
+    return () => window.removeEventListener('smart-attendance:queue-synced', onQueueSynced);
+  }, [token, userRole]);
+
+  // Fetch per-scanner lockdown confirmation telemetry when Campus Lockdown is active
+  useEffect(() => {
+    if (!lockdownActive || !token || (userRole !== 'admin' && userRole !== 'teacher')) return undefined;
+    let active = true;
+    const loadFleet = async () => {
+      try {
+        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: true, error: '' }));
+        const res = await fetch(`${API_BASE_URL}/devices/summary`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) throw new Error('Unable to read scanner fleet status');
+        const data = await res.json();
+        if (!active) return;
+        const total = Number(data.total_devices || 0);
+        const online = Number(data.online_devices || 0);
+        const offline = Number(data.offline_devices || 0);
+        const pending = Math.max(0, total - online - offline);
+        setLockdownFleetSummary({ loading: false, total, online, offline, pending, error: '' });
+      } catch {
+        if (active) setLockdownFleetSummary(prev => ({ ...prev, loading: false, error: 'Fleet telemetry unavailable' }));
+      }
+    };
+    loadFleet();
+    const timer = setInterval(loadFleet, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [lockdownActive, token, userRole, API_BASE_URL]);
 
   // Tenant Context
   const {
