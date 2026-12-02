@@ -8329,22 +8329,63 @@ button:active:not(:disabled),
   background: rgb(27 23 17 / 58%); backdrop-filter: blur(6px);
 }
 .enroll-camera {
-  box-sizing: border-box; width: min(100%, 610px); max-height: calc(100dvh - 24px);
-  overflow: auto; border: 1px solid #dfcba6; border-radius: 20px;
-  background: linear-gradient(145deg, #fffdfa, #f4ebdc); color: #302719;
-  box-shadow: 0 18px 60px rgb(24 19 12 / 28%);
+  box-sizing: border-box; width: min(100%, 420px); max-height: calc(100dvh - 20px);
+  overflow: auto; border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 26px;
+  background: #1a1612; color: #f8fafc;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  padding: 14px; display: flex; flex-direction: column; gap: 12px;
 }
-.enroll-camera header, .enroll-camera footer {
-  padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+.enroll-camera header {
+  padding: 2px 4px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
 }
-.enroll-camera h2, .enroll-camera p { margin: 0; color: #352b20; }
-.enroll-camera h2 { font-size: 1.15rem; }
-.enroll-camera header button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 50%; background: #fffaf2; color: #46351e; border: 1px solid #d9c8aa; }
-.enroll-camera footer button { flex-shrink: 0; }
-.enroll-preview { position: relative; width: 100%; height: min(52dvh, 395px); background: #211f1c; overflow: hidden; }
-.enroll-preview > video { position: absolute!important; inset: 0; width: 100%!important; height: 100%!important; max-height: none!important; object-fit: cover!important; object-position: center; transform: scaleX(-1); }
-.enroll-guide { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); height: 74%; aspect-ratio: 3/4; max-width: 74%; border: 2px solid #ffe4a7; border-radius: 48%; pointer-events: none; }
-@media(max-width: 500px) { .enroll-camera footer { align-items: stretch; flex-direction: column; } }
+.enroll-camera footer {
+  padding: 2px 2px 4px; display: flex; flex-direction: column; align-items: stretch; gap: 10px;
+}
+.enroll-camera h2, .enroll-camera p { margin: 0; color: #f8fafc; }
+.enroll-camera h2 { font-size: 1.06rem; font-weight: 800; }
+.enroll-camera header p { font-size: 0.78rem; color: #c8bfa8; margin-top: 2px; }
+.enroll-camera footer p { font-size: 0.78rem; color: #e2d9c5; text-align: center; }
+.enroll-camera header button {
+  display: grid; place-items: center; width: 38px; height: 38px; min-width: 38px; min-height: 38px;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer;
+}
+.enroll-preview {
+  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 58dvh;
+  background: #0f0d0b; border-radius: 20px; overflow: hidden;
+}
+.enroll-preview > video {
+  position: absolute !important; inset: 0 !important;
+  width: 100% !important; height: 100% !important; min-height: 100% !important; max-height: none !important;
+  object-fit: cover !important; object-position: center !important; display: block !important;
+}
+.enroll-corner-guide {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 62%; aspect-ratio: 3 / 4; pointer-events: none;
+}
+.enroll-corner-guide span {
+  position: absolute; width: 24px; height: 24px; border-color: rgba(56, 189, 248, 0.85); border-style: solid;
+}
+.enroll-corner-guide span:nth-child(1) { top: 0; left: 0; border-width: 2.5px 0 0 2.5px; border-top-left-radius: 10px; }
+.enroll-corner-guide span:nth-child(2) { top: 0; right: 0; border-width: 2.5px 2.5px 0 0; border-top-right-radius: 10px; }
+.enroll-corner-guide span:nth-child(3) { bottom: 0; left: 0; border-width: 0 0 2.5px 2.5px; border-bottom-left-radius: 10px; }
+.enroll-corner-guide span:nth-child(4) { bottom: 0; right: 0; border-width: 0 2.5px 2.5px 0; border-bottom-right-radius: 10px; }
+.enroll-actions-row {
+  display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px;
+}
+.enroll-upload-btn, .enroll-register-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  height: 44px; border-radius: 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
+}
+.enroll-upload-btn {
+  background: rgba(255, 255, 255, 0.1); color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+.enroll-register-btn {
+  background: linear-gradient(135deg, #9a712b 0%, #6b4c1b 100%); color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 6px 18px rgba(107, 76, 27, 0.35);
+}
 @media(prefers-reduced-motion: no-preference) { .enroll-camera { animation: enroll-appear 140ms ease-out; } }
 @keyframes enroll-appear { from { opacity: .85; transform: translateY(4px); } }
 

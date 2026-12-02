@@ -80,6 +80,7 @@ import {
   Sun,
   Smartphone,
   Download,
+  Upload,
 } from 'lucide-react';
 import { openCameraStream, captureFrameBlob, getCaptureDimensions, loadCameraSettings, getCameraPreset, wakeBackend } from './utils/cameraScanner';
 import { createFaceDetector, extractFaceBox, drawFaceBox } from './utils/faceDetectionEngine';
@@ -4409,13 +4410,23 @@ export default function App() {
   // Webcam Capture & Training handlers
 
   const enrollmentRequest = useRef(0);
-  const startWebcam = async () => {
+  const enrollUploadInputRef = useRef(null);
+  const [enrollFacingMode, setEnrollFacingMode] = useState('user');
+  const [enrollUploadFile, setEnrollUploadFile] = useState(null);
+  const [enrollUploadPreview, setEnrollUploadPreview] = useState('');
+
+  const startWebcam = async (overrideFacing) => {
+    const mode = overrideFacing || enrollFacingMode || 'user';
     const request = ++enrollmentRequest.current;
     setWebcamError('');
     setWebcamBootActive(true);
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: 'user' } }
+        video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: { ideal: mode } }
       });
       if (request !== enrollmentRequest.current || !videoRef.current) {
         stream.getTracks().forEach(track => track.stop());
@@ -4430,10 +4441,23 @@ export default function App() {
     }
   };
 
+  const toggleEnrollCamera = () => {
+    playCyberSound('click');
+    const next = enrollFacingMode === 'user' ? 'environment' : 'user';
+    setEnrollFacingMode(next);
+    if (enrollUploadPreview) {
+      URL.revokeObjectURL(enrollUploadPreview);
+      setEnrollUploadPreview('');
+      setEnrollUploadFile(null);
+    }
+    startWebcam(next);
+  };
+
   useEffect(() => {
     if (!showWebcamModal || !captureStudent?.id) return;
-    startWebcam();
+    startWebcam(enrollFacingMode);
     return stopWebcam;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [showWebcamModal, captureStudent?.id]);
 
   const stopWebcam = () => {
@@ -4452,6 +4476,10 @@ export default function App() {
 
   const closeWebcamModal = () => {
     stopWebcam();
+    if (enrollUploadPreview) URL.revokeObjectURL(enrollUploadPreview);
+    setEnrollUploadPreview('');
+    setEnrollUploadFile(null);
+    setEnrollFacingMode('user');
     setShowWebcamModal(false);
     setCaptureStudent(null);
     setCapturedCount(0);
@@ -6107,21 +6135,65 @@ export default function App() {
     }
   }, [studentWebcamActive]);
 
-  const captureFrame = async () => {
-    if (!videoRef.current || !canvasRef.current || !streamRef.current) return false;
+  const uploadStudentSampleBlob = async (blob, filename = 'sample.jpg') => {
     if (!captureStudent || !captureStudent.id || isNaN(parseInt(captureStudent.id))) {
       setWebcamError('Invalid or missing student ID for face upload.');
       return false;
     }
     const studentId = parseInt(captureStudent.id);
+    if (isDemoMode) {
+      await new Promise((r) => setTimeout(r, 800));
+      setStudents(prev => prev.map(s => s.id === captureStudent.id ? { ...s, details: { ...s.details, photo: 'yes' } } : s));
+      setWebcamError('');
+      return true;
+    }
+
+    const formData = new FormData();
+    formData.append('file', blob, filename);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/users/students/${studentId}/upload-sample`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      let data = {};
+      const rawText = await res.text();
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        data = { detail: `Server error (${res.status}). Image may be too large or server restarting.` };
+      }
+
+      if (res.ok) {
+        setWebcamError('');
+        return true;
+      }
+      const detailMsg = typeof data.detail === 'string' ? data.detail : (Array.isArray(data.detail) ? data.detail[0]?.msg : null);
+      const finalErr = detailMsg || 'Face detection failed. Adjust position.';
+      setWebcamError(finalErr);
+      alert(`⚠️ BIOMETRIC FACE REGISTRATION REJECTED:\n\n${finalErr}`);
+      return false;
+    } catch (err) {
+      const isFetchErr = err.message && (err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed'));
+      const errMsg = isFetchErr ? 'Connection error. The backend server might be starting up or unreachable. Please try again.' : (err.message || 'Connection error during upload.');
+      setWebcamError(errMsg);
+      alert(`⚠️ BIOMETRIC UPLOAD ERROR:\n\n${errMsg}`);
+      return false;
+    }
+  };
+
+  const captureFrame = async () => {
+    if (!videoRef.current || !canvasRef.current || !streamRef.current) return false;
     const video = videoRef.current;
     const canvas = canvasRef.current;
     const context = canvas.getContext('2d');
 
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
-
-    // Draw the current video frame onto the canvas
     context.drawImage(video, 0, 0, canvas.width, canvas.height);
 
     return new Promise((resolve) => {
@@ -6130,64 +6202,31 @@ export default function App() {
           resolve(false);
           return;
         }
-
-        if (isDemoMode) {
-          setTimeout(() => {
-            setStudents(prev => prev.map(s => s.id === captureStudent.id ? { ...s, details: { ...s.details, photo: 'yes' } } : s));
-            setWebcamError('');
-            resolve(true);
-          }, 1000);
-          return;
-        }
-
-        const formData = new FormData();
-        formData.append('file', blob, 'sample.jpg');
-
-        try {
-          const res = await fetch(`${API_BASE_URL}/users/students/${studentId}/upload-sample`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`
-            },
-            body: formData
-          });
-
-          let data = {};
-          const rawText = await res.text();
-          try {
-            data = rawText ? JSON.parse(rawText) : {};
-          } catch {
-            data = { detail: `Server error (${res.status}). Image may be too large or server restarting.` };
-          }
-
-          if (res.ok) {
-            setWebcamError(''); // Clear face warnings on success
-            resolve(true);
-          } else {
-            const detailMsg = typeof data.detail === 'string' ? data.detail : (Array.isArray(data.detail) ? data.detail[0]?.msg : null);
-            const finalErr = detailMsg || 'Face detection failed. Adjust position.';
-            setWebcamError(finalErr);
-            alert(`⚠️ BIOMETRIC FACE REGISTRATION REJECTED:\n\n${finalErr}`);
-            resolve(false);
-          }
-        } catch (err) {
-          const isFetchErr = err.message && (err.message.includes('fetch') || err.message.includes('NetworkError') || err.message.includes('Failed'));
-          const errMsg = isFetchErr ? 'Connection error. The backend server might be starting up or unreachable. Please try again.' : (err.message || 'Connection error during upload.');
-          setWebcamError(errMsg);
-          alert(`⚠️ BIOMETRIC UPLOAD ERROR:\n\n${errMsg}`);
-          resolve(false);
-        }
+        const ok = await uploadStudentSampleBlob(blob, 'sample.jpg');
+        resolve(ok);
       }, 'image/jpeg', 0.95);
     });
+  };
+
+  const handleEnrollPhotoFileChange = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (enrollUploadPreview) URL.revokeObjectURL(enrollUploadPreview);
+    setEnrollUploadFile(file);
+    setEnrollUploadPreview(URL.createObjectURL(file));
+    setWebcamError('');
   };
 
   const startCaptureProcess = async () => {
     playCyberSound('scan');
     setIsCapturing(true);
     setWebcamError('');
-    
-    const success = await captureFrame();
-    
+
+    const success = enrollUploadFile
+      ? await uploadStudentSampleBlob(enrollUploadFile, enrollUploadFile.name || 'uploaded_face.jpg')
+      : await captureFrame();
+
     setIsCapturing(false);
     if (success) {
       playCyberSound('success');
@@ -12340,29 +12379,118 @@ export default function App() {
         </div>
       )}
 
-      {/* Webcam Capture Modal */}
+      {/* Minimalist Face Registration Modal (matches clean dark Camera Scanner + Flip + Photo Upload) */}
       {showWebcamModal && captureStudent && (
         <div className="enroll-overlay">
-          <section className="enroll-camera" role="dialog" aria-modal="true" aria-labelledby="enroll-heading">
-            <header><div><h2 id="enroll-heading">Register face</h2><p>{captureStudent.name} · {captureStudent.roll}</p></div>
-              <button type="button" aria-label="Close camera" disabled={isCapturing} onClick={closeWebcamModal}><X size={20} /></button>
+          <section className="enroll-camera enroll-camera-minimal" role="dialog" aria-modal="true" aria-labelledby="enroll-heading">
+            <header>
+              <div>
+                <h2 id="enroll-heading">Register Face</h2>
+                <p>{captureStudent.name} · {captureStudent.roll}</p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <button
+                  type="button"
+                  aria-label="Flip camera"
+                  title={enrollFacingMode === 'user' ? 'Switch to Back Camera' : 'Switch to Front Camera'}
+                  disabled={isCapturing}
+                  onClick={toggleEnrollCamera}
+                >
+                  <SwitchCamera size={18} />
+                </button>
+                <button type="button" aria-label="Close camera" disabled={isCapturing} onClick={closeWebcamModal}>
+                  <X size={18} />
+                </button>
+              </div>
             </header>
-            <div className="enroll-preview">
-              <video ref={videoRef} autoPlay playsInline muted onPlaying={() => {
-                if (videoRef.current?.srcObject && streamRef.current === videoRef.current.srcObject) {
-                  setWebcamBootActive(false);
-                  setWebcamActive(true);
-                }
-              }} />
-              {webcamActive && <div className="enroll-guide" aria-hidden="true" />}
+
+            <div className="enroll-preview enroll-preview-minimal">
+              {enrollUploadPreview ? (
+                <img
+                  src={enrollUploadPreview}
+                  alt="Uploaded face preview"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  style={{ transform: enrollFacingMode === 'user' ? 'scaleX(-1)' : 'none' }}
+                  onPlaying={() => {
+                    if (videoRef.current?.srcObject && streamRef.current === videoRef.current.srcObject) {
+                      setWebcamBootActive(false);
+                      setWebcamActive(true);
+                    }
+                  }}
+                />
+              )}
+              {(webcamActive || enrollUploadPreview) && (
+                <div className="enroll-corner-guide" aria-hidden="true">
+                  <span /><span /><span /><span />
+                </div>
+              )}
               <canvas ref={canvasRef} hidden />
+              <input
+                ref={enrollUploadInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={handleEnrollPhotoFileChange}
+              />
             </div>
+
             <footer>
-              <p role="status">{webcamError || (isCapturing ? 'Registering face…' : webcamBootActive ? 'Opening camera…' : webcamActive ? 'Center your face in the frame and look at the camera.' : 'Camera unavailable.')}</p>
-              <button type="button" className="btn-primary" disabled={isCapturing || webcamBootActive}
-                onClick={webcamActive ? startCaptureProcess : startWebcam}>
-                {webcamActive ? 'Register face' : webcamBootActive ? 'Opening camera…' : 'Retry camera'}
-              </button>
+              <p role="status">
+                {webcamError
+                  || (isCapturing
+                    ? 'Registering face…'
+                    : enrollUploadPreview
+                      ? 'Photo ready — tap Register Face to save.'
+                      : webcamBootActive
+                        ? 'Opening camera…'
+                        : webcamActive
+                          ? 'Look at the camera — no blink needed.'
+                          : 'Camera unavailable — you can upload a photo.')}
+              </p>
+              <div className="enroll-actions-row">
+                <button
+                  type="button"
+                  className="enroll-upload-btn"
+                  disabled={isCapturing}
+                  onClick={() => {
+                    if (enrollUploadPreview) {
+                      URL.revokeObjectURL(enrollUploadPreview);
+                      setEnrollUploadPreview('');
+                      setEnrollUploadFile(null);
+                      startWebcam(enrollFacingMode);
+                    } else {
+                      enrollUploadInputRef.current?.click();
+                    }
+                  }}
+                >
+                  <Upload size={16} />
+                  <span>{enrollUploadPreview ? 'Use Camera' : 'Upload Photo'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="enroll-register-btn"
+                  disabled={isCapturing || (!enrollUploadFile && webcamBootActive)}
+                  onClick={(webcamActive || enrollUploadFile) ? startCaptureProcess : () => startWebcam(enrollFacingMode)}
+                >
+                  <Camera size={16} />
+                  <span>
+                    {isCapturing
+                      ? 'Saving…'
+                      : (webcamActive || enrollUploadFile)
+                        ? 'Register Face'
+                        : webcamBootActive
+                          ? 'Opening…'
+                          : 'Retry Camera'}
+                  </span>
+                </button>
+              </div>
             </footer>
           </section>
         </div>
