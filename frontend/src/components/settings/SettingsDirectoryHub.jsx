@@ -212,12 +212,14 @@ export default function SettingsDirectoryHub({
                 <span
                   className="golden-os-avatar"
                   style={{
-                    background: item.iconBg,
-                    border: `1px solid ${item.iconBorder}`,
-                    color: item.iconColor
+                    background: item.iconColor || '#007aff',
+                    border: 'none',
+                    borderRadius: '10px',
+                    color: '#ffffff',
+                    boxShadow: '0 3px 8px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.32)',
                   }}
                 >
-                  <Icon size={17} />
+                  <Icon size={17} strokeWidth={2.2} color="#ffffff" />
                 </span>
                 <span
                   style={{

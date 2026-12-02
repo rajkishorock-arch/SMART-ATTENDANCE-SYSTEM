@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { disputeApi } from '../api/disputeApi.js';
 import { buildApiUrl } from '../api/client.js';
+import AppleIconBadge from './common/AppleIconBadge';
 
 export default function AdminPulseDashboard({
   stats,
@@ -87,6 +88,7 @@ export default function AdminPulseDashboard({
         ? `उपस्थिति आपत्तियां${pendingDisputesCount > 0 ? ` (${pendingDisputesCount})` : ''}`
         : `Attendance Disputes${pendingDisputesCount > 0 ? ` (${pendingDisputesCount})` : ''}`,
       icon: FileText,
+      tone: 'red',
       highlight: pendingDisputesCount > 0,
       onClick: () => onNavigateTab && onNavigateTab('disputes'),
     },
@@ -96,6 +98,7 @@ export default function AdminPulseDashboard({
         ? `बॉर्डरलाइन चेहरे समीक्षा${borderlineMatchesCount > 0 ? ` (${borderlineMatchesCount})` : ''}`
         : `Borderline Face Matches${borderlineMatchesCount > 0 ? ` (${borderlineMatchesCount})` : ''}`,
       icon: Camera,
+      tone: 'orange',
       highlight: borderlineMatchesCount > 0,
       onClick: () => onNavigateTab && onNavigateTab('face-review'),
     },
@@ -103,6 +106,7 @@ export default function AdminPulseDashboard({
       key: 'devices',
       label: lang === 'hi' ? 'कियोस्क एवं कैमरा फ्लीट' : 'Scanner Kiosk Fleet',
       icon: Smartphone,
+      tone: 'indigo',
       highlight: false,
       onClick: () => onNavigateTab && onNavigateTab('devices'),
     },
@@ -110,6 +114,7 @@ export default function AdminPulseDashboard({
       key: 'broadcast',
       label: lang === 'hi' ? 'कैंपस सूचनाएं एवं नोटिस' : 'Campus Broadcasts & Notices',
       icon: Calendar,
+      tone: 'blue',
       highlight: false,
       onClick: () => onNavigateTab && onNavigateTab('broadcast'),
     },
@@ -220,12 +225,7 @@ export default function AdminPulseDashboard({
               className="golden-os-list-row"
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                <div
-                  className="golden-os-avatar"
-                  style={item.highlight ? { background: '#fffbeb', borderColor: '#f59e0b', color: '#b45309' } : undefined}
-                >
-                  <RowIcon size={16} />
-                </div>
+                <AppleIconBadge icon={RowIcon} tone={item.tone || 'blue'} size={36} iconSize={17} />
                 <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {item.label}
                 </div>

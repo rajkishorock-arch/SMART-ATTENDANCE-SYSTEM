@@ -10954,10 +10954,12 @@ export default function App() {
               aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
               style={{
-                background: darkMode ? 'rgba(212, 168, 83, 0.16)' : 'rgba(15, 23, 42, 0.06)',
-                border: darkMode ? '1px solid rgba(212, 168, 83, 0.4)' : '1px solid rgba(15, 23, 42, 0.14)',
+                background: darkMode
+                  ? 'linear-gradient(145deg, #ffb340 0%, #ff9500 100%)'
+                  : 'linear-gradient(145deg, #475569 0%, #1e293b 100%)',
+                border: 'none',
                 borderRadius: '10px',
-                color: darkMode ? '#facc15' : '#334155',
+                color: '#ffffff',
                 width: '38px',
                 height: '38px',
                 display: 'inline-flex',
@@ -10967,9 +10969,12 @@ export default function App() {
                 marginRight: '8px',
                 transition: 'all 0.2s ease',
                 flexShrink: 0,
+                boxShadow: darkMode
+                  ? '0 3px 8px rgba(255, 149, 0, 0.35), inset 0 1px 0 rgba(255,255,255,0.35)'
+                  : '0 3px 8px rgba(15, 23, 42, 0.22), inset 0 1px 0 rgba(255,255,255,0.2)',
               }}
             >
-              {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+              {darkMode ? <Sun size={18} strokeWidth={2.2} color="#ffffff" /> : <Moon size={18} strokeWidth={2.2} color="#ffffff" />}
             </button>
 
             <button 

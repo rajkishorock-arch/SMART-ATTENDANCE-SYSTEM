@@ -16,6 +16,7 @@ import useUI from '../../hooks/useUI';
 import { getApiBaseUrl } from '../../utils/platform';
 import { getInitials } from '../../utils/attendanceDateUtils';
 import UserAvatar from '../common/UserAvatar';
+import AppleIconBadge from '../common/AppleIconBadge';
 
 export default function AdminTeacherDashboardView({
   fetchStats,
@@ -304,16 +305,19 @@ export default function AdminTeacherDashboardView({
                       {
                         label: 'Disputes & Leave Requests',
                         icon: ShieldAlert,
+                        tone: 'red',
                         onClick: () => setActiveTab('disputes'),
                       },
                       {
                         label: 'Campus Notice Board',
                         icon: Megaphone,
+                        tone: 'orange',
                         onClick: () => setActiveTab('broadcast'),
                       },
                       {
                         label: 'Share System Feedback',
                         icon: MessageSquare,
+                        tone: 'purple',
                         onClick: () => {
                           if (setDashboardFeedbackDetail) setDashboardFeedbackDetail(null);
                           setActiveDashboardSubTab('feedback');
@@ -332,9 +336,7 @@ export default function AdminTeacherDashboardView({
                           className="golden-os-list-row"
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                            <div className="golden-os-avatar">
-                              <RowIcon size={16} />
-                            </div>
+                            <AppleIconBadge icon={RowIcon} tone={item.tone || 'blue'} size={36} iconSize={17} />
                             <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                               {item.label}
                             </div>
@@ -423,41 +425,49 @@ export default function AdminTeacherDashboardView({
                         {
                           label: 'Students Directory',
                           icon: Users,
+                          tone: 'blue',
                           onClick: () => setActiveTab('students'),
                         },
                         {
                           label: 'Teachers & Timetables',
                           icon: BookOpen,
+                          tone: 'indigo',
                           onClick: () => setActiveTab('teachers'),
                         },
                         {
                           label: 'Reports & CSV Export',
                           icon: FileSpreadsheet,
+                          tone: 'green',
                           onClick: () => setActiveTab('reports'),
                         },
                         {
                           label: 'Live Attendance Telemetry',
                           icon: Activity,
+                          tone: 'teal',
                           onClick: () => setActiveDashboardSubTab('metrics'),
                         },
                         {
                           label: 'Attendance Trends & Charts',
                           icon: Layers,
+                          tone: 'purple',
                           onClick: () => setActiveDashboardSubTab('trends'),
                         },
                         {
                           label: 'System Diagnostics & Engine',
                           icon: Settings,
+                          tone: 'slate',
                           onClick: () => setActiveDashboardSubTab('diagnostics'),
                         },
                         {
                           label: 'User Feedback Inbox',
                           icon: MessageSquare,
+                          tone: 'pink',
                           onClick: () => setActiveDashboardSubTab('feedback'),
                         },
                         {
                           label: 'Share System Feedback',
                           icon: ClipboardList,
+                          tone: 'orange',
                           onClick: () => {
                             if (setDashboardFeedbackDetail) setDashboardFeedbackDetail(null);
                             setActiveDashboardSubTab('share-feedback');
@@ -476,9 +486,7 @@ export default function AdminTeacherDashboardView({
                             className="golden-os-list-row"
                           >
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                              <div className="golden-os-avatar">
-                                <RowIcon size={16} />
-                              </div>
+                              <AppleIconBadge icon={RowIcon} tone={item.tone} size={36} iconSize={17} />
                               <div style={{ minWidth: 0, flex: 1, fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                 {item.label}
                               </div>
