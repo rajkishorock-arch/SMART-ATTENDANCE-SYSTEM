@@ -466,8 +466,7 @@ export default function AttendanceReportsView({
         {renderToast()}
         {renderPrintOnlyBlock()}
 
-        <div className="golden-os-window hide-on-print">
-          <div className="golden-os-body" style={{ padding: '16px 18px 18px' }}>
+        <div className="hide-on-print" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {/* Summary Metrics */}
             <div className="golden-os-kpi-strip">
               <div className="golden-os-kpi-tile is-compact">
@@ -620,7 +619,6 @@ export default function AttendanceReportsView({
                 </button>
               </div>
             </div>
-          </div>
         </div>
       </div>
     );
@@ -637,8 +635,7 @@ export default function AttendanceReportsView({
       {renderToast()}
       {renderPrintOnlyBlock()}
 
-      <div className="golden-os-window hide-on-print">
-        <div className="golden-os-body" style={{ padding: '16px 18px 18px' }}>
+      <div className="hide-on-print" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {!selectedDetailStudent ? (
             <div className="golden-os-inset-card" style={{ padding: '28px 16px', textAlign: 'center', gap: '8px' }}>
               <div style={{ fontWeight: 700, color: '#2b2112' }}>Student report record not found</div>
@@ -736,7 +733,6 @@ export default function AttendanceReportsView({
               </div>
             </>
           )}
-        </div>
       </div>
     </div>
   );

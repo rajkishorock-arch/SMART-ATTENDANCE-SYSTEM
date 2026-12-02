@@ -714,7 +714,7 @@ export default function AdminTeacherDashboardView({
               })();
 
               return (
-                <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
                     <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#2b2112' }}>
                       <ShieldCheck size={19} style={{ color: '#8b6525', flexShrink: 0 }} />
@@ -886,7 +886,7 @@ export default function AdminTeacherDashboardView({
                 };
 
                 return (
-                  <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
                         <MessageSquare size={18} style={{ color: '#8b6525', flexShrink: 0 }} />

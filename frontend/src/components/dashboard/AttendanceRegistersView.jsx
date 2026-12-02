@@ -221,8 +221,7 @@ export default function AttendanceRegistersView({
       : `#${resolvedDetailLog.id}`;
 
     return (
-      <div key="logs-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+      <div key="logs-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Student Identity Card */}
           <div className="golden-os-form-section" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
@@ -400,15 +399,13 @@ export default function AttendanceRegistersView({
               Done
             </button>
           </div>
-        </div>
       </div>
     );
   }
 
   /* ===== MAIN GOLDEN GATE ATTENDANCE LOGS LIST (Date-Wise Newest First + Clean 1-Line Rows) ===== */
   return (
-    <div key="logs-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div key="logs-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {listFeedback && (
           <div
             role="status"
@@ -694,7 +691,6 @@ export default function AttendanceRegistersView({
             ))}
           </div>
         )}
-      </div>
     </div>
   );
 }

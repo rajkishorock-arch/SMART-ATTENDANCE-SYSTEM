@@ -329,8 +329,7 @@ export default function CampusBroadcastCenterView({
   if (activeRoute && (activeRoute.mode === 'create' || activeRoute.mode === 'edit')) {
     const isEdit = activeRoute.mode === 'edit';
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '16px', width: '100%', boxSizing: 'border-box' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {formError && (
             <div role="alert" className="feedback-banner is-error">
               <AlertTriangle size={16} style={{ flexShrink: 0 }} />
@@ -485,7 +484,6 @@ export default function CampusBroadcastCenterView({
               </button>
             </div>
           </form>
-        </div>
       </div>
     );
   }
@@ -520,8 +518,7 @@ export default function CampusBroadcastCenterView({
       : 'Recent';
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {detailError && (
             <div role="alert" className="feedback-banner is-error">
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -701,7 +698,6 @@ export default function CampusBroadcastCenterView({
                 </button>
               </div>
             )}
-          </div>
         </div>
       </div>
     );
@@ -709,8 +705,7 @@ export default function CampusBroadcastCenterView({
 
   /* ===== MAIN GOLDEN GATE NOTICE DIRECTORY (Compact 1-Line Rows, Form Hidden) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {error && (
           <div role="alert" className="feedback-banner is-error">
             <AlertTriangle size={16} style={{ flexShrink: 0 }} />
@@ -887,7 +882,6 @@ export default function CampusBroadcastCenterView({
             })}
           </div>
         )}
-      </div>
     </div>
   );
 }

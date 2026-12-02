@@ -255,9 +255,7 @@ export default function LowConfidenceReviewQueue({
     const isResolving = resolvingId === selectedItem.id;
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {errorMsg && (
               <div role="alert" className="feedback-banner error">
                 <AlertTriangle size={16} style={{ flexShrink: 0 }} />
@@ -443,17 +441,13 @@ export default function LowConfidenceReviewQueue({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   /* ===== MAIN PAGE: CLEAN SINGLE-LINE FACE REVIEW DIRECTORY ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Clean Filter Strip & Refresh */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div className="golden-os-feedback-filters golden-os-mobile-hide" style={{ flex: 1, minWidth: 0 }}>
@@ -556,8 +550,6 @@ export default function LowConfidenceReviewQueue({
               })}
             </div>
           )}
-        </div>
-      </div>
     </div>
   );
 }

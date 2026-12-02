@@ -290,8 +290,7 @@ export default function AttendanceDisputesQueue({
     const isOpen = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION'].includes(d.status);
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {actionSuccessMsg && (
             <div role="status" className="feedback-banner is-success">
               <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -602,15 +601,13 @@ export default function AttendanceDisputesQueue({
               </button>
             </div>
           </div>
-        </div>
       </div>
     );
   }
 
   /* ===== MAIN GOLDEN GATE DISPUTES QUEUE (1-Line Scannable Rows, Instant Filter) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Search + Compact Refresh */}
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ position: 'relative', flex: '1 1 180px', minWidth: '150px' }}>
@@ -747,7 +744,6 @@ export default function AttendanceDisputesQueue({
             })}
           </div>
         )}
-      </div>
     </div>
   );
 }

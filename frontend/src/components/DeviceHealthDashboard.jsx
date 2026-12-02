@@ -192,9 +192,7 @@ export default function DeviceHealthDashboard({
   // ── SUBPAGE 1: ONBOARD NEW KIOSK ───────────────────────────────────────────
   if (routeView?.mode === 'register') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
             {errorMsg && (
               <div className="feedback-banner error" role="alert">
                 <AlertTriangle size={16} />
@@ -272,8 +270,6 @@ export default function DeviceHealthDashboard({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -305,9 +301,7 @@ export default function DeviceHealthDashboard({
     const isOnline = Boolean(activeDevice.is_online);
 
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {/* Compact Header Card */}
             <div className="golden-os-inset-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -416,17 +410,13 @@ export default function DeviceHealthDashboard({
                 <span>Refresh Telemetry</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Top Action Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {summary ? (
@@ -557,8 +547,6 @@ export default function DeviceHealthDashboard({
               })
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

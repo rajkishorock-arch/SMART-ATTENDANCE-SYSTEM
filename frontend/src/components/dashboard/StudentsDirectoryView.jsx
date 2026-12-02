@@ -158,7 +158,6 @@ export default function StudentsDirectoryView({
   if (showAddModal && newStudent) {
     return (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
             <div className="golden-os-avatar">
               <UserPlus size={18} />
@@ -370,7 +369,6 @@ export default function StudentsDirectoryView({
               </button>
             </div>
           </form>
-        </div>
       </div>
     );
   }

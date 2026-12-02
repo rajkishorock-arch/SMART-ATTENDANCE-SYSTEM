@@ -8797,6 +8797,8 @@ button:active:not(:disabled),
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
   .main-content > div,
+  .golden-os-dashboard-stack,
+  .dashboard-charts-grid,
   .settings-section,
   .settings-container,
   .settings-directory-dedicated-view,

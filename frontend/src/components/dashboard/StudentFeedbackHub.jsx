@@ -102,9 +102,7 @@ export default function StudentFeedbackHub({
     const stColor = stKey === 'resolved' ? '#047857' : stKey === 'reviewed' ? '#1d4ed8' : '#b45309';
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <MessageSquare size={13} />
@@ -163,17 +161,13 @@ export default function StudentFeedbackHub({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   /* ===== FEEDBACK ROOT PAGE (SUBMIT + TRACK MY REVIEWS) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Top Action & Tab Switcher */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
             <div className="golden-os-segmented" style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
@@ -404,8 +398,6 @@ export default function StudentFeedbackHub({
               )}
             </div>
           )}
-        </div>
-      </div>
     </div>
   );
 }
