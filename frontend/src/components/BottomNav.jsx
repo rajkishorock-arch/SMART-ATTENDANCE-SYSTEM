@@ -1,67 +1,113 @@
 import { useState, useEffect, useRef } from 'react';
-import {
-  Calendar,
-  UserCircle,
-  Bot,
-} from 'lucide-react';
+import { Calendar, UserCircle, Bot } from 'lucide-react';
 import AppleIconBadge from './common/AppleIconBadge';
 
-/* Modern Apple SF-Symbols Filled icons */
-function AppleHomeIcon({ size = 15, color = '#ffffff' }) {
+/* 1. Apple HomeKit Concentric Orange-Yellow House */
+function AppleHomeDockIcon({ size = 44 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M3.2 10.4 11.1 3.9a1.4 1.4 0 0 1 1.8 0l7.9 6.5c.45.37.7.92.7 1.5V19a2.2 2.2 0 0 1-2.2 2.2h-4.1a1 1 0 0 1-1-1v-4.2a2.2 2.2 0 0 0-4.4 0v4.2a1 1 0 0 1-1 1H5.2A2.2 2.2 0 0 1 3 19v-7.1c0-.58.25-1.13.7-1.5Z"
-        fill={color}
-      />
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="#ffffff" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#e5e7eb" strokeWidth="1" />
+      <path d="M9 28.5 31 10.5a1.6 1.6 0 0 1 2 0l10 8.2V14.5h6.5v9.5l5.5 4.5a1.2 1.2 0 0 1-.8 2.1H52v21.2a2.2 2.2 0 0 1-2.2 2.2H14.2A2.2 2.2 0 0 1 12 51.8V30.6H9.8a1.2 1.2 0 0 1-.8-2.1Z" fill="#f58200" />
+      <path d="M15.5 30.2 32 16.8l16.5 13.4v18.4a1.6 1.6 0 0 1-1.6 1.6H17.1a1.6 1.6 0 0 1-1.6-1.6V30.2Z" fill="#faa31b" />
+      <path d="M20.5 32.2 32 22.8l11.5 9.4v13.6a1.2 1.2 0 0 1-1.2 1.2H21.7a1.2 1.2 0 0 1-1.2-1.2V32.2Z" fill="#ffc233" />
+      <path d="M25.5 34.4 32 29l6.5 5.4v8.8a.9.9 0 0 1-.9.9H26.4a.9.9 0 0 1-.9-.9v-8.8Z" fill="#ffe169" />
     </svg>
   );
 }
 
-function AppleStudentsIcon({ size = 15, color = '#ffffff' }) {
+/* 2. Apple Education / Students Blue Graduation Cap Squircle */
+function AppleStudentsDockIcon({ size = 44 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="9" cy="7.5" r="3.6" fill={color} />
-      <path d="M2.6 19.5c0-3.2 2.8-5.4 6.4-5.4s6.4 2.2 6.4 5.4a1 1 0 0 1-1 1H3.6a1 1 0 0 1-1-1Z" fill={color} />
-      <circle cx="16.8" cy="8.8" r="2.7" fill={color} fillOpacity="0.82" />
-      <path d="M16.5 14.3c2.8.35 4.9 2.2 4.9 5a1 1 0 0 1-1 1h-3.3c.2-.55.3-1.15.3-1.8 0-1.6-.45-3.05-1.2-4.2h.3Z" fill={color} fillOpacity="0.82" />
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="stuCapBg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#52c5ff" />
+          <stop offset="100%" stopColor="#286cf5" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#stuCapBg)" />
+      <path d="M32 17 11 26.5 32 36l21-9.5L32 17Z" fill="#ffffff" />
+      <path d="M20 33.5v8.2c0 3.3 5.4 6.3 12 6.3s12-3 12-6.3v-8.2L32 39l-12-5.5Z" fill="#ffffff" />
+      <path d="M32 26.5 21 31.5v10.5" stroke="#2f7cf6" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="32" cy="26.5" r="2.1" fill="#2f7cf6" />
+      <rect x="19.3" y="42.5" width="3.4" height="6.8" rx="1.7" fill="#ffffff" />
     </svg>
   );
 }
 
-function AppleSettingsIcon({ size = 15, color = '#ffffff' }) {
+/* 3. Apple Realistic Optical Camera Lens Squircle */
+function AppleCameraDockIcon({ size = 54 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="camBody" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f5f5f7" />
+          <stop offset="100%" stopColor="#d1d1d6" />
+        </linearGradient>
+        <radialGradient id="camGlass" cx="44%" cy="42%" r="55%">
+          <stop offset="0%" stopColor="#60a5fa" />
+          <stop offset="35%" stopColor="#3b2f8f" />
+          <stop offset="72%" stopColor="#171928" />
+          <stop offset="100%" stopColor="#090a10" />
+        </radialGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#camBody)" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="15.5" stroke="#ffffff" strokeWidth="1.2" />
+      <circle cx="32" cy="32" r="22.5" fill="#2c2d31" />
+      <circle cx="32" cy="32" r="18.5" fill="#17181c" stroke="#45474e" strokeWidth="1.4" />
+      <circle cx="32" cy="32" r="13.8" fill="url(#camGlass)" />
+      <ellipse cx="27.5" cy="27.5" rx="4.2" ry="3.2" transform="rotate(-25 27.5 27.5)" fill="#e0f2fe" opacity="0.85" />
+      <circle cx="36.5" cy="36.5" r="2.2" fill="#818cf8" opacity="0.55" />
+    </svg>
+  );
+}
+
+/* 4. Apple Dark Metallic Settings Gear Squircle */
+function AppleSettingsDockIcon({ size = 44 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="setBg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#3a3a3e" />
+          <stop offset="100%" stopColor="#141416" />
+        </linearGradient>
+        <linearGradient id="setGear" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f3f4f6" />
+          <stop offset="100%" stopColor="#9ca3af" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#setBg)" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#52525b" strokeWidth="1" />
+      <circle cx="32" cy="32" r="11" stroke="#6b7280" strokeWidth="3.2" strokeDasharray="3.2 2.4" />
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d="M10.3 2.6a1.8 1.8 0 0 1 3.4 0l.25.95a1.5 1.5 0 0 0 2.08.96l.87-.44a1.8 1.8 0 0 1 2.4 2.4l-.44.87a1.5 1.5 0 0 0 .96 2.08l.95.25a1.8 1.8 0 0 1 0 3.4l-.95.25a1.5 1.5 0 0 0-.96 2.08l.44.87a1.8 1.8 0 0 1-2.4 2.4l-.87-.44a1.5 1.5 0 0 0-2.08.96l-.25.95a1.8 1.8 0 0 1-3.4 0l-.25-.95a1.5 1.5 0 0 0-2.08-.96l-.87.44a1.8 1.8 0 0 1-2.4-2.4l.44-.87a1.5 1.5 0 0 0-.96-2.08l-.95-.25a1.8 1.8 0 0 1 0-3.4l.95-.25a1.5 1.5 0 0 0 .96-2.08l-.44-.87a1.8 1.8 0 0 1 2.4-2.4l.87.44a1.5 1.5 0 0 0 2.08-.96l.25-.95ZM12 8.7a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Z"
-        fill={color}
+        d="M29.4 12.2a2.6 2.6 0 0 1 5.2 0l.4 2.2a16 16 0 0 1 3.7 1.5l1.9-1.2a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.9a16 16 0 0 1 1.5 3.7l2.2.4a2.6 2.6 0 0 1 0 5.2l-2.2.4a16 16 0 0 1-1.5 3.7l1.2 1.9a2.6 2.6 0 0 1-3.7 3.7l-1.9-1.2a16 16 0 0 1-3.7 1.5l-.4 2.2a2.6 2.6 0 0 1-5.2 0l-.4-2.2a16 16 0 0 1-3.7-1.5l-1.9 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.9a16 16 0 0 1-1.5-3.7l-2.2-.4a2.6 2.6 0 0 1 0-5.2l2.2-.4a16 16 0 0 1 1.5-3.7l-1.2-1.9a2.6 2.6 0 0 1 3.7-3.7l1.9 1.2a16 16 0 0 1 3.7-1.5l.4-2.2ZM32 20.5a11.5 11.5 0 1 0 0 23 11.5 11.5 0 0 0 0-23Z"
+        fill="url(#setGear)"
       />
+      <circle cx="32" cy="32" r="3.2" fill="#18181b" stroke="url(#setGear)" strokeWidth="2.2" />
+      <path d="M32 20.5v8.5M32 35l-7.2 4.3M32 35l7.2 4.3" stroke="url(#setGear)" strokeWidth="2.8" strokeLinecap="round" />
     </svg>
   );
 }
 
-function AppleControlIcon({ size = 15, color = '#ffffff' }) {
+/* 5. Apple Control Center Dual Toggles Squircle */
+function AppleControlDockIcon({ size = 44 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect x="3" y="3" width="8" height="8" rx="2.6" fill={color} />
-      <rect x="13" y="3" width="8" height="8" rx="2.6" fill={color} />
-      <rect x="3" y="13" width="8" height="8" rx="2.6" fill={color} />
-      <rect x="13" y="13" width="8" height="8" rx="2.6" fill={color} fillOpacity="0.72" />
-    </svg>
-  );
-}
-
-function AppleCameraIcon({ size = 24, color = '#ffffff' }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M8.7 4.5a1.8 1.8 0 0 0-1.5.8L6 7H4.2A2.7 2.7 0 0 0 1.5 9.7v8.6A2.7 2.7 0 0 0 4.2 21h15.6a2.7 2.7 0 0 0 2.7-2.7V9.7A2.7 2.7 0 0 0 19.8 7H18l-1.2-1.7a1.8 1.8 0 0 0-1.5-.8H8.7ZM12 10.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm0 1.7a2.1 2.1 0 1 1 0 4.2 2.1 2.1 0 0 1 0-4.2Z"
-        fill={color}
-      />
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ctrlBg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#e5e7eb" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#ctrlBg)" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#d1d5db" strokeWidth="1" />
+      <rect x="12" y="13.5" width="40" height="16" rx="8" fill="#c7c7cc" />
+      <circle cx="20" cy="21.5" r="6.2" fill="#ffffff" />
+      <rect x="12" y="34.5" width="40" height="16" rx="8" fill="#007aff" />
+      <circle cx="44" cy="42.5" r="6.2" fill="#ffffff" />
     </svg>
   );
 }
@@ -94,7 +140,7 @@ export default function BottomNav({
   if (userRole === 'student') {
     const studentItems = [
       { key: 'student-attendance', label: 'Attendance', icon: Calendar, tone: 'blue' },
-      { key: 'settings', label: 'Settings', icon: AppleSettingsIcon, tone: 'slate' },
+      { key: 'settings', label: 'Settings', isCustomSettings: true },
       { key: 'ai-assistant', label: 'Assistant', icon: Bot, tone: 'purple' },
       { key: 'student-profile', label: 'Profile', icon: UserCircle, tone: 'pink' },
     ];
@@ -113,18 +159,20 @@ export default function BottomNav({
               title={item.label}
               style={{ position: 'relative', zIndex: 2 }}
             >
-              <AppleIconBadge
-                icon={item.icon}
-                tone={item.tone}
-                size={40}
-                iconSize={21}
+              <span
                 style={{
-                  borderRadius: '13px',
-                  opacity: isActive ? 1 : 0.86,
-                  transform: isActive ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
-                  transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
+                  display: 'inline-flex',
+                  transform: isActive ? 'translateY(-4px) scale(1.1)' : 'scale(1)',
+                  transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)',
+                  filter: isActive ? 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))' : 'drop-shadow(0 2px 5px rgba(15,23,42,0.12))',
                 }}
-              />
+              >
+                {item.isCustomSettings ? (
+                  <AppleSettingsDockIcon size={42} />
+                ) : (
+                  <AppleIconBadge icon={item.icon} tone={item.tone} size={42} iconSize={21} style={{ borderRadius: '13px' }} />
+                )}
+              </span>
               {isActive && <span className="apple-dock-dot" />}
             </button>
           );
@@ -135,7 +183,13 @@ export default function BottomNav({
 
   const isControlActive = activeTab === 'control' || activeTab === 'all-features' || ['reports', 'session-history', 'teachers'].includes(activeTab);
   const isTeacherHome = userRole === 'teacher';
-  const HomeIcon = isTeacherHome ? Calendar : AppleHomeIcon;
+
+  const dockIconStyle = (active) => ({
+    display: 'inline-flex',
+    transform: active ? 'translateY(-4px) scale(1.1)' : 'scale(1)',
+    transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease',
+    filter: active ? 'drop-shadow(0 6px 12px rgba(15,23,42,0.24))' : 'drop-shadow(0 2px 5px rgba(15,23,42,0.12))',
+  });
 
   return (
     <nav className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`} aria-label="Main navigation">
@@ -147,18 +201,9 @@ export default function BottomNav({
         aria-label={isTeacherHome ? 'Today Classes' : 'Home'}
         title={isTeacherHome ? 'Today Classes' : 'Home'}
       >
-        <AppleIconBadge
-          icon={HomeIcon}
-          tone="blue"
-          size={40}
-          iconSize={21}
-          style={{
-            borderRadius: '13px',
-            opacity: activeTab === 'dashboard' ? 1 : 0.86,
-            transform: activeTab === 'dashboard' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
-            transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
-          }}
-        />
+        <span style={dockIconStyle(activeTab === 'dashboard')}>
+          <AppleHomeDockIcon size={42} />
+        </span>
         {activeTab === 'dashboard' && <span className="apple-dock-dot" />}
       </button>
 
@@ -170,18 +215,9 @@ export default function BottomNav({
         aria-label="Students"
         title="Students"
       >
-        <AppleIconBadge
-          icon={AppleStudentsIcon}
-          tone="indigo"
-          size={40}
-          iconSize={21}
-          style={{
-            borderRadius: '13px',
-            opacity: activeTab === 'students' ? 1 : 0.86,
-            transform: activeTab === 'students' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
-            transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
-          }}
-        />
+        <span style={dockIconStyle(activeTab === 'students')}>
+          <AppleStudentsDockIcon size={42} />
+        </span>
         {activeTab === 'students' && <span className="apple-dock-dot" />}
       </button>
 
@@ -191,9 +227,9 @@ export default function BottomNav({
         onClick={onScanPress}
         aria-label="Open face scanner"
         title="Face Scanner"
-        style={{ zIndex: 2, minHeight: '52px', minWidth: '52px' }}
+        style={{ zIndex: 2, minHeight: '54px', minWidth: '54px' }}
       >
-        <AppleCameraIcon size={26} color="#ffffff" />
+        <AppleCameraDockIcon size={54} />
       </button>
 
       <button
@@ -204,18 +240,9 @@ export default function BottomNav({
         aria-label="Settings"
         title="Settings"
       >
-        <AppleIconBadge
-          icon={AppleSettingsIcon}
-          tone="slate"
-          size={40}
-          iconSize={21}
-          style={{
-            borderRadius: '13px',
-            opacity: activeTab === 'settings' ? 1 : 0.86,
-            transform: activeTab === 'settings' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
-            transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
-          }}
-        />
+        <span style={dockIconStyle(activeTab === 'settings')}>
+          <AppleSettingsDockIcon size={42} />
+        </span>
         {activeTab === 'settings' && <span className="apple-dock-dot" />}
       </button>
 
@@ -227,18 +254,9 @@ export default function BottomNav({
         aria-label="Control Center"
         title="Control Center"
       >
-        <AppleIconBadge
-          icon={AppleControlIcon}
-          tone="purple"
-          size={40}
-          iconSize={21}
-          style={{
-            borderRadius: '13px',
-            opacity: isControlActive ? 1 : 0.86,
-            transform: isControlActive ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
-            transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
-          }}
-        />
+        <span style={dockIconStyle(isControlActive)}>
+          <AppleControlDockIcon size={42} />
+        </span>
         {isControlActive && <span className="apple-dock-dot" />}
       </button>
     </nav>

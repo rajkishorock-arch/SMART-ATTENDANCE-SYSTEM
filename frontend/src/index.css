@@ -2138,10 +2138,10 @@ button:active,
   width: 56px;
   height: 56px;
   margin-top: -18px;
-  border-radius: 19px;
-  border: 2.5px solid rgba(255, 255, 255, 0.95) !important;
-  background: linear-gradient(145deg, #f59e0b 0%, #b45309 50%, #61471e 100%) !important;
-  color: #ffffff !important;
+  border-radius: 17px;
+  border: none !important;
+  background: transparent !important;
+  padding: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2155,16 +2155,12 @@ button:active,
 @keyframes appleCameraLive {
   0%, 100% {
     transform: translateY(0) scale(1);
-    box-shadow: 0 8px 20px rgba(180, 83, 9, 0.36), 0 0 0 0 rgba(245, 158, 11, 0.38), inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+    filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.24));
   }
   50% {
-    transform: translateY(-2.5px) scale(1.06);
-    box-shadow: 0 12px 26px rgba(180, 83, 9, 0.46), 0 0 0 7px rgba(245, 158, 11, 0), inset 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    transform: translateY(-3px) scale(1.06);
+    filter: drop-shadow(0 10px 20px rgba(59, 130, 246, 0.38));
   }
-}
-
-.bottom-nav-scan svg {
-  stroke: #ffffff !important;
 }
 
 .bottom-nav-scan:active {
