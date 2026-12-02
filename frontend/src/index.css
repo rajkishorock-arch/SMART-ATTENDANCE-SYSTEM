@@ -2121,10 +2121,23 @@ button:active,
   transform: scale(0.92);
 }
 
+.apple-dock-dot {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #785927;
+  box-shadow: 0 0 6px rgba(120, 89, 39, 0.5);
+  animation: appleSpringPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
 .bottom-nav-scan {
-  width: 54px;
-  height: 54px;
-  margin-top: -22px;
+  width: 56px;
+  height: 56px;
+  margin-top: -18px;
   border-radius: 19px;
   border: 2.5px solid rgba(255, 255, 255, 0.95) !important;
   background: linear-gradient(145deg, #f59e0b 0%, #b45309 50%, #61471e 100%) !important;

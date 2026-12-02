@@ -92,32 +92,15 @@ export default function BottomNav({
   }, []);
 
   if (userRole === 'student') {
-    const studentTabs = [
-      'student-attendance',
-      'settings',
-      'ai-assistant',
-      'student-profile',
-    ];
-    const activeIndex = studentTabs.indexOf(activeTab);
-
     const studentItems = [
       { key: 'student-attendance', label: 'Attendance', icon: Calendar, tone: 'blue' },
-      { key: 'settings', label: 'Settings', icon: AppleSettingsIcon, tone: 'teal' },
+      { key: 'settings', label: 'Settings', icon: AppleSettingsIcon, tone: 'slate' },
       { key: 'ai-assistant', label: 'Assistant', icon: Bot, tone: 'purple' },
       { key: 'student-profile', label: 'Profile', icon: UserCircle, tone: 'pink' },
     ];
 
     return (
       <nav className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`} aria-label="Main navigation">
-        {activeIndex !== -1 && (
-          <div
-            className="bottom-nav-pill"
-            style={{
-              width: 'calc(25% - 10px)',
-              left: `calc(${activeIndex * 25}% + 5px)`,
-            }}
-          />
-        )}
         {studentItems.map((item) => {
           const isActive = activeTab === item.key;
           return (
@@ -126,20 +109,23 @@ export default function BottomNav({
               type="button"
               className={`bottom-nav-item active-haptic ${isActive ? 'active' : ''}`}
               onClick={() => onNavigate(item.key)}
+              aria-label={item.label}
+              title={item.label}
               style={{ position: 'relative', zIndex: 2 }}
             >
               <AppleIconBadge
                 icon={item.icon}
                 tone={item.tone}
-                size={isActive ? 28 : 25}
-                iconSize={isActive ? 15 : 13}
+                size={40}
+                iconSize={21}
                 style={{
-                  opacity: isActive ? 1 : 0.85,
-                  transform: isActive ? 'scale(1.08) translateY(-1px)' : 'scale(1)',
+                  borderRadius: '13px',
+                  opacity: isActive ? 1 : 0.86,
+                  transform: isActive ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
                   transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
                 }}
               />
-              <span style={isActive ? { color: '#634819', fontWeight: 800 } : undefined}>{item.label}</span>
+              {isActive && <span className="apple-dock-dot" />}
             </button>
           );
         })}
@@ -148,68 +134,55 @@ export default function BottomNav({
   }
 
   const isControlActive = activeTab === 'control' || activeTab === 'all-features' || ['reports', 'session-history', 'teachers'].includes(activeTab);
-
-  let activeIndex = -1;
-  if (activeTab === 'dashboard') activeIndex = 0;
-  else if (activeTab === 'students') activeIndex = 1;
-  else if (activeTab === 'settings') activeIndex = 3;
-  else if (isControlActive) activeIndex = 4;
-
   const isTeacherHome = userRole === 'teacher';
   const HomeIcon = isTeacherHome ? Calendar : AppleHomeIcon;
 
   return (
     <nav className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`} aria-label="Main navigation">
-      {activeIndex !== -1 && (
-        <div
-          className="bottom-nav-pill"
-          style={{
-            width: 'calc(20% - 8px)',
-            left: `calc(${activeIndex * 20}% + 4px)`,
-          }}
-        />
-      )}
-
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'dashboard' ? 'active' : ''}`}
         onClick={() => onNavigate('dashboard')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
         aria-label={isTeacherHome ? 'Today Classes' : 'Home'}
+        title={isTeacherHome ? 'Today Classes' : 'Home'}
       >
         <AppleIconBadge
           icon={HomeIcon}
           tone="blue"
-          size={activeTab === 'dashboard' ? 28 : 25}
-          iconSize={activeTab === 'dashboard' ? 15 : 13}
+          size={40}
+          iconSize={21}
           style={{
-            opacity: activeTab === 'dashboard' ? 1 : 0.85,
-            transform: activeTab === 'dashboard' ? 'scale(1.08) translateY(-1px)' : 'scale(1)',
+            borderRadius: '13px',
+            opacity: activeTab === 'dashboard' ? 1 : 0.86,
+            transform: activeTab === 'dashboard' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
             transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
           }}
         />
-        <span style={activeTab === 'dashboard' ? { color: '#634819', fontWeight: 800 } : undefined}>{isTeacherHome ? 'Today' : 'Home'}</span>
+        {activeTab === 'dashboard' && <span className="apple-dock-dot" />}
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'students' ? 'active' : ''}`}
         onClick={() => onNavigate('students')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Students"
+        title="Students"
       >
         <AppleIconBadge
           icon={AppleStudentsIcon}
           tone="indigo"
-          size={activeTab === 'students' ? 28 : 25}
-          iconSize={activeTab === 'students' ? 15 : 13}
+          size={40}
+          iconSize={21}
           style={{
-            opacity: activeTab === 'students' ? 1 : 0.85,
-            transform: activeTab === 'students' ? 'scale(1.08) translateY(-1px)' : 'scale(1)',
+            borderRadius: '13px',
+            opacity: activeTab === 'students' ? 1 : 0.86,
+            transform: activeTab === 'students' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
             transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
           }}
         />
-        <span style={activeTab === 'students' ? { color: '#634819', fontWeight: 800 } : undefined}>Students</span>
+        {activeTab === 'students' && <span className="apple-dock-dot" />}
       </button>
 
       <button
@@ -217,51 +190,56 @@ export default function BottomNav({
         className="bottom-nav-scan active-haptic"
         onClick={onScanPress}
         aria-label="Open face scanner"
-        style={{ zIndex: 2, minHeight: '50px', minWidth: '50px' }}
+        title="Face Scanner"
+        style={{ zIndex: 2, minHeight: '52px', minWidth: '52px' }}
       >
-        <AppleCameraIcon size={24} color="#ffffff" />
+        <AppleCameraIcon size={26} color="#ffffff" />
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'settings' ? 'active' : ''}`}
         onClick={() => onNavigate('settings')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Settings"
+        title="Settings"
       >
         <AppleIconBadge
           icon={AppleSettingsIcon}
-          tone="teal"
-          size={activeTab === 'settings' ? 28 : 25}
-          iconSize={activeTab === 'settings' ? 15 : 13}
+          tone="slate"
+          size={40}
+          iconSize={21}
           style={{
-            opacity: activeTab === 'settings' ? 1 : 0.85,
-            transform: activeTab === 'settings' ? 'scale(1.08) translateY(-1px)' : 'scale(1)',
+            borderRadius: '13px',
+            opacity: activeTab === 'settings' ? 1 : 0.86,
+            transform: activeTab === 'settings' ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
             transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
           }}
         />
-        <span style={activeTab === 'settings' ? { color: '#634819', fontWeight: 800 } : undefined}>Settings</span>
+        {activeTab === 'settings' && <span className="apple-dock-dot" />}
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${isControlActive ? 'active' : ''}`}
         onClick={() => onNavigate('control')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Control Center"
+        title="Control Center"
       >
         <AppleIconBadge
           icon={AppleControlIcon}
           tone="purple"
-          size={isControlActive ? 28 : 25}
-          iconSize={isControlActive ? 15 : 13}
+          size={40}
+          iconSize={21}
           style={{
-            opacity: isControlActive ? 1 : 0.85,
-            transform: isControlActive ? 'scale(1.08) translateY(-1px)' : 'scale(1)',
+            borderRadius: '13px',
+            opacity: isControlActive ? 1 : 0.86,
+            transform: isControlActive ? 'translateY(-4px) scale(1.12)' : 'scale(1)',
             transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease',
           }}
         />
-        <span style={isControlActive ? { color: '#634819', fontWeight: 800 } : undefined}>Control</span>
+        {isControlActive && <span className="apple-dock-dot" />}
       </button>
     </nav>
   );
