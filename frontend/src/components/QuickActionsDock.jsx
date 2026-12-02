@@ -13,7 +13,7 @@ export default function QuickActionsDock({ onScan, onManual, onReport, onNotify 
   ];
 
   return (
-    <div className="quick-actions-dock" style={{ position: 'fixed', bottom: '88px', right: '18px', zIndex: 910 }}>
+    <div className="quick-actions-dock" style={{ position: 'fixed', bottom: '92px', right: '18px', zIndex: 910 }}>
       {open && (
         <div
           className="quick-actions-menu"
