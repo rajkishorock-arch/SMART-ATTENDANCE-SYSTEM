@@ -8341,15 +8341,16 @@ button:active:not(:disabled),
 .enroll-camera footer {
   padding: 2px 2px 4px; display: flex; flex-direction: column; align-items: stretch; gap: 10px;
 }
-.enroll-camera h2, .enroll-camera p { margin: 0; color: #f8fafc; }
-.enroll-camera h2 { font-size: 1.06rem; font-weight: 800; }
-.enroll-camera header p { font-size: 0.78rem; color: #c8bfa8; margin-top: 2px; }
-.enroll-camera footer p { font-size: 0.78rem; color: #e2d9c5; text-align: center; }
+.enroll-camera h2, .enroll-camera p { margin: 0; color: #ffffff !important; }
+.enroll-camera h2 { font-size: 1.08rem; font-weight: 800; color: #ffffff !important; }
+.enroll-camera header p { font-size: 0.78rem; color: #d6cbb5 !important; margin-top: 2px; }
+.enroll-camera footer p { font-size: 0.78rem; color: #ede5d4 !important; text-align: center; }
 .enroll-camera header button {
   display: grid; place-items: center; width: 38px; height: 38px; min-width: 38px; min-height: 38px;
-  border-radius: 50%; background: rgba(255, 255, 255, 0.1); color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.16); cursor: pointer;
+  border-radius: 50%; background: rgba(255, 255, 255, 0.14) !important; color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important; cursor: pointer;
 }
+.enroll-camera header button svg { color: #ffffff !important; stroke: #ffffff !important; }
 .enroll-preview {
   position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 58dvh;
   background: #0f0d0b; border-radius: 20px; overflow: hidden;
@@ -8378,12 +8379,15 @@ button:active:not(:disabled),
   height: 44px; border-radius: 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
 }
 .enroll-upload-btn {
-  background: rgba(255, 255, 255, 0.1); color: #f8fafc;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16) !important; color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+}
+.enroll-upload-btn svg, .enroll-register-btn svg {
+  color: #ffffff !important; stroke: #ffffff !important;
 }
 .enroll-register-btn {
-  background: linear-gradient(135deg, #9a712b 0%, #6b4c1b 100%); color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(135deg, #b08334 0%, #78551f 100%) !important; color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.26) !important;
   box-shadow: 0 6px 18px rgba(107, 76, 27, 0.35);
 }
 @media(prefers-reduced-motion: no-preference) { .enroll-camera { animation: enroll-appear 140ms ease-out; } }
