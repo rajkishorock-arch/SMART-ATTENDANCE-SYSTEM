@@ -69,25 +69,26 @@ function AppleSettingsDockIcon({ size = 44 }) {
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <defs>
         <linearGradient id="setBg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3a3a3e" />
-          <stop offset="100%" stopColor="#141416" />
+          <stop offset="0%" stopColor="#3a3a3f" />
+          <stop offset="100%" stopColor="#121215" />
         </linearGradient>
-        <linearGradient id="setGear" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f3f4f6" />
-          <stop offset="100%" stopColor="#9ca3af" />
+        <linearGradient id="setGear" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f8fafc" />
+          <stop offset="55%" stopColor="#cbd5e1" />
+          <stop offset="100%" stopColor="#94a3b8" />
         </linearGradient>
       </defs>
       <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#setBg)" />
       <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#52525b" strokeWidth="1" />
-      <circle cx="32" cy="32" r="11" stroke="#6b7280" strokeWidth="3.2" strokeDasharray="3.2 2.4" />
+      <circle cx="32" cy="32" r="10.2" stroke="#64748b" strokeWidth="2.4" strokeDasharray="2.5 2.2" />
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d="M29.4 12.2a2.6 2.6 0 0 1 5.2 0l.4 2.2a16 16 0 0 1 3.7 1.5l1.9-1.2a2.6 2.6 0 0 1 3.7 3.7l-1.2 1.9a16 16 0 0 1 1.5 3.7l2.2.4a2.6 2.6 0 0 1 0 5.2l-2.2.4a16 16 0 0 1-1.5 3.7l1.2 1.9a2.6 2.6 0 0 1-3.7 3.7l-1.9-1.2a16 16 0 0 1-3.7 1.5l-.4 2.2a2.6 2.6 0 0 1-5.2 0l-.4-2.2a16 16 0 0 1-3.7-1.5l-1.9 1.2a2.6 2.6 0 0 1-3.7-3.7l1.2-1.9a16 16 0 0 1-1.5-3.7l-2.2-.4a2.6 2.6 0 0 1 0-5.2l2.2-.4a16 16 0 0 1 1.5-3.7l-1.2-1.9a2.6 2.6 0 0 1 3.7-3.7l1.9 1.2a16 16 0 0 1 3.7-1.5l.4-2.2ZM32 20.5a11.5 11.5 0 1 0 0 23 11.5 11.5 0 0 0 0-23Z"
+        d="M29.7 11.5h4.6l.8 4.2a16.8 16.8 0 0 1 3.9 1.6l3.5-2.4 3.3 3.3-2.4 3.5c.7 1.2 1.2 2.5 1.6 3.9l4.2.8v4.6l-4.2.8a16.8 16.8 0 0 1-1.6 3.9l2.4 3.5-3.3 3.3-3.5-2.4c-1.2.7-2.5 1.2-3.9 1.6l-.8 4.2h-4.6l-.8-4.2a16.8 16.8 0 0 1-3.9-1.6l-3.5 2.4-3.3-3.3 2.4-3.5a16.8 16.8 0 0 1-1.6-3.9l-4.2-.8v-4.6l4.2-.8c.4-1.4.9-2.7 1.6-3.9l-2.4-3.5 3.3-3.3 3.5 2.4c1.2-.7 2.5-1.2 3.9-1.6l.8-4.2ZM32 20.8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 0 0 0-22.4Z"
         fill="url(#setGear)"
       />
-      <circle cx="32" cy="32" r="3.2" fill="#18181b" stroke="url(#setGear)" strokeWidth="2.2" />
-      <path d="M32 20.5v8.5M32 35l-7.2 4.3M32 35l7.2 4.3" stroke="url(#setGear)" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="32" cy="32" r="3.4" fill="#18181b" stroke="url(#setGear)" strokeWidth="2.4" />
+      <path d="M32 20.8v8M32 35l-6.8 4M32 35l6.8 4" stroke="url(#setGear)" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }
@@ -120,9 +121,21 @@ export default function BottomNav({
 }) {
   const [isScrolling, setIsScrolling] = useState(false);
   const scrollTimerRef = useRef(null);
+  const userScrollIntentRef = useRef(0);
 
   useEffect(() => {
+    setIsScrolling(false);
+    userScrollIntentRef.current = 0;
+  }, [activeTab]);
+
+  useEffect(() => {
+    const markUserScrollIntent = () => {
+      userScrollIntentRef.current = Date.now();
+    };
+
     const handleAnyScroll = () => {
+      // Ignore programmatic scrollTo(0,0) on tab clicks; only hide on real wheel/touch scroll
+      if (Date.now() - userScrollIntentRef.current > 450) return;
       setIsScrolling(true);
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
       scrollTimerRef.current = setTimeout(() => {
@@ -130,8 +143,12 @@ export default function BottomNav({
       }, 240);
     };
 
+    window.addEventListener('wheel', markUserScrollIntent, { passive: true, capture: true });
+    window.addEventListener('touchmove', markUserScrollIntent, { passive: true, capture: true });
     window.addEventListener('scroll', handleAnyScroll, { passive: true, capture: true });
     return () => {
+      window.removeEventListener('wheel', markUserScrollIntent, { capture: true });
+      window.removeEventListener('touchmove', markUserScrollIntent, { capture: true });
       window.removeEventListener('scroll', handleAnyScroll, { capture: true });
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
     };

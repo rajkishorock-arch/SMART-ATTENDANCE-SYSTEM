@@ -8742,10 +8742,10 @@ button:active:not(:disabled),
 
 @media (max-width: 1024px) {
   .golden-os-page-bottom-safe {
-    padding-bottom: 108px !important;
+    padding-bottom: 0 !important;
   }
   .main-content {
-    padding-bottom: 108px !important;
+    padding-bottom: 86px !important;
   }
 }
 
