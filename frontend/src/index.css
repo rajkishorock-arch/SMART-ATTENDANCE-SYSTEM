@@ -8790,7 +8790,16 @@ button:active:not(:disabled),
     padding-bottom: 0 !important;
   }
   .main-content {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+  .golden-os-body {
+    padding: 10px !important;
+  }
+  .golden-os-form-section,
+  .golden-os-inset-card {
+    padding: 12px !important;
   }
 }
 

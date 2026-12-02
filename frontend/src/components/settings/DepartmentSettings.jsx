@@ -196,7 +196,6 @@ export default function DepartmentSettings({
   if (activeRoute?.mode === 'register') {
     return (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           {deptError && (
             <div className="feedback-banner is-error">
               <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -257,7 +256,6 @@ export default function DepartmentSettings({
               </button>
             </div>
           </form>
-        </div>
       </div>
     );
   }
@@ -281,7 +279,6 @@ export default function DepartmentSettings({
 
     return (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
               <div className="golden-os-avatar" style={{ width: '46px', height: '46px', fontFamily: 'monospace' }}>
@@ -405,7 +402,6 @@ export default function DepartmentSettings({
               Done
             </button>
           </div>
-        </div>
       </div>
     );
   }

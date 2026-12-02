@@ -369,8 +369,13 @@ export default function AdminProfileSettings({
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-between',
-            gap: '12px',
-            padding: '14px 16px',
+            flexWrap: 'wrap',
+            gap: '10px',
+            padding: '12px',
+            width: '100%',
+            maxWidth: '100%',
+            boxSizing: 'border-box',
+            overflow: 'hidden',
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>

@@ -654,12 +654,12 @@ export default function InstitutionManagement({
                 <span />
               )}
 
-              <div style={{ display: 'flex', gap: '10px', flex: '1 1 200px', justifyContent: 'flex-end' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%' }}>
                 <button
                   type="button"
                   onClick={closeSubView}
                   className="golden-os-feedback-filter-btn"
-                  style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem', justifyContent: 'center' }}
                 >
                   Cancel
                 </button>
@@ -667,7 +667,7 @@ export default function InstitutionManagement({
                   type="submit"
                   disabled={isUpdatingInst}
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', padding: '10px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
                 >
                   <span>{isUpdatingInst ? 'Saving...' : 'Save Changes'}</span>
                 </button>

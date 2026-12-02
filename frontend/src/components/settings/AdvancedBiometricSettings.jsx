@@ -102,9 +102,7 @@ export default function AdvancedBiometricSettings({
   // ── SUBPAGE 1: FACE MATCH THRESHOLD ───────────────────────────────────────
   if (subMode === 'matching') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
@@ -162,8 +160,6 @@ export default function AdvancedBiometricSettings({
             )}
 
             {renderPolicySaveFooter()}
-          </div>
-        </div>
       </div>
     );
   }
@@ -171,9 +167,7 @@ export default function AdvancedBiometricSettings({
   // ── SUBPAGE 2: LIVENESS & BLINK VERIFICATION ──────────────────────────────
   if (subMode === 'liveness') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
@@ -229,8 +223,6 @@ export default function AdvancedBiometricSettings({
             </div>
 
             {renderPolicySaveFooter()}
-          </div>
-        </div>
       </div>
     );
   }
@@ -238,9 +230,7 @@ export default function AdvancedBiometricSettings({
   // ── SUBPAGE 3: AI COPILOT & DIAGNOSTICS ───────────────────────────────────
   if (subMode === 'diagnostics') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-form-section">
               <div className="golden-os-form-section-title">Assistant &amp; Telemetry Settings</div>
               <div className="golden-os-fields-2">
@@ -298,8 +288,6 @@ export default function AdvancedBiometricSettings({
                 <span>{exportStatus}</span>
               </div>
             )}
-          </div>
-        </div>
       </div>
     );
   }

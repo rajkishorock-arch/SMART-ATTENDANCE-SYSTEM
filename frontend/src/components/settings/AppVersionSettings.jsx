@@ -38,9 +38,7 @@ export default function AppVersionSettings({
   // ── SUBPAGE 1: VERSION & SYNC STATUS ────────────────────────────────────────
   if (subMode === 'status') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div>
                 <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#25231f' }}>
@@ -111,8 +109,6 @@ export default function AppVersionSettings({
                 <span>Check for Manual Release</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -120,9 +116,7 @@ export default function AppVersionSettings({
   // ── SUBPAGE 2: CONFIRM INSTALLED VERSION ────────────────────────────────────
   if (subMode === 'confirm') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-form-section">
               <div className="golden-os-form-section-title">Build Confirmation</div>
               <div style={{ fontSize: '0.86rem', color: '#46423b', lineHeight: 1.5 }}>
@@ -146,8 +140,6 @@ export default function AppVersionSettings({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
       </div>
     );
   }

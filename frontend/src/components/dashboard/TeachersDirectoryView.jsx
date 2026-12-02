@@ -361,7 +361,6 @@ export default function TeachersDirectoryView({
         ) : (
           /* Dedicated Register or Edit Teacher Page */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-            <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
                 {teacherView === 'detail' && editingTeacher ? (
                   <UserAvatar user={editingTeacher} name={editingTeacher.name} fallback="TR" size={44} />
@@ -798,7 +797,6 @@ export default function TeachersDirectoryView({
                   </div>
                 </div>
               </form>
-            </div>
           </div>
         )
       )}
@@ -921,7 +919,6 @@ export default function TeachersDirectoryView({
         ) : subjectView === 'register' ? (
           /* Dedicated Register Subject Page */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-            <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
                 <div className="golden-os-avatar">
                   <BookOpen size={18} />
@@ -1039,7 +1036,6 @@ export default function TeachersDirectoryView({
                   </button>
                 </div>
               </form>
-            </div>
           </div>
         ) : (
           /* Dedicated Subject Detail Page */
@@ -1048,7 +1044,6 @@ export default function TeachersDirectoryView({
             const subSchedules = schedules.filter(sch => sch.subject_id === selectedSubjectDetail.id);
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-                <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                       <div className="golden-os-avatar" style={{ fontFamily: 'monospace' }}>
@@ -1169,7 +1164,6 @@ export default function TeachersDirectoryView({
                       </div>
                     )}
                   </div>
-                </div>
               </div>
             );
           })()
@@ -1181,7 +1175,6 @@ export default function TeachersDirectoryView({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {showScheduleForm ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-              <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', borderBottom: '1px solid #e7dac0', paddingBottom: '12px', flexWrap: 'wrap' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <Calendar size={18} color="#8b6525" />
@@ -1392,10 +1385,9 @@ export default function TeachersDirectoryView({
                     </div>
                   </div>
                 </form>
-              </div>
             </div>
           ) : (
-            <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                 <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#2b2112', margin: 0 }}>
                   Weekly Class Schedule

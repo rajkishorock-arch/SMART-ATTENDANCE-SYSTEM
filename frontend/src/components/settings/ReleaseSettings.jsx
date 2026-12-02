@@ -230,9 +230,7 @@ export default function ReleaseSettings({
   // ── SUBPAGE 1: OWNER BETA CHANNEL ───────────────────────────────────────────
   if (subMode === 'beta') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             {toggleSuccessMessage && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -289,8 +287,6 @@ export default function ReleaseSettings({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -298,9 +294,7 @@ export default function ReleaseSettings({
   // ── SUBPAGE 2: PUBLIC RELEASE ROLLOUT ───────────────────────────────────────
   if (subMode === 'public') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             {toggleSuccessMessage && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -357,8 +351,6 @@ export default function ReleaseSettings({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -366,9 +358,7 @@ export default function ReleaseSettings({
   // ── SUBPAGE 3: BUILD & PUBLISH VERSION ──────────────────────────────────────
   if (subMode === 'publish') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             {releaseSuccessMessage && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -497,8 +487,6 @@ export default function ReleaseSettings({
                 </div>
               </form>
             )}
-          </div>
-        </div>
       </div>
     );
   }
@@ -506,9 +494,7 @@ export default function ReleaseSettings({
   // ── SUBPAGE 4: PUBLISHED RELEASE INFO & LINKS ───────────────────────────────
   if (subMode === 'info') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-list-shell">
               <div className="golden-os-list-row" style={{ cursor: 'default' }}>
                 <span style={{ color: '#58534a', fontSize: '0.84rem' }}>Current App Version</span>
@@ -553,8 +539,6 @@ export default function ReleaseSettings({
                 </a>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }

@@ -79,9 +79,7 @@ export default function GeofenceSettings({
   // ── SUBPAGE 1: GPS GEOFENCE BOUNDARY ──────────────────────────────────────
   if (subMode === 'gps') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
@@ -188,8 +186,6 @@ export default function GeofenceSettings({
                 <span>{isSavingSettings ? 'Saving...' : 'Save GPS Settings'}</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -197,9 +193,7 @@ export default function GeofenceSettings({
   // ── SUBPAGE 2: WI-FI / IP SUBNET GATE ────────────────────────────────────
   if (subMode === 'ip') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
@@ -256,8 +250,6 @@ export default function GeofenceSettings({
                 <span>{isSavingSettings ? 'Saving...' : 'Save IP Settings'}</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -265,9 +257,7 @@ export default function GeofenceSettings({
   // ── SUBPAGE 2.5: SUNDAY HOLIDAY & EMERGENCY ATTENDANCE ───────────────────
   if (subMode === 'sunday') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#25231f' }}>
@@ -339,8 +329,6 @@ export default function GeofenceSettings({
                 </span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -348,9 +336,7 @@ export default function GeofenceSettings({
   // ── SUBPAGE 3: EMERGENCY CAMPUS LOCKDOWN ──────────────────────────────────
   if (subMode === 'lockdown') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
               <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                 <div style={{ fontSize: '0.94rem', fontWeight: 800, color: lockdownActive ? '#dc2626' : '#25231f' }}>
@@ -421,8 +407,6 @@ export default function GeofenceSettings({
                 </span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
