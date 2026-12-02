@@ -4278,7 +4278,7 @@ html {
 
 @media (max-width: 380px) {
   .login-role-tabs {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 
   .metric-info p {
@@ -8816,7 +8816,8 @@ button:active:not(:disabled),
     padding: 12px !important;
   }
   .golden-os-window:has(> .golden-os-body),
-  .golden-os-window:has(> .golden-os-titlebar) {
+  .golden-os-window:has(> .golden-os-titlebar),
+  .golden-os-window.auth-card-motion {
     padding: 0 !important;
   }
   .golden-os-body {

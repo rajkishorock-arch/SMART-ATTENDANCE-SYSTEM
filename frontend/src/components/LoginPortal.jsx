@@ -487,7 +487,7 @@ export default function LoginPortal({
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      padding: '16px 14px',
+      padding: '12px 10px',
       fontFamily: "'Inter', 'Plus Jakarta Sans', sans-serif",
       color: '#25231f',
       boxSizing: 'border-box',
@@ -506,7 +506,7 @@ export default function LoginPortal({
         }}
       >
         <div style={{
-          padding: 'clamp(18px, 4vw, 28px) clamp(16px, 4vw, 28px)',
+          padding: 'clamp(14px, 3.5vw, 26px) clamp(12px, 3.5vw, 26px)',
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
