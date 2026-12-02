@@ -8745,7 +8745,7 @@ button:active:not(:disabled),
     padding-bottom: 0 !important;
   }
   .main-content {
-    padding-bottom: 86px !important;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 16px)) !important;
   }
 }
 
