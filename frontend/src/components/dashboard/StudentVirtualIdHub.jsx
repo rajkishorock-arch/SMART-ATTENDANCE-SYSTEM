@@ -209,13 +209,13 @@ export default function StudentVirtualIdHub({
   const studentCourse = [details.course, details.semester ? `Semester ${details.semester}` : ''].filter(Boolean).join(' · ');
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div style={{ padding: 0, overflow: 'hidden', borderRadius: '18px', border: '1px solid #dfd0ae', background: '#fffdf8', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Institutional Ribbon */}
         <div
           style={{
             background: 'linear-gradient(135deg, #785927 0%, #5c4218 100%)',
-            padding: '12px 18px',
+            padding: '12px 16px',
+            borderRadius: '14px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -238,10 +238,10 @@ export default function StudentVirtualIdHub({
         {/* Responsive Dual-Column Layout (Mobile: clean stacked, Laptop: side-by-side organized grid) */}
         <div
           style={{
-            padding: '18px',
+            padding: 0,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '18px',
+            gap: '14px',
             alignItems: 'center',
           }}
         >
@@ -383,7 +383,6 @@ export default function StudentVirtualIdHub({
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

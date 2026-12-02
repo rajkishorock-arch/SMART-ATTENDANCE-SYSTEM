@@ -232,7 +232,7 @@ export default function StudentTodayView({
         </div>
 
         {displayLogs.length === 0 ? (
-          <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '22px 12px', fontSize: '0.8rem', color: '#6b5b3e' }}>
+          <div style={{ textAlign: 'center', padding: '20px 8px', fontSize: '0.8rem', color: '#6b5b3e', borderTop: '1px solid #f2ead9' }}>
             {historyScope === 'today'
               ? lang === 'hi'
                 ? 'आज का कोई उपस्थिति रिकॉर्ड उपलब्ध नहीं है।'
@@ -242,7 +242,7 @@ export default function StudentTodayView({
                 : 'No attendance records logged yet.'}
           </div>
         ) : (
-          <div className="golden-os-list-shell" style={{ maxHeight: '260px', overflowY: 'auto' }}>
+          <div style={{ maxHeight: '260px', overflowY: 'auto', display: 'flex', flexDirection: 'column', borderTop: '1px solid #f2ead9' }}>
             {displayLogs.slice(0, 8).map((log, idx) => {
               const rawStatus = String(log.attendance || 'Present');
               const isExempt = rawStatus.toUpperCase() === 'CLASS_CANCELLED';
