@@ -150,7 +150,7 @@ export default function BottomNav({
               <span
                 style={{
                   display: 'inline-flex',
-                  transform: isActive ? 'translateY(-4px) scale(1.1)' : 'scale(1)',
+                  transform: isActive ? 'translateY(-1px) scale(1.14)' : 'scale(1)',
                   transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)',
                   filter: isActive ? 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))' : 'drop-shadow(0 2px 5px rgba(15,23,42,0.12))',
                 }}
@@ -161,7 +161,6 @@ export default function BottomNav({
                   <AppleIconBadge icon={item.icon} tone={item.tone} size={42} iconSize={21} style={{ borderRadius: '13px' }} />
                 )}
               </span>
-              {isActive && <span className="apple-dock-dot" />}
             </button>
           );
         })}
@@ -183,17 +182,17 @@ export default function BottomNav({
 
   const focusIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
 
-  // macOS Dock Magnification curve: active/hovered pops highest, immediate left/right neighbors lift slightly
+  // macOS Dock Magnification curve: active/hovered scales cleanly in place, neighbors scale slightly
   const dockMagnifyStyle = (idx) => {
     const dist = focusIdx === -1 ? 99 : Math.abs(idx - focusIdx);
     let transform = 'translateY(0) scale(1)';
     let filter = 'drop-shadow(0 3px 6px rgba(15,23,42,0.16))';
     if (dist === 0) {
-      transform = 'translateY(-7px) scale(1.24)';
-      filter = 'drop-shadow(0 10px 18px rgba(15,23,42,0.28))';
+      transform = 'translateY(-1.5px) scale(1.16)';
+      filter = 'drop-shadow(0 8px 14px rgba(15,23,42,0.26))';
     } else if (dist === 1) {
-      transform = 'translateY(-2.5px) scale(1.10)';
-      filter = 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))';
+      transform = 'translateY(0) scale(1.07)';
+      filter = 'drop-shadow(0 5px 10px rgba(15,23,42,0.20))';
     }
     return {
       display: 'inline-flex',
@@ -221,7 +220,6 @@ export default function BottomNav({
         <span style={dockMagnifyStyle(0)}>
           <AppleHomeDockIcon size={42} />
         </span>
-        {activeTab === 'dashboard' && <span className="apple-dock-dot" />}
       </button>
 
       <button
@@ -236,7 +234,6 @@ export default function BottomNav({
         <span style={dockMagnifyStyle(1)}>
           <AppleStudentsDockIcon size={42} />
         </span>
-        {activeTab === 'students' && <span className="apple-dock-dot" />}
       </button>
 
       <button
@@ -251,7 +248,6 @@ export default function BottomNav({
         <span style={dockMagnifyStyle(2)} className="apple-camera-live-wrap">
           <AppleCameraDockIcon size={42} />
         </span>
-        {activeTab === 'attendance' && <span className="apple-dock-dot" />}
       </button>
 
       <button
@@ -266,7 +262,6 @@ export default function BottomNav({
         <span style={dockMagnifyStyle(3)}>
           <AppleSettingsDockIcon size={42} />
         </span>
-        {activeTab === 'settings' && <span className="apple-dock-dot" />}
       </button>
 
       <button
@@ -281,7 +276,6 @@ export default function BottomNav({
         <span style={dockMagnifyStyle(4)}>
           <AppleControlDockIcon size={42} />
         </span>
-        {isControlActive && <span className="apple-dock-dot" />}
       </button>
     </nav>
   );
