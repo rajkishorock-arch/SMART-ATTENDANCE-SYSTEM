@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { Calendar, UserCircle, Bot } from 'lucide-react';
 import AppleIconBadge from './common/AppleIconBadge';
 
@@ -125,41 +125,6 @@ export default function BottomNav({
   onNavigate,
   onScanPress,
 }) {
-  const [isScrolling, setIsScrolling] = useState(false);
-  const scrollTimerRef = useRef(null);
-  const userScrollIntentRef = useRef(0);
-
-  useEffect(() => {
-    setIsScrolling(false);
-    userScrollIntentRef.current = 0;
-  }, [activeTab]);
-
-  useEffect(() => {
-    const markUserScrollIntent = () => {
-      userScrollIntentRef.current = Date.now();
-    };
-
-    const handleAnyScroll = () => {
-      // Ignore programmatic scrollTo(0,0) on tab clicks; only hide on real wheel/touch scroll
-      if (Date.now() - userScrollIntentRef.current > 450) return;
-      setIsScrolling(true);
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-      scrollTimerRef.current = setTimeout(() => {
-        setIsScrolling(false);
-      }, 240);
-    };
-
-    window.addEventListener('wheel', markUserScrollIntent, { passive: true, capture: true });
-    window.addEventListener('touchmove', markUserScrollIntent, { passive: true, capture: true });
-    window.addEventListener('scroll', handleAnyScroll, { passive: true, capture: true });
-    return () => {
-      window.removeEventListener('wheel', markUserScrollIntent, { capture: true });
-      window.removeEventListener('touchmove', markUserScrollIntent, { capture: true });
-      window.removeEventListener('scroll', handleAnyScroll, { capture: true });
-      if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
-    };
-  }, []);
-
   if (userRole === 'student') {
     const studentItems = [
       { key: 'student-attendance', label: 'Attendance', icon: Calendar, tone: 'blue' },
@@ -169,7 +134,7 @@ export default function BottomNav({
     ];
 
     return (
-      <nav className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`} aria-label="Main navigation">
+      <nav className="bottom-nav apple-glass-tabbar" aria-label="Main navigation">
         {studentItems.map((item) => {
           const isActive = activeTab === item.key;
           return (
@@ -240,7 +205,7 @@ export default function BottomNav({
 
   return (
     <nav
-      className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`}
+      className="bottom-nav apple-glass-tabbar"
       aria-label="Main navigation"
       onMouseLeave={() => setHoveredIdx(null)}
     >
