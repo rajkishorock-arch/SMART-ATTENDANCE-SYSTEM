@@ -5690,6 +5690,8 @@ export default function App() {
     let active = true;
     let detectRafId = null;
     let detectTimerId = null;
+    let detectSending = false;
+    let pendingDetectorClose = false;
     const preset = getCameraPreset(cameraScanSettings.preset || 'turbo');
 
     const runDetector = async () => {
@@ -5749,15 +5751,25 @@ export default function App() {
           }
         });
 
+        const isMobileDevice = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        const detectIntervalMs = isMobileDevice ? 130 : 65;
+
         const detectLoop = async () => {
           if (!active || !attendanceActive) return;
           const isVideo = video instanceof HTMLVideoElement;
           const isReady = isVideo ? (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) : (video.complete && video.naturalWidth > 0);
-          if (isReady) {
+          if (isReady && !detectSending) {
+            detectSending = true;
             try {
               await detector.send({ image: video });
             } catch (err) {
               console.error('Face detection frame error:', err);
+            } finally {
+              detectSending = false;
+              if (pendingDetectorClose) {
+                try { detector.close(); } catch { /* ignore */ }
+                return;
+              }
             }
             if (cameraScanSettings.autoFocusBox !== false && lastFaceBoxesRef.current?.length && !lastLandmarksRef.current?.length) {
               const canvas = attendanceCanvasRef.current;
@@ -5780,10 +5792,12 @@ export default function App() {
             }
           }
           if (active && attendanceActive) {
-            detectRafId = requestAnimationFrame(detectLoop);
+            detectTimerId = setTimeout(() => {
+              if (active && attendanceActive) detectRafId = requestAnimationFrame(detectLoop);
+            }, detectIntervalMs);
           }
         };
-        detectTimerId = setTimeout(detectLoop, 100);
+        detectTimerId = setTimeout(detectLoop, 120);
       } catch (err) {
         console.error('Face detection init failed:', err);
         addDiagnosticLog('WARN: Fast face detector unavailable — using mesh-only mode.');
@@ -5797,7 +5811,11 @@ export default function App() {
       if (detectRafId) cancelAnimationFrame(detectRafId);
       if (detectTimerId) clearTimeout(detectTimerId);
       if (faceDetectorRef.current) {
-        try { faceDetectorRef.current.close(); } catch (err) { /* ignore */ }
+        if (detectSending) {
+          pendingDetectorClose = true;
+        } else {
+          try { faceDetectorRef.current.close(); } catch (err) { /* ignore */ }
+        }
         faceDetectorRef.current = null;
       }
     };
@@ -5958,6 +5976,8 @@ export default function App() {
         faceLostAt = null;
         const landmarks = results.multiFaceLandmarks[0];
         lastLandmarksRef.current = landmarks;
+        lastFaceDetectedRef.current = true;
+        setFaceDetected(true);
         const framingHint = assessFaceQualityFromLandmarks(landmarks);
         const lightHint = assessFrameBrightness(video);
         setScannerQualityHint(framingHint || lightHint || '');
@@ -5984,7 +6004,7 @@ export default function App() {
             previousFrame = now;
             return;
           }
-          if (!Number.isFinite(leftEAR) || !Number.isFinite(rightEAR) || (previousFrame > 0 && now - previousFrame > 1200)) resetGesture();
+          if (!Number.isFinite(leftEAR) || !Number.isFinite(rightEAR) || (previousFrame > 0 && now - previousFrame > 2200)) resetGesture();
           previousFrame = now;
           if (!challenge && !isDemoMode) {
             setLivenessMessage('Preparing blink check...');
@@ -5993,21 +6013,21 @@ export default function App() {
           }
           const avgEar = (leftEAR + rightEAR) / 2;
           const step = challenge?.sequence_labels[stepIndex] || 'blink';
-          const effectiveThreshold = Number.isFinite(antiSpoofingThresholdRef.current) ? antiSpoofingThresholdRef.current : 0.20;
-          const openThreshold = Math.max(0.19, Math.min(0.24, baselineOpenEar * 0.85));
-          const closeThreshold = Math.max(effectiveThreshold, Math.min(0.225, baselineOpenEar * 0.78));
+          const effectiveThreshold = Number.isFinite(antiSpoofingThresholdRef.current) ? antiSpoofingThresholdRef.current : 0.18;
+          const openThreshold = Math.max(0.19, Math.min(0.25, baselineOpenEar * 0.86));
+          const closeThreshold = Math.min(openThreshold - 0.025, Math.max(effectiveThreshold, baselineOpenEar * 0.79));
           const open = avgEar >= openThreshold;
           const closed = avgEar <= closeThreshold;
           if (open && closedAt === null) {
             baselineOpenEar = baselineOpenEar * 0.85 + avgEar * 0.15;
           }
-          if (closedAt !== null && now - closedAt > 1200) resetGesture();
+          if (closedAt !== null && now - closedAt > 1600) resetGesture();
           if (open && closedAt !== null) {
             const elapsed = now - closedAt;
             const measurement = closedEar;
             resetGesture();
             setEyeState('open');
-            if (elapsed > 0 && elapsed <= 1200 && step === 'blink') {
+            if (elapsed > 0 && elapsed <= 1600 && step === 'blink') {
               if (!isDemoMode) advance('blink', measurement);
               else {
                 livenessStatusRef.current = 'verified';
@@ -6055,26 +6075,40 @@ export default function App() {
     faceMeshRef.current = faceMesh;
 
     let meshRafId = null;
+    let meshTimerId = null;
+    let meshSending = false;
+    let pendingMeshClose = false;
+    const isMobileMesh = typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    const meshIntervalMs = isMobileMesh ? 85 : 45;
 
     const sendFrames = async () => {
       if (!active || !attendanceActive) return;
-      
+
       const isVideo = video instanceof HTMLVideoElement;
       const isReady = isVideo ? (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && video.videoWidth > 0 && video.videoHeight > 0) : (video.complete && video.naturalWidth > 0);
-      if (isReady) {
+      if (isReady && !meshSending) {
         const skip = livenessBypassRef.current ? preset.meshSkipFrames || 0 : 0;
         meshFrameSkipRef.current = (meshFrameSkipRef.current + 1) % (skip + 1);
         if (meshFrameSkipRef.current === 0) {
+          meshSending = true;
           try {
             await faceMesh.send({ image: video });
           } catch (err) {
             console.error("FaceMesh send frame error:", err);
+          } finally {
+            meshSending = false;
+            if (pendingMeshClose) {
+              try { faceMesh.close(); } catch { /* ignore */ }
+              return;
+            }
           }
         }
       }
-      
+
       if (active && attendanceActive) {
-        meshRafId = requestAnimationFrame(sendFrames);
+        meshTimerId = setTimeout(() => {
+          if (active && attendanceActive) meshRafId = requestAnimationFrame(sendFrames);
+        }, meshIntervalMs);
       }
     };
 
@@ -6083,10 +6117,15 @@ export default function App() {
     return () => {
       active = false;
       if (meshRafId) cancelAnimationFrame(meshRafId);
+      if (meshTimerId) clearTimeout(meshTimerId);
       livenessStatusRef.current = 'pending';
       setLivenessStatus('pending');
       if (faceMeshRef.current) {
-        faceMeshRef.current.close();
+        if (meshSending) {
+          pendingMeshClose = true;
+        } else {
+          try { faceMeshRef.current.close(); } catch { /* ignore */ }
+        }
         faceMeshRef.current = null;
       }
     };

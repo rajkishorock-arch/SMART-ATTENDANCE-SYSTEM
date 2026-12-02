@@ -8828,6 +8828,9 @@ button:active:not(:disabled),
   .golden-os-inset-card {
     padding: 12px !important;
   }
+  .quick-actions-dock {
+    display: none !important;
+  }
 }
 
 .golden-os-profile-grid {
