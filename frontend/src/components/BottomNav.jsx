@@ -63,32 +63,38 @@ function AppleCameraDockIcon({ size = 54 }) {
   );
 }
 
-/* 4. Apple Dark Metallic Settings Gear Squircle */
+/* 4. macOS System Settings Metallic Silver & Dark Recessed Gear Squircle (3rd photo style) */
 function AppleSettingsDockIcon({ size = 44 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient id="setBg" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#3a3a3f" />
-          <stop offset="100%" stopColor="#121215" />
+        <linearGradient id="macSetOuter" x1="32" y1="2" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#d4d4d8" />
+          <stop offset="50%" stopColor="#8e9099" />
+          <stop offset="100%" stopColor="#52525b" />
         </linearGradient>
-        <linearGradient id="setGear" x1="16" y1="12" x2="48" y2="52" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stopColor="#f8fafc" />
-          <stop offset="55%" stopColor="#cbd5e1" />
-          <stop offset="100%" stopColor="#94a3b8" />
+        <radialGradient id="macSetWell" cx="50%" cy="45%" r="52%">
+          <stop offset="0%" stopColor="#3f3f46" />
+          <stop offset="100%" stopColor="#18181b" />
+        </radialGradient>
+        <linearGradient id="macSetGear" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="55%" stopColor="#d4d4d8" />
+          <stop offset="100%" stopColor="#9ca3af" />
         </linearGradient>
       </defs>
-      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#setBg)" />
-      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#52525b" strokeWidth="1" />
-      <circle cx="32" cy="32" r="10.2" stroke="#64748b" strokeWidth="2.4" strokeDasharray="2.5 2.2" />
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#macSetOuter)" />
+      <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#f4f4f5" strokeOpacity="0.65" strokeWidth="1" />
+      <circle cx="32" cy="32" r="22.5" fill="url(#macSetWell)" stroke="#3f3f46" strokeWidth="1.2" />
+      <circle cx="32" cy="32" r="10.2" stroke="#71717a" strokeWidth="2.4" strokeDasharray="2.4 2.1" />
       <path
         fillRule="evenodd"
         clipRule="evenodd"
-        d="M29.7 11.5h4.6l.8 4.2a16.8 16.8 0 0 1 3.9 1.6l3.5-2.4 3.3 3.3-2.4 3.5c.7 1.2 1.2 2.5 1.6 3.9l4.2.8v4.6l-4.2.8a16.8 16.8 0 0 1-1.6 3.9l2.4 3.5-3.3 3.3-3.5-2.4c-1.2.7-2.5 1.2-3.9 1.6l-.8 4.2h-4.6l-.8-4.2a16.8 16.8 0 0 1-3.9-1.6l-3.5 2.4-3.3-3.3 2.4-3.5a16.8 16.8 0 0 1-1.6-3.9l-4.2-.8v-4.6l4.2-.8c.4-1.4.9-2.7 1.6-3.9l-2.4-3.5 3.3-3.3 3.5 2.4c1.2-.7 2.5-1.2 3.9-1.6l.8-4.2ZM32 20.8a11.2 11.2 0 1 0 0 22.4 11.2 11.2 0 0 0 0-22.4Z"
-        fill="url(#setGear)"
+        d="M30 13h4l.7 3.7a15.2 15.2 0 0 1 3.5 1.4l3.1-2.1 2.8 2.8-2.1 3.1c.6 1.1 1.1 2.3 1.4 3.5l3.7.7v4l-3.7.7a15.2 15.2 0 0 1-1.4 3.5l2.1 3.1-2.8 2.8-3.1-2.1c-1.1.6-2.3 1.1-3.5 1.4l-.7 3.7h-4l-.7-3.7a15.2 15.2 0 0 1-3.5-1.4l-3.1 2.1-2.8-2.8 2.1-3.1a15.2 15.2 0 0 1-1.4-3.5l-3.7-.7v-4l3.7-.7c.3-1.2.8-2.4 1.4-3.5l-2.1-3.1 2.8-2.8 3.1 2.1c1.1-.6 2.3-1.1 3.5-1.4l.7-3.7ZM32 21.8a10.2 10.2 0 1 0 0 20.4 10.2 10.2 0 0 0 0-20.4Z"
+        fill="url(#macSetGear)"
       />
-      <circle cx="32" cy="32" r="3.4" fill="#18181b" stroke="url(#setGear)" strokeWidth="2.4" />
-      <path d="M32 20.8v8M32 35l-6.8 4M32 35l6.8 4" stroke="url(#setGear)" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="32" cy="32" r="3.2" fill="#27272a" stroke="url(#macSetGear)" strokeWidth="2.2" />
+      <path d="M32 21.8v7.2M32 34.8l-6.2 3.6M32 34.8l6.2 3.6" stroke="url(#macSetGear)" strokeWidth="2.6" strokeLinecap="round" />
     </svg>
   );
 }
@@ -201,24 +207,53 @@ export default function BottomNav({
   const isControlActive = activeTab === 'control' || activeTab === 'all-features' || ['reports', 'session-history', 'teachers'].includes(activeTab);
   const isTeacherHome = userRole === 'teacher';
 
-  const dockIconStyle = (active) => ({
-    display: 'inline-flex',
-    transform: active ? 'translateY(-4px) scale(1.1)' : 'scale(1)',
-    transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease',
-    filter: active ? 'drop-shadow(0 6px 12px rgba(15,23,42,0.24))' : 'drop-shadow(0 2px 5px rgba(15,23,42,0.12))',
-  });
+  const [hoveredIdx, setHoveredIdx] = useState(null);
+
+  let activeIdx = -1;
+  if (activeTab === 'dashboard') activeIdx = 0;
+  else if (activeTab === 'students') activeIdx = 1;
+  else if (activeTab === 'attendance') activeIdx = 2;
+  else if (activeTab === 'settings') activeIdx = 3;
+  else if (isControlActive) activeIdx = 4;
+
+  const focusIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
+
+  // macOS Dock Magnification curve: active/hovered pops highest, immediate left/right neighbors lift slightly
+  const dockMagnifyStyle = (idx) => {
+    const dist = focusIdx === -1 ? 99 : Math.abs(idx - focusIdx);
+    let transform = 'translateY(0) scale(1)';
+    let filter = 'drop-shadow(0 3px 6px rgba(15,23,42,0.16))';
+    if (dist === 0) {
+      transform = 'translateY(-7px) scale(1.24)';
+      filter = 'drop-shadow(0 10px 18px rgba(15,23,42,0.28))';
+    } else if (dist === 1) {
+      transform = 'translateY(-2.5px) scale(1.10)';
+      filter = 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))';
+    }
+    return {
+      display: 'inline-flex',
+      transform,
+      filter,
+      transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease',
+    };
+  };
 
   return (
-    <nav className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`} aria-label="Main navigation">
+    <nav
+      className={`bottom-nav apple-glass-tabbar ${isScrolling ? 'is-scrolling-hidden' : ''}`}
+      aria-label="Main navigation"
+      onMouseLeave={() => setHoveredIdx(null)}
+    >
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'dashboard' ? 'active' : ''}`}
         onClick={() => onNavigate('dashboard')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
+        onMouseEnter={() => setHoveredIdx(0)}
+        style={{ position: 'relative', zIndex: focusIdx === 0 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
         aria-label={isTeacherHome ? 'Today Classes' : 'Home'}
         title={isTeacherHome ? 'Today Classes' : 'Home'}
       >
-        <span style={dockIconStyle(activeTab === 'dashboard')}>
+        <span style={dockMagnifyStyle(0)}>
           <AppleHomeDockIcon size={42} />
         </span>
         {activeTab === 'dashboard' && <span className="apple-dock-dot" />}
@@ -228,11 +263,12 @@ export default function BottomNav({
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'students' ? 'active' : ''}`}
         onClick={() => onNavigate('students')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
+        onMouseEnter={() => setHoveredIdx(1)}
+        style={{ position: 'relative', zIndex: focusIdx === 1 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Students"
         title="Students"
       >
-        <span style={dockIconStyle(activeTab === 'students')}>
+        <span style={dockMagnifyStyle(1)}>
           <AppleStudentsDockIcon size={42} />
         </span>
         {activeTab === 'students' && <span className="apple-dock-dot" />}
@@ -240,24 +276,29 @@ export default function BottomNav({
 
       <button
         type="button"
-        className="bottom-nav-scan active-haptic"
+        className={`bottom-nav-item bottom-nav-scan active-haptic ${activeTab === 'attendance' ? 'active' : ''}`}
         onClick={onScanPress}
+        onMouseEnter={() => setHoveredIdx(2)}
         aria-label="Open face scanner"
         title="Face Scanner"
-        style={{ zIndex: 2, minHeight: '54px', minWidth: '54px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 2 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
       >
-        <AppleCameraDockIcon size={54} />
+        <span style={dockMagnifyStyle(2)} className="apple-camera-live-wrap">
+          <AppleCameraDockIcon size={42} />
+        </span>
+        {activeTab === 'attendance' && <span className="apple-dock-dot" />}
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'settings' ? 'active' : ''}`}
         onClick={() => onNavigate('settings')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
+        onMouseEnter={() => setHoveredIdx(3)}
+        style={{ position: 'relative', zIndex: focusIdx === 3 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Settings"
         title="Settings"
       >
-        <span style={dockIconStyle(activeTab === 'settings')}>
+        <span style={dockMagnifyStyle(3)}>
           <AppleSettingsDockIcon size={42} />
         </span>
         {activeTab === 'settings' && <span className="apple-dock-dot" />}
@@ -267,11 +308,12 @@ export default function BottomNav({
         type="button"
         className={`bottom-nav-item active-haptic ${isControlActive ? 'active' : ''}`}
         onClick={() => onNavigate('control')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '46px', minWidth: '46px' }}
+        onMouseEnter={() => setHoveredIdx(4)}
+        style={{ position: 'relative', zIndex: focusIdx === 4 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
         aria-label="Control Center"
         title="Control Center"
       >
-        <span style={dockIconStyle(isControlActive)}>
+        <span style={dockMagnifyStyle(4)}>
           <AppleControlDockIcon size={42} />
         </span>
         {isControlActive && <span className="apple-dock-dot" />}
