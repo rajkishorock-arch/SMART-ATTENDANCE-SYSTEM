@@ -306,7 +306,7 @@ export default function LeaveManagementSettings({
   });
 
   return (
-    <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       {/* Compact Top Control Bar: Single-Row KPI Filter Tiles + Refresh */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
         <div className="golden-os-kpi-strip" style={{ flex: '1 1 260px' }}>

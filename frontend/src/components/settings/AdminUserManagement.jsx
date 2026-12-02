@@ -488,8 +488,7 @@ export default function AdminUserManagement({
   );
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
             <input
@@ -558,7 +557,6 @@ export default function AdminUserManagement({
             })}
           </div>
         )}
-      </div>
 
       {/* Workspace Master Key panel for non-default institution tenants */}
       {currentUser?.institution_id !== 1 && (

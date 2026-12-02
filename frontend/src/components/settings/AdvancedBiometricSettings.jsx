@@ -306,9 +306,7 @@ export default function AdvancedBiometricSettings({
 
   // ── MAIN SCREEN: CLEAN ORGANIZED FACE & BIOMETRICS DIRECTORY ──────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body">
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           <div className="golden-os-list-shell">
             <button
               type="button"
@@ -388,8 +386,6 @@ export default function AdvancedBiometricSettings({
               <ChevronRight size={16} color="#9e9689" />
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

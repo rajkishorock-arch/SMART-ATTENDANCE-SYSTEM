@@ -429,9 +429,7 @@ export default function GeofenceSettings({
 
   // ── MAIN SCREEN: CLEAN ORGANIZED CAMPUS SECURITY DIRECTORY ────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body">
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           {!settingsGeoEnabled && !settingsIpEnabled && (
             <div
               role="status"
@@ -555,8 +553,6 @@ export default function GeofenceSettings({
               <ChevronRight size={16} color="#9e9689" />
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

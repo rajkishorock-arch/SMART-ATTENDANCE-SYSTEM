@@ -321,18 +321,7 @@ export default function AdminProfileSettings({
   ];
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div
-        className="golden-os-window"
-        style={{
-          padding: '18px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '14px',
-          width: '100%',
-          boxSizing: 'border-box',
-        }}
-      >
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box' }}>
         {/* Alerts */}
         {successMsg && (
           <div
@@ -801,7 +790,6 @@ export default function AdminProfileSettings({
             </button>
           </div>
         )}
-      </div>
     </div>
   );
 }

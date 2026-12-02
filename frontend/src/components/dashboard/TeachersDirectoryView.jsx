@@ -260,7 +260,7 @@ export default function TeachersDirectoryView({
       {/* ==================== 1. TEACHERS DIRECTORY / REGISTER / DETAIL ==================== */}
       {timetableSubTab === 'directory' && (
         !showTeacherFormPage ? (
-          <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
                 <input
@@ -806,7 +806,7 @@ export default function TeachersDirectoryView({
       {/* ==================== 2. SUBJECTS DIRECTORY / REGISTER / DETAIL ==================== */}
       {timetableSubTab === 'subjects' && (
         subjectView === 'list' ? (
-          <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
                 <input

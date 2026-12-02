@@ -561,9 +561,7 @@ export default function ReleaseSettings({
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE NAVIGATION LIST ──────────────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           <div className="golden-os-list-shell">
             <button
               type="button"
@@ -639,8 +637,6 @@ export default function ReleaseSettings({
               <ChevronRight size={16} color="#9c9384" />
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

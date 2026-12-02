@@ -358,8 +358,7 @@ export default function InstitutionManagement({
   /* ===== DEDICATED REGISTER INSTITUTION PAGE ===== */
   if (activeRoute?.mode === 'register') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           {instSuccessMessage && (
             <div className="feedback-banner is-success">
               <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -496,7 +495,6 @@ export default function InstitutionManagement({
               </button>
             </div>
           </form>
-        </div>
       </div>
     );
   }
@@ -519,8 +517,7 @@ export default function InstitutionManagement({
     const isDefaultInst = selectedInst.id === 1;
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           {/* Hero Card */}
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -677,7 +674,6 @@ export default function InstitutionManagement({
               </div>
             </div>
           </form>
-        </div>
       </div>
     );
   }
@@ -690,7 +686,7 @@ export default function InstitutionManagement({
   );
 
   return (
-    <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
           <input
