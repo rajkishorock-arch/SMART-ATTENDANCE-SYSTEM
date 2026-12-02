@@ -35,6 +35,7 @@ import FeedbackModal from './components/FeedbackModal';
 import UpdateNotification from './components/UpdateNotification';
 import NotificationBell from './components/NotificationBell';
 import { registerUserPhotos } from './components/common/UserAvatar';
+import AppleIconBadge from './components/common/AppleIconBadge';
 import { useFeedback, useUpdateChecker, useOnboarding, useOfflineSync, useNotifications } from './hooks/index.js';
 import PrivacyPolicy from './components/PrivacyPolicy';
 import VirtualIdCardModal from './components/VirtualIdCardModal';
@@ -10335,7 +10336,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'student-attendance' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('student-attendance'); }}
                   >
-                    <span className="golden-sidebar-icon"><TrendingUp size={15} /></span>
+                    <AppleIconBadge icon={TrendingUp} tone="blue" size={26} iconSize={14} />
                     <span>My Attendance</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10345,7 +10346,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('calendar'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Calendar size={15} /></span>
+                    <AppleIconBadge icon={Calendar} tone="orange" size={26} iconSize={14} />
                     <span>Academic Calendar</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10355,7 +10356,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'broadcast' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('broadcast'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Megaphone size={15} /></span>
+                    <AppleIconBadge icon={Megaphone} tone="pink" size={26} iconSize={14} />
                     <span>Campus Notices</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10365,7 +10366,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'student-profile' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('student-profile'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Users size={15} /></span>
+                    <AppleIconBadge icon={Users} tone="teal" size={26} iconSize={14} />
                     <span>My Profile</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10375,7 +10376,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'ai-assistant' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('ai-assistant'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Bot size={15} /></span>
+                    <AppleIconBadge icon={Bot} tone="purple" size={26} iconSize={14} />
                     <span>AI Assistant</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10392,7 +10393,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('dashboard'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><TrendingUp size={15} /></span>
+                    <AppleIconBadge icon={TrendingUp} tone="blue" size={26} iconSize={14} />
                     <span>Dashboard</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10409,7 +10410,7 @@ export default function App() {
                       }
                     }}
                   >
-                    <span className="golden-sidebar-icon"><Video size={15} /></span>
+                    <AppleIconBadge icon={Video} tone="green" size={26} iconSize={14} />
                     <span>Face Attendance</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10419,7 +10420,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'logs' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('logs'); }}
                   >
-                    <span className="golden-sidebar-icon"><FileSpreadsheet size={15} /></span>
+                    <AppleIconBadge icon={FileSpreadsheet} tone="teal" size={26} iconSize={14} />
                     <span>Attendance Logs</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10429,7 +10430,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'students' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('students'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Users size={15} /></span>
+                    <AppleIconBadge icon={Users} tone="indigo" size={26} iconSize={14} />
                     <span>Students</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10440,7 +10441,7 @@ export default function App() {
                       className={`nav-item ${activeTab === 'teachers' ? 'active' : ''}`}
                       onClick={() => { setActiveTab('teachers'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                     >
-                      <span className="golden-sidebar-icon"><Users size={15} /></span>
+                      <AppleIconBadge icon={Users} tone="purple" size={26} iconSize={14} />
                       <span>Teachers</span>
                       <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                     </button>
@@ -10456,7 +10457,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'calendar' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('calendar'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Calendar size={15} /></span>
+                    <AppleIconBadge icon={Calendar} tone="orange" size={26} iconSize={14} />
                     <span>Academic Calendar</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10466,7 +10467,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'broadcast' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('broadcast'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Megaphone size={15} /></span>
+                    <AppleIconBadge icon={Megaphone} tone="pink" size={26} iconSize={14} />
                     <span>Campus Notices</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10476,7 +10477,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'reports' ? 'active' : ''}`}
                     onClick={() => { navigateToTab('reports'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><BookOpen size={15} /></span>
+                    <AppleIconBadge icon={BookOpen} tone="green" size={26} iconSize={14} />
                     <span>Reports & Alerts</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10487,7 +10488,7 @@ export default function App() {
                       className={`nav-item ${activeTab === 'disputes' ? 'active' : ''}`}
                       onClick={() => { navigateToTab('disputes'); }}
                     >
-                      <span className="golden-sidebar-icon"><ShieldAlert size={15} /></span>
+                      <AppleIconBadge icon={ShieldAlert} tone="red" size={26} iconSize={14} />
                       <span>Disputes & Requests</span>
                       <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                     </button>
@@ -10504,7 +10505,7 @@ export default function App() {
                       className={`nav-item ${activeTab === 'control' || activeTab === 'all-features' ? 'active' : ''}`}
                       onClick={() => { navigateToTab('control'); setMobileSidebarOpen(false); }}
                     >
-                      <span className="golden-sidebar-icon"><LayoutGrid size={15} /></span>
+                      <AppleIconBadge icon={LayoutGrid} tone="indigo" size={26} iconSize={14} />
                       <span>Control Center</span>
                       <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                     </button>
@@ -10516,7 +10517,7 @@ export default function App() {
                       className={`nav-item ${activeTab === 'settings' ? 'active' : ''}`}
                       onClick={() => { navigateToTab('settings'); setMobileSidebarOpen(false); }}
                     >
-                      <span className="golden-sidebar-icon"><ShieldCheck size={15} /></span>
+                      <AppleIconBadge icon={ShieldCheck} tone="slate" size={26} iconSize={14} />
                       <span>{userRole === 'student' ? 'Settings & Status' : 'System Settings'}</span>
                       <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                     </button>
@@ -10527,7 +10528,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'student-profile' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('student-profile'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Users size={15} /></span>
+                    <AppleIconBadge icon={Users} tone="teal" size={26} iconSize={14} />
                     <span>My Profile</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10537,7 +10538,7 @@ export default function App() {
                     className={`nav-item ${activeTab === 'ai-assistant' ? 'active' : ''}`}
                     onClick={() => { setActiveTab('ai-assistant'); setMobileSidebarOpen(false); playCyberSound('click'); }}
                   >
-                    <span className="golden-sidebar-icon"><Bot size={15} /></span>
+                    <AppleIconBadge icon={Bot} tone="purple" size={26} iconSize={14} />
                     <span>AI Assistant</span>
                     <ChevronRight size={14} style={{ marginLeft: 'auto', opacity: 0.55 }} />
                   </button>
@@ -10566,7 +10567,7 @@ export default function App() {
               fontSize: '0.84rem'
             }}
           >
-            <span className="golden-sidebar-icon"><Info size={15} /></span>
+            <AppleIconBadge icon={Info} tone="blue" size={24} iconSize={13} />
             <span>About System</span>
           </button>
 

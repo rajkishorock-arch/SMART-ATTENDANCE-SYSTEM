@@ -13,6 +13,7 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
+import AppleIconBadge from './common/AppleIconBadge';
 import { calendarApi, teacherApi, apiGet } from '../api/index.js';
 import { normalizeToIsoDate, isoToDmyDate } from '../utils/attendanceDateUtils';
 
@@ -738,18 +739,14 @@ export default function AcademicCalendarView({
         title: 'Institutional Schedule',
         subtitle: 'Holidays, exams, notices & lectures',
         Icon: Calendar,
-        bg: '#fcf6e8',
-        color: '#785927',
-        border: '#dfd0ae',
+        tone: 'orange',
       },
       {
         id: 'analytics',
         title: 'Attendance Protection Analytics',
         subtitle: 'Exempt sessions & safe attendance rate',
         Icon: ShieldCheck,
-        bg: '#ecfdf5',
-        color: '#047857',
-        border: '#a7f3d0',
+        tone: 'green',
       },
       ...(isStaff
         ? [
@@ -758,18 +755,14 @@ export default function AcademicCalendarView({
               title: 'Cancel Class Session',
               subtitle: 'Mark cancelled & protect student attendance',
               Icon: CalendarX,
-              bg: '#fff1f2',
-              color: '#be123c',
-              border: '#fecdd3',
+              tone: 'red',
             },
             {
               id: 'substitute',
               title: 'Substitute Faculty Delegation',
               subtitle: 'Reassign class teacher & notify students',
               Icon: UserCheck,
-              bg: '#f0f9ff',
-              color: '#0369a1',
-              border: '#bae6fd',
+              tone: 'blue',
             },
           ]
         : []),
@@ -812,16 +805,7 @@ export default function AcademicCalendarView({
                 onClick={() => navigateRoute({ mode: item.id })}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <div
-                    className="golden-os-avatar"
-                    style={{
-                      background: item.bg,
-                      color: item.color,
-                      borderColor: item.border,
-                    }}
-                  >
-                    <RowIcon size={18} />
-                  </div>
+                  <AppleIconBadge icon={RowIcon} tone={item.tone || 'blue'} size={38} iconSize={18} />
                   <div style={{ minWidth: 0, flex: 1 }}>
                     <div
                       style={{
