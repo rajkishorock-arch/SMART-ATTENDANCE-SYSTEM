@@ -210,7 +210,7 @@ export default function StudentVirtualIdHub({
 
   return (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ padding: 0, overflow: 'hidden', borderRadius: '18px', border: '1px solid #dfd0ae', background: '#fffdf8', width: '100%', boxSizing: 'border-box' }}>
         {/* Institutional Ribbon */}
         <div
           style={{

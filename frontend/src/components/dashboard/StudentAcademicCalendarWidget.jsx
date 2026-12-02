@@ -241,9 +241,7 @@ export default function StudentAcademicCalendarWidget({
       : (selectedEntry.rawDate || 'Scheduled');
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
                 <div className="golden-os-avatar" style={{ width: '44px', height: '44px' }}>
@@ -330,8 +328,6 @@ export default function StudentAcademicCalendarWidget({
                 </button>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -351,33 +347,9 @@ export default function StudentAcademicCalendarWidget({
   });
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Top Action & Filter Toolbar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <div className="golden-os-feedback-filters" style={{ flex: 1 }}>
-              {[
-                { id: 'ALL', label: `All (${unifiedEntries.length})` },
-                { id: 'HOLIDAYS', label: `Holidays (${holidayCount})` },
-                { id: 'EXAMS', label: `Exams (${examCount})` },
-                { id: 'NOTICES', label: `Notices (${noticeCount})` },
-                { id: 'EVENTS', label: 'Events' },
-              ].map(cat => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    if (playCyberSound) playCyberSound('click');
-                    setActiveFilter(cat.id);
-                  }}
-                  className={`golden-os-feedback-filter-btn ${activeFilter === cat.id ? 'active' : ''}`}
-                >
-                  {cat.label}
-                </button>
-              ))}
-            </div>
-
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          {/* Compact Top Action Toolbar */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
             <button
               type="button"
               onClick={() => {
@@ -433,6 +405,9 @@ export default function StudentAcademicCalendarWidget({
             ) : (
               filteredEntries.map(entry => {
                 const meta = CATEGORY_META[entry.category] || CATEGORY_META.EVENT;
+                const formattedRowDate = entry.date
+                  ? entry.date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                  : (entry.rawDate || 'Scheduled');
                 return (
                   <button
                     key={entry.id}
@@ -448,6 +423,9 @@ export default function StudentAcademicCalendarWidget({
                         <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {entry.title}
                         </div>
+                        <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6b5b3e', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {meta.label} · {formattedRowDate}
+                        </div>
                       </div>
                     </div>
                     <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
@@ -456,8 +434,6 @@ export default function StudentAcademicCalendarWidget({
               })
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

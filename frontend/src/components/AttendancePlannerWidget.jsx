@@ -320,9 +320,7 @@ export default function AttendancePlannerWidget({
   if (mode === 'overall') {
     const isSafe = effectivePlanner.overall_percentage >= targetPct;
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Target size={13} />
@@ -386,8 +384,6 @@ export default function AttendancePlannerWidget({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -396,9 +392,7 @@ export default function AttendancePlannerWidget({
   if (mode === 'simulator') {
     const achieved = activeSim.target_achieved;
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section">
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Sliders size={13} />
@@ -526,8 +520,6 @@ export default function AttendancePlannerWidget({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -558,9 +550,7 @@ export default function AttendancePlannerWidget({
     const isUnder = sub.current_percentage < targetPct;
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <BookOpen size={13} />
@@ -616,17 +606,13 @@ export default function AttendancePlannerWidget({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   /* ===== PLANNER ROOT DIRECTORY (CLEAN SINGLE-LINE ROWS, NO GIANT STACKED BOXES) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Compact Target Selector & Refresh Row */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
             <div className="golden-os-segmented" style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
@@ -746,8 +732,6 @@ export default function AttendancePlannerWidget({
               </div>
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

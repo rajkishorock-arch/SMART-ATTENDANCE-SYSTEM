@@ -508,9 +508,7 @@ export default function StudentLeaveDisputesHub({
   /* ===== SUB-PAGE 1: DEDICATED APPLY FOR LEAVE PAGE ===== */
   if (mode === 'apply-leave') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
             <form onSubmit={handleSubmitLeave} className="golden-os-form-section">
               <div className="golden-os-form-section-title">Leave Application Form</div>
@@ -615,8 +613,6 @@ export default function StudentLeaveDisputesHub({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -625,9 +621,7 @@ export default function StudentLeaveDisputesHub({
   if (mode === 'apply-dispute') {
     const hasCustomSlot = Boolean(sessionTime && !PERIOD_SLOTS.includes(sessionTime));
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
             <form onSubmit={handleSubmitDispute} className="golden-os-form-section">
               <div className="golden-os-form-section-title">Attendance Correction Request</div>
@@ -787,8 +781,6 @@ export default function StudentLeaveDisputesHub({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -820,9 +812,7 @@ export default function StudentLeaveDisputesHub({
     const isPending = String(req.status || 'Pending').toLowerCase() === 'pending';
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
 
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
@@ -969,8 +959,6 @@ export default function StudentLeaveDisputesHub({
                 </div>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -1008,9 +996,7 @@ export default function StudentLeaveDisputesHub({
     const isActive = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION'].includes(stUpper);
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
 
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
@@ -1237,8 +1223,6 @@ export default function StudentLeaveDisputesHub({
                 </div>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -1248,9 +1232,7 @@ export default function StudentLeaveDisputesHub({
   const showDisputes = listFilter === 'ALL' || listFilter === 'DISPUTES';
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Compact Top Action Bar */}
           <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
             <button
@@ -1449,8 +1431,6 @@ export default function StudentLeaveDisputesHub({
               )}
             </div>
           )}
-        </div>
-      </div>
     </div>
   );
 }

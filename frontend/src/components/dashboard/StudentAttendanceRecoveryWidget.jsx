@@ -288,9 +288,7 @@ export default function StudentAttendanceRecoveryWidget({
   /* ===== SUB-PAGE 1: COMPLIANCE STANDING & 75% BUFFER ===== */
   if (routeView?.mode === 'standing') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
                 <div
@@ -367,8 +365,6 @@ export default function StudentAttendanceRecoveryWidget({
                 <span>Lodge Grievance</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -376,9 +372,7 @@ export default function StudentAttendanceRecoveryWidget({
   /* ===== SUB-PAGE 2: STATUTORY 75% RULE & MENTOR DESK (INLINE FORM, NO MODAL) ===== */
   if (routeView?.mode === 'mentor') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-inset-card" style={{ padding: '14px' }}>
               <div style={{ fontSize: '0.9rem', fontWeight: 800, color: '#25231f' }}>
                 {data?.counselor_name || 'Academic Counselor Desk'}
@@ -444,8 +438,6 @@ export default function StudentAttendanceRecoveryWidget({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -453,9 +445,7 @@ export default function StudentAttendanceRecoveryWidget({
   /* ===== SUB-PAGE 3: FILE NEW GRIEVANCE COMPLAINT ===== */
   if (routeView?.mode === 'file') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <form onSubmit={handleLodgeComplaint} className="golden-os-form-section">
               <div className="golden-os-form-section-title">Lodge Official Grievance Complaint</div>
 
@@ -552,8 +542,6 @@ export default function StudentAttendanceRecoveryWidget({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -579,9 +567,7 @@ export default function StudentAttendanceRecoveryWidget({
     const subMatch = safeSubjects.find(s => String(s.id) === String(selectedCase.subject_id));
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {detailFeedback && (
               <div className={`feedback-banner ${detailFeedback.type === 'error' ? 'is-error' : 'is-success'}`}>
                 {detailFeedback.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
@@ -678,17 +664,13 @@ export default function StudentAttendanceRecoveryWidget({
                 </button>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   /* ===== MAIN DIRECTORY VIEW (ZERO KPI BOXES, CLEAN ROWS) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Control Actions Directory */}
           <div className="golden-os-list-shell">
             <div className="golden-os-list-head">
@@ -798,8 +780,6 @@ export default function StudentAttendanceRecoveryWidget({
               ))
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

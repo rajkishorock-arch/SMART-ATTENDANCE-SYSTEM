@@ -190,9 +190,7 @@ export default function StudentAttendanceWallet({
   /* ===== DEDICATED PAGE: UNIVERSITY CREDENTIAL PASS ===== */
   if (mode === 'credential') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {shareNotice && (
               <div role="status" className="feedback-banner is-success">
                 <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -265,8 +263,6 @@ export default function StudentAttendanceWallet({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -274,9 +270,7 @@ export default function StudentAttendanceWallet({
   /* ===== DEDICATED PAGE: SEMESTER CLEARANCE & STREAKS ===== */
   if (mode === 'streaks') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <ShieldCheck size={13} />
@@ -323,8 +317,6 @@ export default function StudentAttendanceWallet({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -353,9 +345,7 @@ export default function StudentAttendanceWallet({
     const needed = !isEligible && sub.total > 0 ? Math.ceil((0.75 * sub.total - sub.attended) / 0.25) : 0;
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {shareNotice && (
               <div role="status" className="feedback-banner is-success">
                 <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -465,17 +455,13 @@ export default function StudentAttendanceWallet({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   /* ===== WALLET ROOT DIRECTORY (CLEAN SINGLE-LINE ROWS, STRICTLY BRANCH-SCOPED) ===== */
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {shareNotice && (
             <div role="status" className="feedback-banner is-success">
               <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -578,8 +564,6 @@ export default function StudentAttendanceWallet({
               </div>
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -169,9 +169,7 @@ export default function StudentSubjectAttendanceHub({
 
     const isOk = selectedSubject.isEligible;
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {/* Structured Course Standing Card */}
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
@@ -340,8 +338,6 @@ export default function StudentSubjectAttendanceHub({
                 </div>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -354,9 +350,7 @@ export default function StudentSubjectAttendanceHub({
   });
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {enrichedSubjects.length > 1 && (
             <div className="golden-os-segmented" style={{ width: '100%', flexWrap: 'nowrap' }}>
               {[
@@ -418,8 +412,6 @@ export default function StudentSubjectAttendanceHub({
               </div>
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

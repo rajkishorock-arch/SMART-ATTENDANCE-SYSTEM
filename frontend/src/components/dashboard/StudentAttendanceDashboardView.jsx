@@ -522,7 +522,7 @@ function StudentTimetablePanel({
   allowSundayAttendance = false,
 }) {
   return (
-    <div className="golden-os-window" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       <WeeklyTimetableGrid
         editable={false}
         schedules={schedules}

@@ -215,9 +215,7 @@ export default function StudentCampusGeofenceHub({
     ];
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title">Campus Boundary Settings</div>
               {rows.map((r, idx) => (
@@ -260,8 +258,6 @@ export default function StudentCampusGeofenceHub({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -269,9 +265,7 @@ export default function StudentCampusGeofenceHub({
   /* ===== DEDICATED PAGE 2: LOCATION CHECK HISTORY ===== */
   if (subMode === 'history') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {auditLogs.length === 0 ? (
               <div className="golden-os-inset-card" style={{ padding: '32px 16px', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
                 <Clock size={26} style={{ color: '#8f7b58' }} />
@@ -331,8 +325,6 @@ export default function StudentCampusGeofenceHub({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -355,9 +347,7 @@ export default function StudentCampusGeofenceHub({
     ];
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {steps.map(st => (
               <div key={st.title} className="golden-os-form-section" style={{ gap: '4px' }}>
                 <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#2b2112' }}>{st.title}</div>
@@ -375,8 +365,6 @@ export default function StudentCampusGeofenceHub({
                 Done
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -403,9 +391,7 @@ export default function StudentCampusGeofenceHub({
         : `Verify GPS to confirm you are within ${Math.round(allowedRadius)}m of campus.`;
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Clean Live Status Summary */}
           <div className="golden-os-form-section" style={{ gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -518,8 +504,6 @@ export default function StudentCampusGeofenceHub({
               <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }
