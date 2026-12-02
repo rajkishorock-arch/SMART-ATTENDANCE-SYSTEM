@@ -108,20 +108,18 @@ export default function BottomNav({
         {studentItems.map((item) => {
           const isActive = activeTab === item.key;
           const Icon = item.icon;
+          const activeColors = { blue: '#007aff', slate: '#475569', purple: '#9333ea', teal: '#0d9488' };
+          const activeColor = activeColors[item.tone] || '#007aff';
           return (
             <button
               key={item.key}
               type="button"
               className={`bottom-nav-item active-haptic ${isActive ? 'active' : ''}`}
               onClick={() => onNavigate(item.key)}
-              style={{ position: 'relative', zIndex: 2 }}
+              style={{ position: 'relative', zIndex: 2, color: isActive ? activeColor : undefined }}
             >
-              {isActive ? (
-                <AppleIconBadge icon={Icon} tone={item.tone} size={26} iconSize={14} />
-              ) : (
-                <Icon size={20} strokeWidth={2} />
-              )}
-              <span>{item.label}</span>
+              <Icon size={21} strokeWidth={isActive ? 2.4 : 1.9} color={isActive ? activeColor : 'currentColor'} />
+              <span style={isActive ? { color: activeColor, fontWeight: 800 } : undefined}>{item.label}</span>
             </button>
           );
         })}
@@ -155,30 +153,22 @@ export default function BottomNav({
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'dashboard' ? 'active' : ''}`}
         onClick={() => onNavigate('dashboard')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px', color: activeTab === 'dashboard' ? '#007aff' : undefined }}
         aria-label={userRole === 'teacher' ? 'Today Classes' : 'Home'}
       >
-        {activeTab === 'dashboard' ? (
-          <AppleIconBadge icon={HomeIcon} tone="blue" size={26} iconSize={14} />
-        ) : (
-          <HomeIcon size={20} strokeWidth={2} />
-        )}
-        <span>{userRole === 'teacher' ? 'Today' : 'Home'}</span>
+        <HomeIcon size={21} strokeWidth={activeTab === 'dashboard' ? 2.4 : 1.9} color={activeTab === 'dashboard' ? '#007aff' : 'currentColor'} />
+        <span style={activeTab === 'dashboard' ? { color: '#007aff', fontWeight: 800 } : undefined}>{userRole === 'teacher' ? 'Today' : 'Home'}</span>
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'students' ? 'active' : ''}`}
         onClick={() => onNavigate('students')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px', color: activeTab === 'students' ? '#5856d6' : undefined }}
         aria-label="Students"
       >
-        {activeTab === 'students' ? (
-          <AppleIconBadge icon={AppleStudentsIcon} tone="indigo" size={26} iconSize={14} />
-        ) : (
-          <AppleStudentsIcon size={20} strokeWidth={2} />
-        )}
-        <span>Students</span>
+        <AppleStudentsIcon size={21} strokeWidth={activeTab === 'students' ? 2.4 : 1.9} color={activeTab === 'students' ? '#5856d6' : 'currentColor'} />
+        <span style={activeTab === 'students' ? { color: '#5856d6', fontWeight: 800 } : undefined}>Students</span>
       </button>
 
       <button
@@ -195,30 +185,22 @@ export default function BottomNav({
         type="button"
         className={`bottom-nav-item active-haptic ${activeTab === 'settings' ? 'active' : ''}`}
         onClick={() => onNavigate('settings')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px', color: activeTab === 'settings' ? '#0d9488' : undefined }}
         aria-label="Settings"
       >
-        {activeTab === 'settings' ? (
-          <AppleIconBadge icon={AppleSettingsIcon} tone="teal" size={26} iconSize={14} />
-        ) : (
-          <AppleSettingsIcon size={20} strokeWidth={2} />
-        )}
-        <span>Settings</span>
+        <AppleSettingsIcon size={21} strokeWidth={activeTab === 'settings' ? 2.4 : 1.9} color={activeTab === 'settings' ? '#0d9488' : 'currentColor'} />
+        <span style={activeTab === 'settings' ? { color: '#0d9488', fontWeight: 800 } : undefined}>Settings</span>
       </button>
 
       <button
         type="button"
         className={`bottom-nav-item active-haptic ${isControlActive ? 'active' : ''}`}
         onClick={() => onNavigate('control')}
-        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px' }}
+        style={{ position: 'relative', zIndex: 2, minHeight: '44px', minWidth: '44px', color: isControlActive ? '#9333ea' : undefined }}
         aria-label="Control Center"
       >
-        {isControlActive ? (
-          <AppleIconBadge icon={AppleControlIcon} tone="purple" size={26} iconSize={14} />
-        ) : (
-          <AppleControlIcon size={20} strokeWidth={2} />
-        )}
-        <span>Control</span>
+        <AppleControlIcon size={21} strokeWidth={activeTab === 'control' ? 2.4 : 1.9} color={isControlActive ? '#9333ea' : 'currentColor'} />
+        <span style={isControlActive ? { color: '#9333ea', fontWeight: 800 } : undefined}>Control</span>
       </button>
     </nav>
   );
