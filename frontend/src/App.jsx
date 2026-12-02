@@ -10866,11 +10866,13 @@ export default function App() {
               </div>
             </div>
 
-            {/* Web-only App Download Icon (hidden inside installed APK / PWA) + Notification Bell + Dark Mode Toggle */}
-            {!isAppInstalled && (
-              <button
-                type="button"
-                className="app-download-header-btn"
+            {/* Web-only App Download Icon + Notification Bell + Dark Mode Toggle + Sidebar Menu — shown ONLY on main Home page */}
+            {activeTab === 'dashboard' && activeDashboardSubTab === null && (userRole !== 'student' || studentRoute === null) && (
+              <>
+                {!isAppInstalled && (
+                  <button
+                    type="button"
+                    className="app-download-header-btn"
                 onClick={handleAppDownloadClick}
                 aria-label="Download App"
                 title="Install Desktop App / Download Android APK"
@@ -11034,6 +11036,8 @@ export default function App() {
                 <line x1="3" y1="18" x2="21" y2="18"></line>
               </svg>
             </button>
+              </>
+            )}
           </div>
           
           <div className="header-actions">

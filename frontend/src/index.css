@@ -8788,15 +8788,39 @@ button:active:not(:disabled),
 @media (max-width: 1024px) {
   .golden-os-page-bottom-safe {
     padding-bottom: 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
   }
   .main-content {
     padding-left: 10px !important;
     padding-right: 10px !important;
     padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
   }
-  .golden-os-body {
-    padding: 10px !important;
+  .main-content > div,
+  .settings-section,
+  .settings-container,
+  .settings-directory-dedicated-view,
+  .control-center-container,
+  .leave-management-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
   }
+  .golden-os-window {
+    padding: 12px !important;
+  }
+  .golden-os-window:has(> .golden-os-body),
+  .golden-os-window:has(> .golden-os-titlebar) {
+    padding: 0 !important;
+  }
+  .golden-os-body {
+    padding: 12px !important;
+  }
+  .golden-os-panel,
   .golden-os-form-section,
   .golden-os-inset-card {
     padding: 12px !important;
