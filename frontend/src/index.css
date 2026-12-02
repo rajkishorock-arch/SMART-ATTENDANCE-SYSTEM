@@ -2038,14 +2038,21 @@ button:active,
   height: 66px;
   padding: 6px;
   border-radius: 30px !important;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(252, 249, 242, 0.80) 55%, rgba(255, 255, 255, 0.86) 100%) !important;
-  backdrop-filter: blur(36px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(210%) !important;
+  background: rgba(255, 253, 248, 0.94) !important;
+  backdrop-filter: blur(28px) saturate(190%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
   border: 1px solid rgba(255, 255, 255, 0.95) !important;
   box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.07), inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(0, 0, 0, 0.05) !important;
   align-items: center;
   justify-content: space-around;
   gap: 2px;
+  transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.24s ease !important;
+}
+
+.bottom-nav.is-scrolling-hidden {
+  transform: translateY(120px) scale(0.94) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
 }
 
 .bottom-nav-item {
@@ -6532,9 +6539,9 @@ html {
   bottom: 5px;
   height: auto;
   border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 252, 245, 0.78) 100%) !important;
+  background: linear-gradient(180deg, #f8eed8 0%, #eddcb8 100%) !important;
   border: none !important;
-  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 1) !important;
+  box-shadow: 0 3px 10px rgba(120, 89, 39, 0.16), inset 0 1.5px 0 rgba(255, 255, 255, 0.88) !important;
   z-index: 1;
   pointer-events: none;
   transition: left 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
