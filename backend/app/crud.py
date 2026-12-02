@@ -145,8 +145,6 @@ def create_student(db: Session, student: schemas.StudentCreate, institution_id: 
         data.pop("id", None)
     db_student = models.StudentModel(**data)
     db_student.institution_id = institution_id if institution_id is not None else 1
-    if student.roll:
-        db_student.password_hash = security.get_password_hash(student.roll.strip())
     db.add(db_student)
     db.commit()
     db.refresh(db_student)

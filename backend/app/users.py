@@ -1030,6 +1030,7 @@ def list_students(
 
 @router.post("/students", response_model=schemas.Student, status_code=status.HTTP_201_CREATED)
 def add_student(
+    request: Request,
     student: schemas.StudentCreate, 
     db: Session = Depends(get_db),
     current_user: models.User = Depends(security.get_current_user)
@@ -1093,6 +1094,46 @@ def add_student(
         log=schemas.AuditLogCreate(user_email=current_user.email, action=f"Student '{new_s.name}' registered by {current_user.email}."),
         institution_id=current_user.institution_id
     )
+
+    if clean_email:
+        try:
+            import os
+            import threading
+            from datetime import datetime, timedelta, timezone
+            from jose import jwt
+            from .core import config
+            from . import email_service
+
+            exp = datetime.now(timezone.utc) + timedelta(hours=24)
+            setup_token = jwt.encode(
+                {
+                    "sub": clean_email,
+                    "purpose": "password_reset",
+                    "account_type": "student",
+                    "institution_id": current_user.institution_id,
+                    "exp": exp,
+                },
+                config.JWT_SECRET_KEY,
+                algorithm=config.ALGORITHM,
+            )
+            origin = (request.headers.get("origin") or os.getenv("FRONTEND_URL") or "https://rajattendence.vercel.app").rstrip("/")
+            setup_link = f"{origin}/#/?reset_token={setup_token}"
+            html_body = (
+                f"<h3>Welcome to Smart Attendance, {new_s.name}!</h3>"
+                f"<p>Your student profile (Roll: <strong>{new_s.roll}</strong>, Branch: <strong>{new_s.dep}</strong>) has been registered.</p>"
+                f"<p>For your privacy and security, no default password was set. Click the button below within 24 hours to set your own private password:</p>"
+                f"<p style='margin:16px 0;'><a href='{setup_link}' style='display:inline-block;padding:11px 20px;background:#785927;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;'>Set My Password</a></p>"
+                f"<p style='font-size:12px;color:#666;'>Or paste this token in <strong>Forgot password?</strong> on the sign-in screen:</p>"
+                f"<pre style='padding:10px;background:#f4f4f5;border-radius:8px;word-break:break-all;'>{setup_token}</pre>"
+            )
+            threading.Thread(
+                target=email_service._execute_send_email,
+                args=(clean_email, "Smart Attendance — Set Your Student Password", html_body),
+                daemon=True,
+            ).start()
+        except Exception:
+            pass
+
     return new_s
 
 @router.put("/students/{id}", response_model=schemas.Student)

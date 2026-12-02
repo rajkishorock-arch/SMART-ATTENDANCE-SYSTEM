@@ -396,6 +396,12 @@ def login_for_access_token(
                         )
 
                 _record_failed_login(rate_key, client_ip=client_ip)
+                if not student.password_hash:
+                    raise HTTPException(
+                        status_code=status.HTTP_401_UNAUTHORIZED,
+                        detail="Your student password is not set yet. Check your email for the 'Set Your Password' link, or click 'Forgot password?' to receive one.",
+                        headers={"WWW-Authenticate": "Bearer"},
+                    )
                 raise HTTPException(
                     status_code=status.HTTP_401_UNAUTHORIZED,
                     detail="Incorrect email or password",

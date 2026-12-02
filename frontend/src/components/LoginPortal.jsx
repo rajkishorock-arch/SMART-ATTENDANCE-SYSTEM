@@ -105,6 +105,27 @@ export default function LoginPortal({
   });
 
   useEffect(() => {
+    try {
+      const searchParams = new URLSearchParams(window.location.search || '');
+      const hashQuery = (window.location.hash || '').split('?')[1] || '';
+      const hashParams = new URLSearchParams(hashQuery);
+      const urlResetToken = (hashParams.get('reset_token') || searchParams.get('reset_token') || '').trim();
+      if (urlResetToken) {
+        setResetTokenInput(urlResetToken);
+        setForgotSubmitted(true);
+        setForgotError('');
+        setResetCompletedMsg('');
+        setForgotServerMsg('Set a private password for your student account below.');
+        setShowForgotPasswordModal(true);
+        setLoginRole('student');
+        window.history.replaceState(null, '', `${window.location.pathname}#/`);
+      }
+    } catch {
+      // ignore URL parse errors
+    }
+  }, []);
+
+  useEffect(() => {
     if (!isRegister || loginRole === 'admin') return undefined;
     const rawSlug = regInstitutionCode.trim().toLowerCase();
     if (!rawSlug) return undefined;

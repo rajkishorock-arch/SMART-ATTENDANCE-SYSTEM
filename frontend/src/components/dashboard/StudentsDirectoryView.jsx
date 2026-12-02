@@ -167,7 +167,7 @@ export default function StudentsDirectoryView({
                 Register New Student
               </h3>
               <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>
-                Complete profile details and capture face biometrics in the next step
+                A private &ldquo;Set Your Password&rdquo; link will be emailed to the student automatically
               </span>
             </div>
           </div>
