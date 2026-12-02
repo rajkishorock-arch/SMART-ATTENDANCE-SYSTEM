@@ -848,8 +848,7 @@ export default function AcademicCalendarView({
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       {renderToastBanner()}
 
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ padding: '16px 18px 18px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {activeRoute.mode === 'schedule' && (
             <>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
@@ -1405,7 +1404,6 @@ export default function AcademicCalendarView({
               </div>
             </form>
           )}
-        </div>
       </div>
     </div>
   );

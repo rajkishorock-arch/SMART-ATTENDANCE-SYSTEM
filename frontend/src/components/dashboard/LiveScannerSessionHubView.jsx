@@ -208,9 +208,7 @@ export default function LiveScannerSessionHubView({
   return (
     <>
       {!sessionActive ? (
-        <div className="golden-os-page-bottom-safe">
-          <div className="golden-os-window">
-            <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+        <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
               {/* Clean Class & Period Setup */}
               <div className="golden-os-form-section">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
@@ -552,8 +550,6 @@ export default function LiveScannerSessionHubView({
                   );
                 })}
               </div>
-            </div>
-          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', animation: 'fadeInUp 0.5s ease both' }}>

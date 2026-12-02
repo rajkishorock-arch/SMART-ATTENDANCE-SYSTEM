@@ -300,9 +300,7 @@ export default function InterventionsManagementView({
     const isResolved = activeItem.status === 'RESOLVED';
 
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -470,17 +468,13 @@ export default function InterventionsManagementView({
                 )}
               </div>
             )}
-          </div>
-        </div>
       </div>
     );
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Status + Primary Controls */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             {summary ? (
@@ -610,8 +604,6 @@ export default function InterventionsManagementView({
               })
             )}
           </div>
-        </div>
-      </div>
     </div>
   );
 }

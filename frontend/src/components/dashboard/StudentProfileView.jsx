@@ -309,9 +309,7 @@ export default function StudentProfileView({
     ];
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <User size={13} />
@@ -367,8 +365,6 @@ export default function StudentProfileView({
                 <span>Edit Profile</span>
               </button>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -376,9 +372,7 @@ export default function StudentProfileView({
   /* ===== DEDICATED PAGE 2: EDIT PROFILE & CONTACT INFO ===== */
   if (currentSection === 'edit') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {profileSaveSuccess && (
               <div role="status" className="feedback-banner is-success">
                 <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -509,8 +503,6 @@ export default function StudentProfileView({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -518,9 +510,7 @@ export default function StudentProfileView({
   /* ===== DEDICATED PAGE 3: SECURITY & CHANGE PASSWORD ===== */
   if (currentSection === 'security') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {passwordChangeError && (
               <div role="alert" className="feedback-banner is-error">
                 <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -597,8 +587,6 @@ export default function StudentProfileView({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -606,9 +594,7 @@ export default function StudentProfileView({
   /* ===== DEDICATED PAGE 4: STUDENT BIOMETRIC FACE PROFILE ===== */
   if (currentSection === 'biometrics' && userRole === 'student') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {selfieError && (
               <div role="alert" className="feedback-banner is-error">
                 <AlertCircle size={16} style={{ flexShrink: 0 }} />
@@ -684,8 +670,6 @@ export default function StudentProfileView({
                 </button>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -693,9 +677,7 @@ export default function StudentProfileView({
   /* ===== DEDICATED PAGE 5: INTERFACE & AUDIO CONTROLS ===== */
   if (currentSection === 'preferences') {
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {cacheNotice && (
               <div role="status" className="feedback-banner is-success">
                 <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
@@ -777,8 +759,6 @@ export default function StudentProfileView({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
       </div>
     );
   }

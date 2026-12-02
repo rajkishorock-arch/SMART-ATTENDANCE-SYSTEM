@@ -153,8 +153,7 @@ export default function SessionHistoryView({
     });
 
     return (
-      <div key="sh-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+      <div key="sh-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* KPI Strip */}
           <div className="golden-os-kpi-strip">
             <div className="golden-os-kpi-tile">
@@ -360,7 +359,6 @@ export default function SessionHistoryView({
               })}
             </div>
           )}
-        </div>
       </div>
     );
   }
@@ -383,8 +381,7 @@ export default function SessionHistoryView({
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
   return (
-    <div key="sh-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-      <div className="golden-os-window" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div key="sh-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Organized Date & Class Filter Section */}
         <div className="golden-os-form-section" style={{ gap: '10px' }}>
           {/* Row 1: Date Picker Bar + All Dates Toggle + Refresh */}
@@ -697,7 +694,6 @@ export default function SessionHistoryView({
             </div>
           </>
         )}
-      </div>
     </div>
   );
 }

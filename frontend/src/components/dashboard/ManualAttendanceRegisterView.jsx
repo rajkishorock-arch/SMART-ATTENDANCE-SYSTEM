@@ -115,9 +115,7 @@ export default function ManualAttendanceRegisterView({
   const sundayBlocked = isSundayDate && !allowSundayAttendance;
 
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {isSundayDate && (
             <div
               style={{
@@ -491,8 +489,6 @@ export default function ManualAttendanceRegisterView({
               <span>{isSubmittingManual ? 'Submitting...' : 'Submit Register'}</span>
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -241,9 +241,7 @@ export default function StaffPayrollView({
   // ── SUBPAGE 1: GENERATE MONTHLY PAYROLL ────────────────────────────────────
   if (routeView?.mode === 'generate') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {errorMsg && (
               <div className="feedback-banner error" role="alert">
                 <AlertTriangle size={16} />
@@ -291,8 +289,6 @@ export default function StaffPayrollView({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -324,9 +320,7 @@ export default function StaffPayrollView({
     const isApproved = rec.status === 'APPROVED';
 
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -391,8 +385,6 @@ export default function StaffPayrollView({
                 </button>
               </div>
             )}
-          </div>
-        </div>
       </div>
     );
   }
@@ -422,9 +414,7 @@ export default function StaffPayrollView({
     }
 
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div>
                 <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#25231f' }}>{log.staff_name}</div>
@@ -463,17 +453,13 @@ export default function StaffPayrollView({
                 </div>
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Top Action Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -660,8 +646,6 @@ export default function StaffPayrollView({
               )}
             </div>
           )}
-        </div>
-      </div>
     </div>
   );
 }

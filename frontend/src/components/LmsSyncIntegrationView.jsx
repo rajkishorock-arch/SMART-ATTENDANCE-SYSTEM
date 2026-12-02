@@ -195,9 +195,7 @@ export default function LmsSyncIntegrationView({
   // ── SUBPAGE 1: LMS PROVIDER & CREDENTIALS FORM ─────────────────────────────
   if (routeView === 'config') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -285,8 +283,6 @@ export default function LmsSyncIntegrationView({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
       </div>
     );
   }
@@ -294,9 +290,7 @@ export default function LmsSyncIntegrationView({
   // ── SUBPAGE 2: SYNC CONTROLS ───────────────────────────────────────────────
   if (routeView === 'sync') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
                 <CheckCircle2 size={16} />
@@ -371,8 +365,6 @@ export default function LmsSyncIntegrationView({
                 </button>
               </div>
             </div>
-          </div>
-        </div>
       </div>
     );
   }
@@ -380,9 +372,7 @@ export default function LmsSyncIntegrationView({
   // ── SUBPAGE 3: SYNC TELEMETRY HISTORY ──────────────────────────────────────
   if (routeView === 'history') {
     return (
-      <div className="golden-os-page-bottom-safe">
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#696358' }}>{logs.length} sync cycles recorded</span>
               <button type="button" className="golden-os-feedback-filter-btn" onClick={fetchData} disabled={isLoading}>
@@ -435,17 +425,13 @@ export default function LmsSyncIntegrationView({
                 })
               )}
             </div>
-          </div>
-        </div>
       </div>
     );
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE NAVIGATION HUB ──────────────────────────
   return (
-    <div className="golden-os-page-bottom-safe">
-      <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Concise Status Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <div className="golden-os-mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
@@ -542,8 +528,6 @@ export default function LmsSyncIntegrationView({
               <ChevronRight size={16} color="#9c9384" />
             </button>
           </div>
-        </div>
-      </div>
     </div>
   );
 }
