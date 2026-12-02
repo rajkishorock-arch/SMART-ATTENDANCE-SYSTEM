@@ -380,10 +380,9 @@ export default function StudentsDirectoryView({
     const hasFace = Boolean(editingStudent.photo && editingStudent.photo !== 'no');
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-        <div className="golden-os-window" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           {/* Hero Student Card */}
-          <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
+          <div className="golden-os-inset-card" style={{ padding: '14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
               <UserAvatar user={editingStudent} name={editingStudent.name} fallback="ST" size={48} style={{ fontSize: '1rem' }} />
               <div style={{ minWidth: 0 }}>
@@ -748,14 +747,13 @@ export default function StudentsDirectoryView({
               </div>
             )}
           </form>
-        </div>
       </div>
     );
   }
 
   /* ===== MAIN GOLDEN GATE STUDENT DIRECTORY VIEW ===== */
   return (
-    <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '18px', display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       {/* Filters & Register Action */}
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
