@@ -1,11 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import {
   Search,
   QrCode,
   CheckCircle2,
   AlertCircle,
   CalendarOff,
-  MessageSquare,
   Check,
   Users
 } from 'lucide-react';
@@ -68,8 +67,6 @@ export default function ManualAttendanceRegisterView({
   savingPolicy = false,
   playCyberSound = () => {},
 }) {
-  const [activeNoteStudentId, setActiveNoteStudentId] = useState(null);
-
   const saveState = (() => {
     const msg = (manualFeedback || '').trim();
     if (!msg) return 'draft';
@@ -178,10 +175,6 @@ export default function ManualAttendanceRegisterView({
       return next;
     });
   };
-
-  const activeNoteStudent = activeNoteStudentId != null
-    ? deptStudents.find(s => s.id === activeNoteStudentId) || null
-    : null;
 
   const controlsSection = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
@@ -343,74 +336,33 @@ export default function ManualAttendanceRegisterView({
           </div>
         </div>
 
-        {/* Tally + Mark All P / A */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '2px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', fontSize: '0.72rem', fontWeight: 800 }}>
-            <span className="manual-tally-pill is-p">{tallies.present}P</span>
-            <span className="manual-tally-pill is-l">{tallies.late}L</span>
-            <span className="manual-tally-pill is-a">{tallies.absent}A</span>
-            <span className={`manual-tally-pill ${saveState === 'saved' ? 'is-p' : saveState === 'failed' ? 'is-a' : 'is-l'}`}>
-              {saveState === 'saved' ? 'Saved' : saveState === 'failed' ? 'Error' : 'Draft'}
-            </span>
+        {/* Mark All P / A */}
+        {deptStudents.length > 0 && (
+          <div className="students-half-row">
+            <button
+              type="button"
+              onClick={() => handleMarkAll('Present')}
+              className="manual-quick-all-btn is-p"
+              style={{ width: '100%', padding: '6px 8px' }}
+            >
+              Mark All P
+            </button>
+            <button
+              type="button"
+              onClick={() => handleMarkAll('Absent')}
+              className="manual-quick-all-btn is-a"
+              style={{ width: '100%', padding: '6px 8px' }}
+            >
+              Mark All A
+            </button>
           </div>
-
-          {deptStudents.length > 0 && (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
-              <button
-                type="button"
-                onClick={() => handleMarkAll('Present')}
-                className="manual-quick-all-btn is-p"
-              >
-                Mark All P
-              </button>
-              <button
-                type="button"
-                onClick={() => handleMarkAll('Absent')}
-                className="manual-quick-all-btn is-a"
-              >
-                Mark All A
-              </button>
-            </div>
-          )}
-        </div>
+        )}
       </div>
     </div>
   );
 
   const registerListSection = (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
-      {activeNoteStudent && (
-        <div className="monthly-register-quick-bar" style={{ borderRadius: '12px', border: '1px solid #e4d8bd' }}>
-          <span style={{ fontWeight: 700, fontSize: '0.76rem' }}>
-            Note · Roll {activeNoteStudent.roll} · {activeNoteStudent.name}
-          </span>
-          <div style={{ display: 'flex', gap: '6px', flex: '1 1 180px', alignItems: 'center' }}>
-            <input
-              type="text"
-              className="golden-os-input"
-              placeholder="Add optional remark..."
-              value={manualAttendanceData[activeNoteStudent.id]?.remarks || ''}
-              onChange={e => {
-                const cur = manualAttendanceData[activeNoteStudent.id] || { status: 'Present', remarks: '' };
-                setManualAttendanceData(prev => ({
-                  ...prev,
-                  [activeNoteStudent.id]: { ...cur, remarks: e.target.value }
-                }));
-              }}
-              style={{ height: '32px', fontSize: '0.76rem', padding: '0 8px', flex: 1 }}
-            />
-            <button
-              type="button"
-              onClick={() => setActiveNoteStudentId(null)}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '4px 9px', fontSize: '0.72rem', borderRadius: '8px' }}
-            >
-              Done
-            </button>
-          </div>
-        </div>
-      )}
-
       <div className="monthly-register-card">
         {classStudents.length === 0 ? (
           <div style={{ padding: '32px 16px', textAlign: 'center', color: '#696358' }}>
@@ -435,7 +387,6 @@ export default function ManualAttendanceRegisterView({
                     <div>{activeDayStr} ★</div>
                     <div className="manual-ledger-tap-hint">Tap</div>
                   </th>
-                  <th style={{ minWidth: '40px' }}>Note</th>
                   <th className="col-pct">%</th>
                 </tr>
               </thead>
@@ -443,7 +394,6 @@ export default function ManualAttendanceRegisterView({
                 {classStudents.map((student) => {
                   const stateData = manualAttendanceData[student.id] || { status: 'Present', remarks: '' };
                   const activeMeta = statusBadgeMeta(stateData.status);
-                  const hasNote = Boolean(stateData.remarks && stateData.remarks.trim());
 
                   // Live monthly % combining pastDates + current draft status
                   let pCount = stateData.status === 'Present' || stateData.status === 'Late' ? 1 : 0;
@@ -490,20 +440,6 @@ export default function ManualAttendanceRegisterView({
                           {activeMeta.code}
                         </button>
                       </td>
-                      <td>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            playCyberSound('click');
-                            setActiveNoteStudentId(prev => (prev === student.id ? null : student.id));
-                          }}
-                          className={`manual-ledger-note-btn ${hasNote ? 'has-note' : ''}`}
-                          aria-label={`Add note for ${student.name}`}
-                          title={hasNote ? stateData.remarks : 'Add note'}
-                        >
-                          <MessageSquare size={13} />
-                        </button>
-                      </td>
                       <td className={`col-pct ${pct < 75 ? 'is-low' : 'is-safe'}`}>{pct}%</td>
                     </tr>
                   );
@@ -539,7 +475,7 @@ export default function ManualAttendanceRegisterView({
             }}
           >
             <Check size={15} />
-            <span>{isSubmittingManual ? 'Saving...' : `Save Register (${tallies.present}P·${tallies.late}L·${tallies.absent}A)`}</span>
+            <span>{isSubmittingManual ? 'Saving...' : 'Save Register'}</span>
           </button>
         </div>
       </div>

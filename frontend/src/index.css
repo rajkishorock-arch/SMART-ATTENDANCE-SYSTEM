@@ -12578,3 +12578,149 @@ html.dark-mode .manual-ledger-footer {
   background: #1e1e24 !important;
   border-top-color: #2c2c34 !important;
 }
+
+/* ===== Ruled Timetable Register Matrix ===== */
+.timetable-register-table .col-day-sticky {
+  left: 0;
+  min-width: 56px;
+  max-width: 64px;
+  text-align: center !important;
+  border-right: 2px solid #e4d8bd !important;
+  box-shadow: 3px 0 8px rgba(110, 78, 28, 0.05);
+}
+.timetable-register-table .col-day-sticky.is-today-cell {
+  background: #f5ebd4 !important;
+}
+.timetable-register-table .tt-day-label {
+  font-weight: 800;
+  font-size: 0.74rem;
+  color: #6e4e1c;
+}
+.timetable-register-table .tt-holiday-tag {
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #b45309;
+}
+.timetable-register-table .col-tt-period {
+  min-width: 96px;
+}
+.timetable-register-table .tt-period-range {
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #8c7a5b;
+  margin-top: 1px;
+}
+.timetable-register-table .col-tt-cell {
+  padding: 4px !important;
+  vertical-align: middle;
+  min-width: 96px;
+  max-width: 130px;
+}
+.timetable-register-table .col-tt-cell.is-filled-cell {
+  background: rgba(212, 168, 83, 0.08);
+}
+.timetable-register-table .col-tt-cell.is-recess-cell {
+  background: rgba(245, 158, 11, 0.1);
+}
+.timetable-register-table .tt-cell-btn,
+.timetable-register-table .tt-cell-static {
+  width: 100%;
+  min-height: 48px;
+  padding: 4px 5px;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 2px;
+}
+.timetable-register-table .tt-cell-btn {
+  cursor: pointer;
+  border-radius: 7px;
+  transition: background-color 0.12s ease;
+}
+.timetable-register-table .tt-cell-btn:hover {
+  background: rgba(212, 168, 83, 0.16);
+}
+.timetable-register-table .tt-slot-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.timetable-register-table .tt-slot-entry {
+  width: 100%;
+  min-width: 0;
+}
+.timetable-register-table .tt-slot-code {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #6e4e1c;
+}
+.timetable-register-table .tt-slot-code.is-recess {
+  color: #b45309;
+}
+.timetable-register-table .tt-slot-title {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #25231f;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timetable-register-table .tt-slot-sub {
+  font-size: 0.59rem;
+  font-weight: 600;
+  color: #6b5b3e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.timetable-register-table .tt-empty-mark {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #b5a68c;
+}
+
+/* Dark Mode Ruled Timetable Register */
+html.dark-mode .timetable-register-table .col-day-sticky {
+  border-right-color: #32323c !important;
+}
+html.dark-mode .timetable-register-table .col-day-sticky.is-today-cell {
+  background: #2a2418 !important;
+}
+html.dark-mode .timetable-register-table .tt-day-label {
+  color: #e6b85c !important;
+}
+html.dark-mode .timetable-register-table .tt-holiday-tag {
+  color: #fcd34d !important;
+}
+html.dark-mode .timetable-register-table .tt-period-range {
+  color: #a1a1aa !important;
+}
+html.dark-mode .timetable-register-table .col-tt-cell.is-filled-cell {
+  background: rgba(212, 168, 83, 0.1) !important;
+}
+html.dark-mode .timetable-register-table .col-tt-cell.is-recess-cell {
+  background: rgba(245, 158, 11, 0.14) !important;
+}
+html.dark-mode .timetable-register-table .tt-cell-btn:hover {
+  background: rgba(212, 168, 83, 0.18) !important;
+}
+html.dark-mode .timetable-register-table .tt-slot-code {
+  color: #e6b85c !important;
+}
+html.dark-mode .timetable-register-table .tt-slot-code.is-recess {
+  color: #fcd34d !important;
+}
+html.dark-mode .timetable-register-table .tt-slot-title {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .timetable-register-table .tt-slot-sub {
+  color: #a1a1aa !important;
+}
+html.dark-mode .timetable-register-table .tt-empty-mark {
+  color: #71717a !important;
+}

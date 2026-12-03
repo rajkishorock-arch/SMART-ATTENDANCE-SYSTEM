@@ -315,50 +315,77 @@ export default function TeachersDirectoryView({
                 </span>
               </div>
             ) : (
-              <div className="golden-os-list-shell">
-                {visibleTeachers.map(t => {
-                  const tSubjects = subjects.filter(sub => sub.teacher_id === t.id);
-                  const subjectSummary = tSubjects.length > 0
-                    ? tSubjects.map(sub => `${sub.code}`).join(', ')
-                    : (t.subject_code ? `${t.subject_code}` : 'No subject mapped');
+              <div className="monthly-register-card">
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table student-master-register-table">
+                    <thead>
+                      <tr>
+                        <th className="monthly-register-sticky col-roll">No.</th>
+                        <th className="monthly-register-sticky col-name">Teacher Name</th>
+                        <th>Subjects</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleTeachers.map((t, idx) => {
+                        const tSubjects = subjects.filter(sub => sub.teacher_id === t.id);
+                        const subjectSummary = tSubjects.length > 0
+                          ? tSubjects.map(sub => `${sub.code}`).join(', ')
+                          : (t.subject_code ? `${t.subject_code}` : '—');
+                        const isSelected = isDesktopSplit && isDetailMode && String(editingTeacher?.id) === String(t.id);
 
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      className={`golden-os-list-row ${isDesktopSplit && isDetailMode && String(editingTeacher?.id) === String(t.id) ? 'is-selected' : ''}`}
-                      onClick={() => openTeacherDetail(t)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <UserAvatar user={t} name={t.name} fallback="TR" />
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {t.name}
-                          </div>
-                          <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {t.email} · {subjectSummary}
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                        {t.is_active === false && (
-                          <span style={{
-                            padding: '3px 9px',
-                            borderRadius: '999px',
-                            fontSize: '0.7rem',
-                            fontWeight: 700,
-                            background: '#fffbeb',
-                            color: '#b45309',
-                            border: '1px solid #fde68a',
-                          }}>
-                            Pending Approval
-                          </span>
-                        )}
-                        <ChevronRight size={16} color="#8c734b" />
-                      </div>
-                    </button>
-                  );
-                })}
+                        return (
+                          <tr
+                            key={t.id}
+                            className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                            onClick={() => openTeacherDetail(t)}
+                          >
+                            <td className="monthly-register-sticky col-roll">{idx + 1}</td>
+                            <td className="monthly-register-sticky col-name">
+                              <div className="student-reg-name-cell">
+                                <UserAvatar user={t} name={t.name} fallback="TR" size={24} style={{ fontSize: '0.62rem', flexShrink: 0 }} />
+                                <button
+                                  type="button"
+                                  className="monthly-register-name-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openTeacherDetail(t);
+                                  }}
+                                  title={t.name}
+                                >
+                                  {t.name}
+                                </button>
+                              </div>
+                            </td>
+                            <td className="student-reg-cell-muted">{subjectSummary}</td>
+                            <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {t.email || '—'}
+                            </td>
+                            <td>
+                              <span className={`student-reg-face-pill ${t.is_active === false ? 'is-pending' : 'is-enrolled'}`} style={{ cursor: 'default' }}>
+                                {t.is_active === false ? 'Pending' : 'Active'}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="student-reg-edit-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openTeacherDetail(t);
+                                }}
+                              >
+                                View
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
@@ -914,33 +941,68 @@ export default function TeachersDirectoryView({
                 </span>
               </div>
             ) : (
-              <div className="golden-os-list-shell">
-                {visibleSubjects.map(subject => {
-                  const teacherName = subject.teacher_name || teachers.find(t => t.id === subject.teacher_id)?.name || 'Unassigned';
-                  return (
-                    <button
-                      key={subject.id}
-                      type="button"
-                      className={`golden-os-list-row ${isDesktopSplit && subjectView !== 'register' && activeSubjectForDetail && String(activeSubjectForDetail.id) === String(subject.id) ? 'is-selected' : ''}`}
-                      onClick={() => openSubjectDetail(subject)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar" style={{ fontSize: '0.72rem', fontFamily: 'monospace' }}>
-                          {String(subject.code || 'SUB').slice(0, 4).toUpperCase()}
-                        </div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {subject.name}
-                          </div>
-                          <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {subject.code} · {subject.department}{subject.semester ? ` · Sem ${subject.semester}` : ''} · {teacherName}
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight size={16} color="#8c734b" />
-                    </button>
-                  );
-                })}
+              <div className="monthly-register-card">
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table student-master-register-table">
+                    <thead>
+                      <tr>
+                        <th className="monthly-register-sticky col-roll">Code</th>
+                        <th className="monthly-register-sticky col-name">Subject</th>
+                        <th>Branch</th>
+                        <th>Sem</th>
+                        <th>Teacher</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {[...visibleSubjects]
+                        .sort((a, b) => String(a.code || '').localeCompare(String(b.code || ''), undefined, { numeric: true, sensitivity: 'base' }))
+                        .map(subject => {
+                          const teacherName = subject.teacher_name || teachers.find(t => t.id === subject.teacher_id)?.name || 'Unassigned';
+                          const isSelected = isDesktopSplit && subjectView !== 'register' && activeSubjectForDetail && String(activeSubjectForDetail.id) === String(subject.id);
+                          return (
+                            <tr
+                              key={subject.id}
+                              className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                              onClick={() => openSubjectDetail(subject)}
+                            >
+                              <td className="monthly-register-sticky col-roll" style={{ fontFamily: 'monospace' }}>
+                                {subject.code || '—'}
+                              </td>
+                              <td className="monthly-register-sticky col-name">
+                                <button
+                                  type="button"
+                                  className="monthly-register-name-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openSubjectDetail(subject);
+                                  }}
+                                  title={subject.name}
+                                >
+                                  {subject.name}
+                                </button>
+                              </td>
+                              <td className="student-reg-cell-muted">{subject.department || '—'}</td>
+                              <td className="student-reg-cell-muted">{subject.semester || '—'}</td>
+                              <td className="student-reg-cell-muted">{teacherName}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="student-reg-edit-btn"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openSubjectDetail(subject);
+                                  }}
+                                >
+                                  View
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </div>
