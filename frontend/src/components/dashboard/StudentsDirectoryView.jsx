@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, Download, Printer } from 'lucide-react';
+import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, Download, Printer, Table2, LayoutGrid } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import UserAvatar from '../common/UserAvatar';
@@ -907,22 +907,24 @@ export default function StudentsDirectoryView({
 
       {/* View Mode (Register | Cards) & Export / Print */}
       <div className="students-half-row">
-        <div className="golden-os-segmented-control" style={{ display: 'flex', padding: '3px', gap: '3px', width: '100%', minWidth: 0 }}>
+        <div className="golden-os-segmented" style={{ width: '100%', minWidth: 0, padding: '3px', borderRadius: '12px' }}>
           <button
             type="button"
-            className={`golden-os-segment-btn ${studentViewMode === 'register' ? 'is-active' : ''}`}
+            className={`golden-os-segmented-btn ${studentViewMode === 'register' ? 'active' : ''}`}
             onClick={() => setStudentViewMode('register')}
-            style={{ flex: 1, padding: '6px 8px', fontSize: '0.78rem', fontWeight: 700 }}
+            style={{ flex: 1, justifyContent: 'center', gap: '5px', padding: '7px 8px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
           >
-            Register
+            <Table2 size={13} style={{ flexShrink: 0 }} />
+            <span>Register</span>
           </button>
           <button
             type="button"
-            className={`golden-os-segment-btn ${studentViewMode === 'cards' ? 'is-active' : ''}`}
+            className={`golden-os-segmented-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
             onClick={() => setStudentViewMode('cards')}
-            style={{ flex: 1, padding: '6px 8px', fontSize: '0.78rem', fontWeight: 700 }}
+            style={{ flex: 1, justifyContent: 'center', gap: '5px', padding: '7px 8px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
           >
-            Cards
+            <LayoutGrid size={13} style={{ flexShrink: 0 }} />
+            <span>Cards</span>
           </button>
         </div>
 
@@ -958,18 +960,6 @@ export default function StudentsDirectoryView({
         </div>
       ) : studentViewMode === 'register' ? (
         <div className="monthly-register-card">
-          <div className="monthly-register-meta-bar">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-              <span style={{ fontWeight: 800, fontSize: '0.84rem' }}>
-                Student Register · {visibleStudents.length} Students
-              </span>
-              <span className="monthly-register-held-pill">
-                {enrolledFaceCount}/{visibleStudents.length} Face Enrolled
-              </span>
-            </div>
-            <span className="monthly-register-swipe-hint">Swipe ↔</span>
-          </div>
-
           <div className="monthly-register-table-wrap">
             <table className="monthly-register-table student-master-register-table">
               <thead>
@@ -1058,12 +1048,6 @@ export default function StudentsDirectoryView({
                 })}
               </tbody>
             </table>
-          </div>
-
-          <div className="monthly-register-legend">
-            <span><i className="student-reg-face-pill is-enrolled">Enrolled</i> Biometric Ready</span>
-            <span><i className="student-reg-face-pill is-pending">Pending</i> Tap to Scan Face</span>
-            <span style={{ marginLeft: 'auto', opacity: 0.85 }}>Tap any row to edit</span>
           </div>
         </div>
       ) : (
