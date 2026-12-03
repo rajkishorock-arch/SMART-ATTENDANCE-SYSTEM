@@ -798,7 +798,6 @@ export default function AdminProfileSettings({
                 </span>
                 <span>Sign Out</span>
               </span>
-              <span className="golden-os-signout-pill">End Session</span>
             </button>
           </div>
         )}
