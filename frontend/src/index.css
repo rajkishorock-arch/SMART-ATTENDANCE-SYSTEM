@@ -12426,6 +12426,9 @@ html.dark-mode .monthly-register-quick-bar {
   border-bottom-color: #32323c !important;
   color: #f4f4f5 !important;
 }
+html.dark-mode .monthly-register-quick-bar span {
+  color: #f4f4f5 !important;
+}
 html.dark-mode .monthly-register-quick-btn.is-present {
   background: rgba(16, 185, 129, 0.18);
   color: #6ee7b7;

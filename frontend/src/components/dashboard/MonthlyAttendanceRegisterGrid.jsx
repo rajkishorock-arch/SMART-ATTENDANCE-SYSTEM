@@ -153,6 +153,7 @@ export default function MonthlyAttendanceRegisterGrid({
   }, [monthLogs]);
 
   const handleCellClick = (row, cell) => {
+    if (!cell.primaryLog && !(canEditAttendance && cell.isClassHeld)) return;
     if (playCyberSound) playCyberSound('click');
     if (canEditAttendance && onUpdateLogStatus) {
       const dateMeta = dateMetaMap.get(cell.iso);
@@ -624,7 +625,7 @@ export default function MonthlyAttendanceRegisterGrid({
                         </button>
                       </td>
                       {row.cells.map((cell) => {
-                        const isClickable = Boolean(cell.primaryLog || canEditAttendance);
+                        const isClickable = Boolean(cell.primaryLog || (canEditAttendance && cell.isClassHeld));
                         return (
                           <td
                             key={cell.iso}
