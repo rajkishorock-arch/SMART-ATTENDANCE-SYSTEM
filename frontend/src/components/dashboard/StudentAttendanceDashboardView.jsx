@@ -932,35 +932,39 @@ export default function StudentAttendanceDashboardView({
         </div>
       )}
 
-      {/* ===== 1. ROOT HUB VIEW (Organized Directory) ===== */}
+      {/* ===== 1. ROOT HUB VIEW (Organized 2-Column Desktop Directory matching Admin Dashboard) ===== */}
       {activeSection === null && (
-        <>
-          {/* Student Daily Driver Today Status & 75% Rule Card */}
-          <StudentTodayView
-            studentLogs={scopedStudentLogs}
-            onRequestDispute={(log) => openDisputeForm(log, { fromRoot: true })}
-            onExportSummary={exportToCSV}
-            allowSundayAttendance={allowSundayAttendance}
-            lang={appLang}
-          />
+        <div className="student-home-desktop-grid">
+          <div className="student-home-col student-home-left">
+            {/* Student Daily Driver Today Status */}
+            <div className="student-home-today-wrap">
+              <StudentTodayView
+                section="today"
+                studentLogs={scopedStudentLogs}
+                onRequestDispute={(log) => openDisputeForm(log, { fromRoot: true })}
+                onExportSummary={exportToCSV}
+                allowSundayAttendance={allowSundayAttendance}
+                lang={appLang}
+              />
+            </div>
 
-          {/* Interactive Golden Gate Smart Campus ID Card */}
-          <div
-            role="button"
-            tabIndex={0}
-            aria-label="Open Student Virtual ID and QR Check-in Pass"
-            onClick={() => {
-              if (playCyberSound) playCyberSound('click');
-              navigateStudentRoute({ section: 'virtual-id' });
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
+            {/* Interactive Golden Gate Smart Campus ID Card */}
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Open Student Virtual ID and QR Check-in Pass"
+              onClick={() => {
                 if (playCyberSound) playCyberSound('click');
                 navigateStudentRoute({ section: 'virtual-id' });
-              }
-            }}
-            className="hover-elevate active-haptic student-id-pass-card"
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (playCyberSound) playCyberSound('click');
+                  navigateStudentRoute({ section: 'virtual-id' });
+                }
+              }}
+              className="hover-elevate active-haptic student-id-pass-card student-home-id-wrap"
             style={{
               borderRadius: '18px',
               border: '1.5px solid #d9c496',
@@ -1094,22 +1098,44 @@ export default function StudentAttendanceDashboardView({
               </span>
             </div>
           </div>
+          </div>
 
-          {/* Clean Portal Hub Sections */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '4px' }}>
-            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: '#25231f', margin: '4px 0 2px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span>📑</span> Student Services & Portals
-            </h3>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-              gap: '8px'
-            }}>
-              {hubSections.map(sec => {
+          <div className="student-home-col student-home-right">
+            {/* Recent Check-in History */}
+            <div className="student-home-history-wrap">
+              <StudentTodayView
+                section="history"
+                studentLogs={scopedStudentLogs}
+                onRequestDispute={(log) => openDisputeForm(log, { fromRoot: true })}
+                onExportSummary={exportToCSV}
+                allowSundayAttendance={allowSundayAttendance}
+                lang={appLang}
+              />
+            </div>
+
+            {/* Clean Portal Hub Sections (matches Admin Campus Operations & Insights list) */}
+            <div className="golden-os-list-shell student-home-portals-wrap" style={{ borderRadius: '18px', boxShadow: '0 4px 14px rgba(89, 64, 25, 0.05)' }}>
+              <div
+                style={{
+                  padding: '14px 16px 10px',
+                  fontSize: '0.96rem',
+                  fontWeight: 800,
+                  color: '#25231f',
+                  borderBottom: '1px solid #f2ead9',
+                  background: '#fffdf9',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '7px',
+                }}
+              >
+                <span>Student Services &amp; Portals</span>
+              </div>
+              {hubSections.map((sec, idx) => {
                 const Icon = sec.icon;
                 return (
-                  <div
+                  <button
                     key={sec.id}
+                    type="button"
                     onClick={() => {
                       if (playCyberSound) playCyberSound('click');
                       if (sec.isDirectTab && onNavigateTab) {
@@ -1118,46 +1144,36 @@ export default function StudentAttendanceDashboardView({
                       }
                       navigateStudentRoute({ section: sec.id });
                     }}
-                    className="hover-elevate active-haptic student-id-pass-card"
+                    className="golden-os-list-row"
                     style={{
-                      background: '#ffffff',
-                      border: '1px solid #e4dfd5',
-                      borderRadius: '12px',
-                      padding: '12px 14px',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '12px',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 2px rgba(0,0,0,0.03)',
-                      transition: 'all 0.15s ease'
+                      borderBottom: idx < hubSections.length - 1 ? '1px solid #f2ead9' : 'none',
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '10px',
-                        background: sec.iconBg,
-                        color: sec.iconColor,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        flexShrink: 0
-                      }}>
-                        <Icon size={18} />
+                      <div
+                        className="golden-os-avatar"
+                        style={{
+                          background: sec.iconBg,
+                          color: sec.iconColor,
+                          border: 'none',
+                          borderRadius: '10px',
+                        }}
+                      >
+                        <Icon size={17} />
                       </div>
-                      <div style={{ minWidth: 0, flex: 1, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                        <h4 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 700, color: '#25231f' }}>{sec.title}</h4>
+                      <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
+                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {sec.title}
+                        </div>
                       </div>
                     </div>
-                    <ChevronRight size={18} style={{ color: '#94a3b8', flexShrink: 0 }} />
-                  </div>
+                    <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                  </button>
                 );
               })}
             </div>
           </div>
-        </>
+        </div>
       )}
 
       {/* ===== 2. DEDICATED SECTION: SUBJECT-WISE ATTENDANCE ===== */}

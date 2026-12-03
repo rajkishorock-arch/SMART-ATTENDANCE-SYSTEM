@@ -11611,3 +11611,32 @@ html.dark-mode .golden-os-form-section-title {
     0 6px 18px rgba(120, 89, 39, 0.28) !important;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
 }
+
+/* Student Home Desktop 2-Column Grid matching Admin Dashboard */
+.student-home-desktop-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  width: 100%;
+}
+.student-home-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (max-width: 960px) {
+  .student-home-desktop-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .student-home-col {
+    display: contents;
+  }
+  .student-home-today-wrap { order: 1; }
+  .student-home-history-wrap { order: 2; }
+  .student-home-id-wrap { order: 3; }
+  .student-home-portals-wrap { order: 4; }
+}

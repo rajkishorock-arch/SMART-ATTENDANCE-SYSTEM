@@ -20,6 +20,7 @@ export default function StudentTodayView({
   onRequestDispute,
   allowSundayAttendance = false,
   lang = 'en',
+  section = 'all',
 }) {
   const [historyScope, setHistoryScope] = useState('all'); // 'all' | 'today'
   const isSundayHolidayToday = new Date().getDay() === 0 && !allowSundayAttendance;
@@ -131,7 +132,8 @@ export default function StudentTodayView({
       style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}
     >
       {/* ── Today's Check-in Status Card ── */}
-      <div style={{ width: '100%', minWidth: 0 }}>
+      {section !== 'history' && (
+      <div className="student-home-today-wrap" style={{ width: '100%', minWidth: 0 }}>
         {/* Card 1: Today's Check-in Status */}
         <div className="student-today-card" style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -200,9 +202,11 @@ export default function StudentTodayView({
           )}
         </div>
       </div>
+      )}
 
       {/* ── Recent Check-in History (Clean Single-Line Golden Gate List, Zero Status Pill Boxes) ── */}
-      <div style={goldenCardStyle}>
+      {section !== 'today' && (
+      <div className="student-home-history-wrap" style={goldenCardStyle}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
             <Calendar size={17} color="#785927" />
@@ -324,6 +328,7 @@ export default function StudentTodayView({
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
