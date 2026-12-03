@@ -11592,6 +11592,7 @@ export default function App() {
           <ManualAttendanceRegisterView
             subjects={subjects}
             students={students}
+            allLogs={logs}
             manualSubjectId={manualSubjectId}
             setManualSubjectId={setManualSubjectId}
             setSelectedSubjectId={setSelectedSubjectId}

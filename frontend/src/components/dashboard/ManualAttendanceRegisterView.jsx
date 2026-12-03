@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   Search,
   QrCode,
@@ -10,6 +10,7 @@ import {
   Users
 } from 'lucide-react';
 import { useDesktopSplit } from '../../hooks/useDesktopSplit';
+import { normalizeToIsoDate } from '../../utils/attendanceDateUtils';
 
 const isDateSunday = (dateStr) => {
   if (!dateStr) return new Date().getDay() === 0;
@@ -17,9 +18,29 @@ const isDateSunday = (dateStr) => {
   return !Number.isNaN(parsed.getTime()) && parsed.getDay() === 0;
 };
 
+const parseRollSort = (roll) => {
+  const s = String(roll ?? '').trim();
+  const num = parseInt(s.replace(/\D+/g, ''), 10);
+  return Number.isNaN(num) ? Number.MAX_SAFE_INTEGER : num;
+};
+
+const cycleStatus = (current) => {
+  if (current === 'Present') return 'Late';
+  if (current === 'Late') return 'Absent';
+  return 'Present';
+};
+
+const statusBadgeMeta = (status) => {
+  const s = String(status || 'Present').toLowerCase();
+  if (s === 'late') return { code: 'L', cls: 'is-late', label: 'Late' };
+  if (s === 'absent') return { code: 'A', cls: 'is-absent', label: 'Absent' };
+  return { code: 'P', cls: 'is-present', label: 'Present' };
+};
+
 export default function ManualAttendanceRegisterView({
   subjects = [],
   students = [],
+  allLogs = [],
   manualSubjectId,
   setManualSubjectId,
   setSelectedSubjectId,
@@ -47,7 +68,7 @@ export default function ManualAttendanceRegisterView({
   savingPolicy = false,
   playCyberSound = () => {},
 }) {
-  const [expandedNoteIds, setExpandedNoteIds] = useState({});
+  const [activeNoteStudentId, setActiveNoteStudentId] = useState(null);
 
   const saveState = (() => {
     const msg = (manualFeedback || '').trim();
@@ -72,16 +93,27 @@ export default function ManualAttendanceRegisterView({
     return m ? m[1] : String(val || '').trim().toLowerCase();
   };
 
-  const deptStudents = students.filter(s => {
-    const depOk = !subjectDept || departmentsMatch(s.dep || s.department, subjectDept);
-    const semOk = !subjectSem || !s.semester || normSemTok(s.semester) === normSemTok(subjectSem);
-    return depOk && semOk;
-  });
-  const classStudents = deptStudents.filter(s => {
-    if (!manualSearchQuery) return true;
+  const deptStudents = useMemo(() => {
+    const list = (students || []).filter(s => {
+      const depOk = !subjectDept || departmentsMatch(s.dep || s.department, subjectDept);
+      const semOk = !subjectSem || !s.semester || normSemTok(s.semester) === normSemTok(subjectSem);
+      return depOk && semOk;
+    });
+    return [...list].sort((a, b) => {
+      const ra = parseRollSort(a.roll);
+      const rb = parseRollSort(b.roll);
+      if (ra !== rb) return ra - rb;
+      return String(a.name || '').localeCompare(String(b.name || ''));
+    });
+  }, [students, subjectDept, subjectSem, departmentsMatch]);
+
+  const classStudents = useMemo(() => {
+    if (!manualSearchQuery) return deptStudents;
     const q = manualSearchQuery.toLowerCase();
-    return s.name.toLowerCase().includes(q) || String(s.roll || '').toLowerCase().includes(q);
-  });
+    return deptStudents.filter(
+      s => String(s.name || '').toLowerCase().includes(q) || String(s.roll || '').toLowerCase().includes(q)
+    );
+  }, [deptStudents, manualSearchQuery]);
 
   const tallies = deptStudents.reduce(
     (acc, s) => {
@@ -94,183 +126,207 @@ export default function ManualAttendanceRegisterView({
     { present: 0, late: 0, absent: 0 }
   );
 
-  const toggleNoteField = (studentId) => {
-    playCyberSound('click');
-    setExpandedNoteIds(prev => ({ ...prev, [studentId]: !prev[studentId] }));
-  };
-
-  const handleMarkAllPresent = () => {
-    playCyberSound('click');
-    setManualAttendanceData(prev => {
-      const next = { ...prev };
-      deptStudents.forEach(s => {
-        next[s.id] = { status: 'Present', remarks: prev[s.id]?.remarks || '' };
-      });
-      return next;
-    });
-  };
-
   const todayStr = getLocalDateString();
   const activeDate = manualDate || todayStr;
   const isSundayDate = isDateSunday(activeDate);
   const sundayBlocked = isSundayDate && !allowSundayAttendance;
   const isDesktopSplit = useDesktopSplit();
 
+  const activeMonthPrefix = String(activeDate).slice(0, 7); // YYYY-MM
+  const activeDayStr = String(activeDate).slice(8, 10) || '01';
+
+  // Recent class-held dates in the active month (excluding activeDate) for authentic ledger context
+  const { pastDates, logStatusLookup } = useMemo(() => {
+    const monthLogs = (allLogs || []).filter((l) => {
+      const iso = normalizeToIsoDate(l?.date);
+      if (!iso || !iso.startsWith(activeMonthPrefix) || iso >= activeDate) return false;
+      if (activeManualSubId && l.subject_id != null && String(l.subject_id) !== String(activeManualSubId)) {
+        return false;
+      }
+      if (subjectDept && l.dep && !departmentsMatch(l.dep, subjectDept)) {
+        return false;
+      }
+      return true;
+    });
+
+    const dateSet = new Set();
+    const map = new Map(); // `${sid}:${iso}` -> 'Present' | 'Late' | 'Absent'
+    monthLogs.forEach((l) => {
+      const iso = normalizeToIsoDate(l?.date);
+      if (!iso) return;
+      dateSet.add(iso);
+      const sid = l.student_id ?? l.id;
+      const key = `${sid}:${iso}`;
+      const st = String(l.attendance || 'Present');
+      const prev = map.get(key);
+      if (!prev || st === 'Present' || (st === 'Late' && prev === 'Absent')) {
+        map.set(key, st);
+      }
+    });
+
+    const sortedDates = Array.from(dateSet).sort().slice(-4); // Last 4 class-held dates
+    return { pastDates: sortedDates, logStatusLookup: map };
+  }, [allLogs, activeMonthPrefix, activeDate, activeManualSubId, subjectDept, departmentsMatch]);
+
+  const handleMarkAll = (targetStatus) => {
+    playCyberSound('click');
+    setManualAttendanceData(prev => {
+      const next = { ...prev };
+      deptStudents.forEach(s => {
+        next[s.id] = { status: targetStatus, remarks: prev[s.id]?.remarks || '' };
+      });
+      return next;
+    });
+  };
+
+  const activeNoteStudent = activeNoteStudentId != null
+    ? deptStudents.find(s => s.id === activeNoteStudentId) || null
+    : null;
+
   const controlsSection = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          {isSundayDate && (
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                borderRadius: '14px',
-                background: sundayBlocked ? '#fef2f2' : '#fffbeb',
-                border: `1px solid ${sundayBlocked ? '#fecaca' : '#fde68a'}`,
-                padding: '11px 14px'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '9px', flex: '1 1 220px', minWidth: 0 }}>
-                <CalendarOff size={17} color={sundayBlocked ? '#dc2626' : '#b45309'} style={{ flexShrink: 0 }} />
-                <div style={{ fontSize: '0.78rem', fontWeight: 700, color: sundayBlocked ? '#991b1b' : '#92400e', textAlign: 'left' }}>
-                  {sundayBlocked
-                    ? 'Sunday Holiday: Attendance is closed for Sunday unless Emergency Sunday Mode is enabled.'
-                    : 'Emergency Sunday Attendance Active'}
-                </div>
-              </div>
-              {userRole === 'admin' && onToggleSundayAttendance && (
-                <button
-                  type="button"
-                  disabled={savingPolicy}
-                  onClick={() => {
-                    playCyberSound('click');
-                    onToggleSundayAttendance(!allowSundayAttendance);
-                  }}
-                  className="golden-os-feedback-filter-btn"
-                  style={{ fontSize: '0.74rem', padding: '5px 11px', whiteSpace: 'nowrap' }}
-                >
-                  {savingPolicy ? 'Updating...' : sundayBlocked ? 'Enable Emergency Sunday' : 'Lock Sunday'}
-                </button>
-              )}
-            </div>
-          )}
-
-          {manualFeedback && (
-            <div
-              role="status"
-              className={`feedback-banner ${saveState === 'saved' ? 'success' : 'error'}`}
-            >
-              {saveState === 'saved' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-              <span>{manualFeedback}</span>
-            </div>
-          )}
-
-          {selectedSubject && !selectedSubject.teacher_id && (!Array.isArray(selectedSubject.assigned_teachers) || selectedSubject.assigned_teachers.length === 0) && (
-            <div role="status" className="feedback-banner is-error">
-              <AlertCircle size={16} />
-              <span>&ldquo;{selectedSubject.name}&rdquo; has no teacher assigned yet. Assign a teacher before marking attendance.</span>
-            </div>
-          )}
-
-          {/* Session Controls */}
-          <div className="golden-os-form-section">
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(165px, 1fr))', gap: '12px' }}>
-              <div>
-                <label className="golden-os-field-label">Subject</label>
-                <select
-                  aria-label="Manual register subject"
-                  className="golden-os-input"
-                  value={activeManualSubId}
-                  onChange={e => {
-                    setManualSubjectId(e.target.value);
-                    setSelectedSubjectId(e.target.value);
-                    setManualFeedback('');
-                  }}
-                >
-                  {subjects.length > 0 ? (
-                    <>
-                      {!(userRole === 'teacher' && subjects.length === 1) && (
-                        <option value="">Select Subject ({subjects.length})</option>
-                      )}
-                      {subjects.map(s => (
-                        <option key={s.id} value={String(s.id)}>{s.name} ({s.code || s.id})</option>
-                      ))}
-                    </>
-                  ) : (
-                    <option value="">No subjects configured</option>
-                  )}
-                </select>
-              </div>
-
-              <div>
-                <label className="golden-os-field-label">Period</label>
-                <select
-                  aria-label="Manual register period"
-                  className="golden-os-input"
-                  value={manualPeriod}
-                  onChange={e => {
-                    setManualPeriod(e.target.value);
-                    setSessionPeriod(e.target.value);
-                    setManualFeedback('');
-                  }}
-                >
-                  <option value="Period 1">Period 1 (09:00 - 10:00)</option>
-                  <option value="Period 2">Period 2 (10:00 - 11:00)</option>
-                  <option value="Period 3">Period 3 (11:15 - 12:15)</option>
-                  <option value="Period 4">Period 4 (12:15 - 01:15)</option>
-                  <option value="Period 5">Period 5 (02:00 - 03:00)</option>
-                  <option value="Period 6">Period 6 (03:00 - 04:00)</option>
-                  <option value="Period 7">Period 7 (04:00 - 05:00)</option>
-                  <option value="Period 8">Period 8 (05:00 - 06:00)</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="golden-os-field-label">Date</label>
-                <input
-                  type="date"
-                  aria-label="Manual register date"
-                  max={todayStr}
-                  className="golden-os-input"
-                  value={manualDate}
-                  onChange={e => {
-                    const nextDate = e.target.value;
-                    if (nextDate && nextDate > todayStr) {
-                      setManualDate(todayStr);
-                      setSessionDate(todayStr);
-                      setManualFeedback('Future date cannot be selected.');
-                      playCyberSound('error');
-                      return;
-                    }
-                    setManualDate(nextDate);
-                    setSessionDate(nextDate);
-                    setManualFeedback('');
-                  }}
-                />
-              </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+      {isSundayDate && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '8px',
+            borderRadius: '12px',
+            background: sundayBlocked ? '#fef2f2' : '#fffbeb',
+            border: `1px solid ${sundayBlocked ? '#fecaca' : '#fde68a'}`,
+            padding: '9px 12px'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: '1 1 200px', minWidth: 0 }}>
+            <CalendarOff size={15} color={sundayBlocked ? '#dc2626' : '#b45309'} style={{ flexShrink: 0 }} />
+            <div style={{ fontSize: '0.74rem', fontWeight: 700, color: sundayBlocked ? '#991b1b' : '#92400e', textAlign: 'left' }}>
+              {sundayBlocked
+                ? 'Sunday Holiday: Enable Emergency Sunday Mode to mark attendance.'
+                : 'Emergency Sunday Attendance Active'}
             </div>
           </div>
+          {userRole === 'admin' && onToggleSundayAttendance && (
+            <button
+              type="button"
+              disabled={savingPolicy}
+              onClick={() => {
+                playCyberSound('click');
+                onToggleSundayAttendance(!allowSundayAttendance);
+              }}
+              className="golden-os-feedback-filter-btn"
+              style={{ fontSize: '0.72rem', padding: '4px 10px', whiteSpace: 'nowrap' }}
+            >
+              {savingPolicy ? 'Updating...' : sundayBlocked ? 'Enable Sunday' : 'Lock Sunday'}
+            </button>
+          )}
+        </div>
+      )}
 
-          {/* Search & Quick ID Scan */}
-          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-            <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
+      {manualFeedback && (
+        <div role="status" className={`feedback-banner ${saveState === 'saved' ? 'success' : 'error'}`}>
+          {saveState === 'saved' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
+          <span>{manualFeedback}</span>
+        </div>
+      )}
+
+      {selectedSubject && !selectedSubject.teacher_id && (!Array.isArray(selectedSubject.assigned_teachers) || selectedSubject.assigned_teachers.length === 0) && (
+        <div role="status" className="feedback-banner is-error">
+          <AlertCircle size={15} />
+          <span>&ldquo;{selectedSubject.name}&rdquo; has no teacher assigned yet.</span>
+        </div>
+      )}
+
+      {/* Compact 50-50 Setup Box */}
+      <div className="golden-os-form-section" style={{ padding: '10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div className="students-half-row">
+          <select
+            aria-label="Manual register subject"
+            className="golden-os-input"
+            style={{ height: '36px', fontSize: '0.78rem', padding: '0 8px' }}
+            value={activeManualSubId}
+            onChange={e => {
+              setManualSubjectId(e.target.value);
+              setSelectedSubjectId(e.target.value);
+              setManualFeedback('');
+            }}
+          >
+            {subjects.length > 0 ? (
+              <>
+                {!(userRole === 'teacher' && subjects.length === 1) && (
+                  <option value="">Select Subject</option>
+                )}
+                {subjects.map(s => (
+                  <option key={s.id} value={String(s.id)}>{s.name} ({s.code || s.id})</option>
+                ))}
+              </>
+            ) : (
+              <option value="">No subjects</option>
+            )}
+          </select>
+
+          <select
+            aria-label="Manual register period"
+            className="golden-os-input"
+            style={{ height: '36px', fontSize: '0.78rem', padding: '0 8px' }}
+            value={manualPeriod}
+            onChange={e => {
+              setManualPeriod(e.target.value);
+              setSessionPeriod(e.target.value);
+              setManualFeedback('');
+            }}
+          >
+            <option value="Period 1">Period 1 (09:00)</option>
+            <option value="Period 2">Period 2 (10:00)</option>
+            <option value="Period 3">Period 3 (11:15)</option>
+            <option value="Period 4">Period 4 (12:15)</option>
+            <option value="Period 5">Period 5 (02:00)</option>
+            <option value="Period 6">Period 6 (03:00)</option>
+            <option value="Period 7">Period 7 (04:00)</option>
+            <option value="Period 8">Period 8 (05:00)</option>
+          </select>
+        </div>
+
+        <div className="students-half-row">
+          <input
+            type="date"
+            aria-label="Manual register date"
+            max={todayStr}
+            className="golden-os-input"
+            style={{ height: '36px', fontSize: '0.78rem', padding: '0 8px' }}
+            value={manualDate}
+            onChange={e => {
+              const nextDate = e.target.value;
+              if (nextDate && nextDate > todayStr) {
+                setManualDate(todayStr);
+                setSessionDate(todayStr);
+                setManualFeedback('Future date cannot be selected.');
+                playCyberSound('error');
+                return;
+              }
+              setManualDate(nextDate);
+              setSessionDate(nextDate);
+              setManualFeedback('');
+            }}
+          />
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0, width: '100%' }}>
+            <div style={{ position: 'relative', flex: 1, minWidth: 0 }}>
               <Search
-                size={15}
+                size={13}
                 color="#8a6c35"
-                style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                style={{ position: 'absolute', left: '9px', top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
               />
               <input
                 type="text"
                 className="golden-os-input"
-                placeholder="Search student name or roll..."
+                placeholder="Roll / name"
                 value={manualSearchQuery}
                 onChange={e => setManualSearchQuery(e.target.value)}
-                style={{ paddingLeft: '36px' }}
+                style={{ height: '36px', paddingLeft: '27px', paddingRight: '6px', fontSize: '0.76rem' }}
               />
             </div>
-
             <button
               type="button"
               onClick={() => {
@@ -278,242 +334,229 @@ export default function ManualAttendanceRegisterView({
                 onOpenQrScanner();
               }}
               className="golden-os-feedback-filter-btn"
-              style={{ height: '40px', paddingInline: '14px' }}
+              style={{ height: '36px', padding: '0 9px', borderRadius: '10px', flexShrink: 0, display: 'inline-flex', alignItems: 'center', gap: '4px', fontSize: '0.74rem' }}
+              title="Scan Student QR ID"
             >
-              <QrCode size={15} />
-              <span>Scan ID</span>
+              <QrCode size={14} />
+              <span>ID</span>
             </button>
           </div>
+        </div>
 
-          {/* Live Highlighted Tally & Quick Reset */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', fontSize: '0.78rem', fontWeight: 700 }}>
-              <span style={{ color: '#059669', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '3px 10px', borderRadius: '999px' }}>
-                {tallies.present} Present
-              </span>
-              <span style={{ color: '#d97706', background: '#fffbeb', border: '1px solid #fde68a', padding: '3px 10px', borderRadius: '999px' }}>
-                {tallies.late} Late
-              </span>
-              <span style={{ color: '#dc2626', background: '#fef2f2', border: '1px solid #fecaca', padding: '3px 10px', borderRadius: '999px' }}>
-                {tallies.absent} Absent
-              </span>
-              <span
-                style={{
-                  color: saveState === 'saved' ? '#047857' : saveState === 'failed' ? '#dc2626' : '#92400e',
-                  background: saveState === 'saved' ? '#ecfdf5' : saveState === 'failed' ? '#fef2f2' : '#fffbeb',
-                  border: `1px solid ${saveState === 'saved' ? '#a7f3d0' : saveState === 'failed' ? '#fecaca' : '#fde68a'}`,
-                  padding: '3px 10px',
-                  borderRadius: '999px',
-                }}
-              >
-                {saveState === 'saved'
-                  ? '✓ Saved on Server'
-                  : saveState === 'partial'
-                    ? '⚠ Partially Saved'
-                    : saveState === 'failed'
-                      ? '✗ Not Saved (Draft)'
-                      : 'Unsaved Draft'}
-              </span>
-            </div>
-
-            {deptStudents.length > 0 && (
-              <button
-                type="button"
-                onClick={handleMarkAllPresent}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#8b6525',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  padding: '4px 6px'
-                }}
-              >
-                Reset All Present
-              </button>
-            )}
+        {/* Tally + Mark All P / A */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', flexWrap: 'wrap', paddingTop: '2px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap', fontSize: '0.72rem', fontWeight: 800 }}>
+            <span className="manual-tally-pill is-p">{tallies.present}P</span>
+            <span className="manual-tally-pill is-l">{tallies.late}L</span>
+            <span className="manual-tally-pill is-a">{tallies.absent}A</span>
+            <span className={`manual-tally-pill ${saveState === 'saved' ? 'is-p' : saveState === 'failed' ? 'is-a' : 'is-l'}`}>
+              {saveState === 'saved' ? 'Saved' : saveState === 'failed' ? 'Error' : 'Draft'}
+            </span>
           </div>
 
-          {/* Clean Golden Glass Student List (Zero Bulky Cards) */}
+          {deptStudents.length > 0 && (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+              <button
+                type="button"
+                onClick={() => handleMarkAll('Present')}
+                className="manual-quick-all-btn is-p"
+              >
+                Mark All P
+              </button>
+              <button
+                type="button"
+                onClick={() => handleMarkAll('Absent')}
+                className="manual-quick-all-btn is-a"
+              >
+                Mark All A
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 
   const registerListSection = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          <div className="golden-os-list-shell">
-            {classStudents.length === 0 ? (
-              <div style={{ padding: '36px 20px', textAlign: 'center', color: '#696358' }}>
-                <Users size={34} style={{ opacity: 0.35, marginBottom: '10px' }} />
-                <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#25231f' }}>
-                  No students found {subjectDept ? `in ${subjectDept}` : ''}
-                </div>
-              </div>
-            ) : (
-              classStudents.map(student => {
-                const stateData = manualAttendanceData[student.id] || { status: 'Present', remarks: '' };
-                const hasNote = Boolean(stateData.remarks && stateData.remarks.trim());
-                const showNoteInput = Boolean(expandedNoteIds[student.id]) || hasNote;
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
+      {activeNoteStudent && (
+        <div className="monthly-register-quick-bar" style={{ borderRadius: '12px', border: '1px solid #e4d8bd' }}>
+          <span style={{ fontWeight: 700, fontSize: '0.76rem' }}>
+            Note · Roll {activeNoteStudent.roll} · {activeNoteStudent.name}
+          </span>
+          <div style={{ display: 'flex', gap: '6px', flex: '1 1 180px', alignItems: 'center' }}>
+            <input
+              type="text"
+              className="golden-os-input"
+              placeholder="Add optional remark..."
+              value={manualAttendanceData[activeNoteStudent.id]?.remarks || ''}
+              onChange={e => {
+                const cur = manualAttendanceData[activeNoteStudent.id] || { status: 'Present', remarks: '' };
+                setManualAttendanceData(prev => ({
+                  ...prev,
+                  [activeNoteStudent.id]: { ...cur, remarks: e.target.value }
+                }));
+              }}
+              style={{ height: '32px', fontSize: '0.76rem', padding: '0 8px', flex: 1 }}
+            />
+            <button
+              type="button"
+              onClick={() => setActiveNoteStudentId(null)}
+              className="golden-os-feedback-filter-btn"
+              style={{ padding: '4px 9px', fontSize: '0.72rem', borderRadius: '8px' }}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      )}
 
-                return (
-                  <div
-                    key={student.id}
-                    className="golden-os-list-row"
-                    style={{
-                      cursor: 'default',
-                      flexDirection: 'column',
-                      alignItems: 'stretch',
-                      gap: '8px'
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                      {/* Left: Student Name & Roll */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: '1 1 160px' }}>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            {student.name}
-                          </div>
-                          <div style={{ fontSize: '0.74rem', color: '#696358', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                            Roll {student.roll} • {student.dep}
-                          </div>
-                        </div>
+      <div className="monthly-register-card">
+        {classStudents.length === 0 ? (
+          <div style={{ padding: '32px 16px', textAlign: 'center', color: '#696358' }}>
+            <Users size={30} style={{ opacity: 0.35, marginBottom: '8px' }} />
+            <div style={{ fontSize: '0.9rem', fontWeight: 700 }}>
+              No students found {subjectDept ? `in ${subjectDept}` : ''}
+            </div>
+          </div>
+        ) : (
+          <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <table className="monthly-register-table manual-ledger-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">Roll</th>
+                  <th className="monthly-register-sticky col-name">Student Name</th>
+                  {pastDates.map((iso) => (
+                    <th key={iso} className="col-day manual-ledger-past-th" title={`${iso} · Past Class`}>
+                      <div>{iso.slice(8, 10)}</div>
+                    </th>
+                  ))}
+                  <th className="col-day manual-ledger-active-th" title={`${activeDate} · Active Marking Column (Tap P/L/A)`}>
+                    <div>{activeDayStr} ★</div>
+                    <div className="manual-ledger-tap-hint">Tap</div>
+                  </th>
+                  <th style={{ minWidth: '40px' }}>Note</th>
+                  <th className="col-pct">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                {classStudents.map((student) => {
+                  const stateData = manualAttendanceData[student.id] || { status: 'Present', remarks: '' };
+                  const activeMeta = statusBadgeMeta(stateData.status);
+                  const hasNote = Boolean(stateData.remarks && stateData.remarks.trim());
 
+                  // Live monthly % combining pastDates + current draft status
+                  let pCount = stateData.status === 'Present' || stateData.status === 'Late' ? 1 : 0;
+                  const tCount = pastDates.length + 1;
+                  pastDates.forEach((iso) => {
+                    const pst = logStatusLookup.get(`${student.id}:${iso}`);
+                    if (pst === 'Present' || pst === 'Late') pCount += 1;
+                  });
+                  const pct = Math.round((pCount / tCount) * 100);
+
+                  return (
+                    <tr key={student.id}>
+                      <td className="monthly-register-sticky col-roll">{student.roll || '—'}</td>
+                      <td className="monthly-register-sticky col-name">
+                        <span className="monthly-register-name-btn" style={{ cursor: 'default', textDecoration: 'none' }} title={student.name}>
+                          {student.name}
+                        </span>
+                      </td>
+                      {pastDates.map((iso) => {
+                        const pst = logStatusLookup.get(`${student.id}:${iso}`) || 'Absent';
+                        const pMeta = statusBadgeMeta(pst);
+                        return (
+                          <td key={iso} className="col-day manual-ledger-past-td">
+                            <span className={`monthly-register-badge ${pMeta.cls} is-muted-past`}>
+                              {pMeta.code}
+                            </span>
+                          </td>
+                        );
+                      })}
+                      <td className="col-day manual-ledger-active-td">
                         <button
                           type="button"
-                          onClick={() => toggleNoteField(student.id)}
-                          aria-label={`Add note for ${student.name}`}
-                          title="Add note (optional)"
-                          style={{
-                            width: '30px',
-                            height: '30px',
-                            borderRadius: '8px',
-                            border: hasNote || showNoteInput ? '1px solid #d5b97d' : '1px solid #e7dec9',
-                            background: hasNote || showNoteInput ? '#fbf5e8' : '#ffffff',
-                            color: hasNote || showNoteInput ? '#785927' : '#8b8170',
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            flexShrink: 0
+                          className={`monthly-register-badge ${activeMeta.cls} is-active-mark`}
+                          onClick={() => {
+                            playCyberSound('click');
+                            const nextStatus = cycleStatus(stateData.status);
+                            setManualAttendanceData(prev => ({
+                              ...prev,
+                              [student.id]: { ...stateData, status: nextStatus }
+                            }));
                           }}
+                          title={`${student.name} · ${activeMeta.label} (Tap to switch P → L → A)`}
                         >
-                          <MessageSquare size={14} />
+                          {activeMeta.code}
                         </button>
-                      </div>
-
-                      {/* Right: Highlighted 3-Pill Status Segmented Control */}
-                      <div style={{
-                        display: 'inline-flex',
-                        gap: '4px',
-                        padding: '3px',
-                        borderRadius: '10px',
-                        background: '#f5f0e5',
-                        border: '1px solid #e4d8bd',
-                        flexShrink: 0
-                      }}>
-                        {[
-                          { value: 'Present', bg: '#059669', border: '#047857' },
-                          { value: 'Late', bg: '#d97706', border: '#b45309' },
-                          { value: 'Absent', bg: '#dc2626', border: '#b91c1c' }
-                        ].map(opt => {
-                          const isSelected = stateData.status === opt.value;
-                          return (
-                            <button
-                              key={opt.value}
-                              type="button"
-                              aria-pressed={isSelected}
-                              onClick={() => {
-                                playCyberSound('click');
-                                setManualAttendanceData(prev => ({
-                                  ...prev,
-                                  [student.id]: { ...stateData, status: opt.value }
-                                }));
-                              }}
-                              style={{
-                                padding: '5px 10px',
-                                borderRadius: '7px',
-                                fontSize: '0.74rem',
-                                fontWeight: 700,
-                                cursor: 'pointer',
-                                whiteSpace: 'nowrap',
-                                border: isSelected ? `1px solid ${opt.border}` : '1px solid transparent',
-                                background: isSelected ? opt.bg : 'transparent',
-                                color: isSelected ? '#ffffff' : '#696358',
-                                transition: 'all 0.14s ease'
-                              }}
-                            >
-                              {opt.value}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {showNoteInput && (
-                      <input
-                        type="text"
-                        className="golden-os-input"
-                        placeholder="Add optional remark..."
-                        value={stateData.remarks}
-                        onChange={e => {
-                          setManualAttendanceData(prev => ({
-                            ...prev,
-                            [student.id]: { ...stateData, remarks: e.target.value }
-                          }));
-                        }}
-                        style={{ padding: '7px 10px', fontSize: '0.78rem' }}
-                      />
-                    )}
-                  </div>
-                );
-              })
-            )}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playCyberSound('click');
+                            setActiveNoteStudentId(prev => (prev === student.id ? null : student.id));
+                          }}
+                          className={`manual-ledger-note-btn ${hasNote ? 'has-note' : ''}`}
+                          aria-label={`Add note for ${student.name}`}
+                          title={hasNote ? stateData.remarks : 'Add note'}
+                        >
+                          <MessageSquare size={13} />
+                        </button>
+                      </td>
+                      <td className={`col-pct ${pct < 75 ? 'is-low' : 'is-safe'}`}>{pct}%</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
+        )}
 
-          {/* Golden Gate Footer Actions */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap', paddingTop: '4px' }}>
-            <button
-              type="button"
-              onClick={() => { playCyberSound('click'); onCancel(); }}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '10px 18px' }}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={isSubmittingManual || !activeManualSubId || deptStudents.length === 0 || sundayBlocked}
-              onClick={onSubmitRegister}
-              className="golden-os-action-pill"
-              style={{
-                padding: '10px 22px',
-                fontSize: '0.86rem',
-                opacity: sundayBlocked ? 0.5 : 1,
-                cursor: sundayBlocked ? 'not-allowed' : undefined
-              }}
-            >
-              <Check size={16} />
-              <span>{isSubmittingManual ? 'Submitting...' : 'Submit Register'}</span>
-            </button>
-          </div>
+        {/* Sticky Footer Bar */}
+        <div className="manual-ledger-footer">
+          <button
+            type="button"
+            onClick={() => { playCyberSound('click'); onCancel(); }}
+            className="golden-os-feedback-filter-btn"
+            style={{ padding: '8px 14px', fontSize: '0.78rem', borderRadius: '10px' }}
+          >
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            disabled={isSubmittingManual || !activeManualSubId || deptStudents.length === 0 || sundayBlocked}
+            onClick={onSubmitRegister}
+            className="golden-os-primary-action"
+            style={{
+              padding: '9px 16px',
+              fontSize: '0.8rem',
+              borderRadius: '10px',
+              gap: '6px',
+              opacity: sundayBlocked || !activeManualSubId ? 0.55 : 1,
+              cursor: sundayBlocked || !activeManualSubId ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <Check size={15} />
+            <span>{isSubmittingManual ? 'Saving...' : `Save Register (${tallies.present}P·${tallies.late}L·${tallies.absent}A)`}</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 
   if (isDesktopSplit) {
     return (
       <div className="desktop-split-view golden-os-page-bottom-safe">
-        <div className="desktop-split-left">
-          {controlsSection}
-        </div>
-        <div className="desktop-split-right">
-          {registerListSection}
-        </div>
+        <div className="desktop-split-left">{controlsSection}</div>
+        <div className="desktop-split-right">{registerListSection}</div>
       </div>
     );
   }
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%' }}>
       {controlsSection}
       {registerListSection}
     </div>

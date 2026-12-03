@@ -12456,3 +12456,125 @@ html.dark-mode .monthly-register-quick-btn.is-absent.is-current {
   background: #dc2626;
   color: #ffffff;
 }
+
+/* ===== Ledger-Style Smart Manual Register ===== */
+.manual-tally-pill {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+.manual-tally-pill.is-p { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.manual-tally-pill.is-l { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+.manual-tally-pill.is-a { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.manual-quick-all-btn {
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.manual-quick-all-btn.is-p { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+.manual-quick-all-btn.is-a { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+.manual-ledger-table thead th.manual-ledger-active-th {
+  background: rgba(212, 168, 83, 0.22) !important;
+  color: #6e4e1c !important;
+  border-left: 2px solid #d4a853 !important;
+  border-right: 2px solid #d4a853 !important;
+}
+.manual-ledger-tap-hint {
+  font-size: 0.56rem;
+  font-weight: 700;
+  opacity: 0.75;
+  line-height: 1;
+}
+.manual-ledger-table td.manual-ledger-active-td {
+  background: rgba(212, 168, 83, 0.08) !important;
+  border-left: 2px solid rgba(212, 168, 83, 0.55) !important;
+  border-right: 2px solid rgba(212, 168, 83, 0.55) !important;
+}
+.monthly-register-badge.is-muted-past {
+  opacity: 0.65;
+  width: 22px;
+  height: 22px;
+  font-size: 0.66rem;
+}
+.monthly-register-badge.is-active-mark {
+  width: 28px;
+  height: 26px;
+  font-size: 0.74rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+.manual-ledger-note-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  border: 1px solid #e4d8bd;
+  background: #ffffff;
+  color: #8b8170;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.manual-ledger-note-btn.has-note {
+  border-color: #d4a853;
+  background: #fbf5e8;
+  color: #785927;
+}
+.manual-ledger-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #efe4ce;
+  background: #faf5ea;
+}
+
+/* Dark Mode Smart Manual Register */
+html.dark-mode .manual-tally-pill.is-p,
+html.dark-mode .manual-quick-all-btn.is-p {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+html.dark-mode .manual-tally-pill.is-l {
+  background: rgba(245, 158, 11, 0.18) !important;
+  color: #fcd34d !important;
+  border-color: rgba(245, 158, 11, 0.35) !important;
+}
+html.dark-mode .manual-tally-pill.is-a,
+html.dark-mode .manual-quick-all-btn.is-a {
+  background: rgba(239, 68, 68, 0.18) !important;
+  color: #fca5a5 !important;
+  border-color: rgba(239, 68, 68, 0.35) !important;
+}
+html.dark-mode .manual-ledger-table thead th.manual-ledger-active-th {
+  background: rgba(212, 168, 83, 0.22) !important;
+  color: #fcd34d !important;
+}
+html.dark-mode .manual-ledger-table thead th.manual-ledger-active-th > div {
+  color: #fcd34d !important;
+}
+html.dark-mode .manual-ledger-table td.manual-ledger-active-td {
+  background: rgba(212, 168, 83, 0.08) !important;
+}
+html.dark-mode .manual-ledger-note-btn {
+  background: #1f1f26 !important;
+  border-color: #34343e !important;
+  color: #a1a1aa !important;
+}
+html.dark-mode .manual-ledger-note-btn.has-note {
+  background: rgba(212, 168, 83, 0.2) !important;
+  border-color: #d4a853 !important;
+  color: #fcd34d !important;
+}
+html.dark-mode .manual-ledger-footer {
+  background: #1e1e24 !important;
+  border-top-color: #2c2c34 !important;
+}
