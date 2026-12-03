@@ -211,25 +211,12 @@ export default function LiveScannerSessionHubView({
         <div className="golden-os-page-bottom-safe student-home-desktop-grid" style={{ width: '100%' }}>
           <div className="student-home-col">
               {/* Clean Class & Period Setup */}
-              <div className="golden-os-form-section">
+              <div className="golden-os-form-section" style={{ padding: '12px', boxSizing: 'border-box', width: '100%' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
                   <label className="golden-os-field-label" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                     <BookOpen size={14} style={{ color: '#8b6525' }} />
                     <span>{userRole === 'admin' ? 'Subject' : 'Assigned Subject'}</span>
                   </label>
-                  {selectedSubjectObj?.department && (
-                    <span style={{
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      color: '#6b4c18',
-                      background: '#faf4e6',
-                      border: '1px solid #e5d5b0',
-                      padding: '2px 8px',
-                      borderRadius: '999px'
-                    }}>
-                      {selectedSubjectObj.department}{selectedSubjectObj.semester ? ` · Sem ${selectedSubjectObj.semester}` : ''}
-                    </span>
-                  )}
                 </div>
 
                 {!isTeacherSubjectLocked && selectableSubjects.length > 1 && (
