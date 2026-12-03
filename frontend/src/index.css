@@ -8177,7 +8177,7 @@ button:active:not(:disabled),
     border-radius: 20px !important;
   }
 }
-.app-container :is(.glass-panel, .bottom-nav, .modal-card),
+.app-container :is(.glass-panel, .modal-card),
 .auth-card-motion {
   background-image: linear-gradient(125deg, rgba(224,196,133,.13), transparent 55%) !important;
 }
@@ -11911,4 +11911,24 @@ html.dark-mode button[style*="#fef2f2"] {
   flex-wrap: nowrap !important;
   align-items: center !important;
   gap: 12px !important;
+}
+
+/* Final Opaque Glowing macOS Dock (Light & Dark Mode) */
+.app-container .bottom-nav.apple-glass-tabbar {
+  background-color: #faf5ea !important;
+  background-image: linear-gradient(180deg, #fffdf9 0%, #f5ecda 100%) !important;
+  border: 1px solid rgba(220, 198, 154, 0.72) !important;
+  box-shadow:
+    0 12px 30px rgba(15, 23, 42, 0.16),
+    0 0 18px rgba(212, 168, 83, 0.28),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96) !important;
+}
+html.dark-mode .app-container .bottom-nav.apple-glass-tabbar {
+  background-color: #16161c !important;
+  background-image: linear-gradient(180deg, #24242c 0%, #15151b 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.62),
+    0 0 22px rgba(230, 184, 92, 0.30),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.22) !important;
 }
