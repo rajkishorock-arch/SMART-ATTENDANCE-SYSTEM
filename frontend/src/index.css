@@ -9355,6 +9355,17 @@ button,
 .gg-notif-action-btn:hover {
   background: #f2e6cc;
 }
+html.dark-mode .gg-notif-action-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .gg-notif-action-btn:hover {
+  background: rgba(255, 255, 255, 0.20) !important;
+}
+html.dark-mode .gg-notif-action-btn svg {
+  color: #f4f4f5 !important;
+}
 
 .gg-notif-filters {
   padding: 10px 16px;

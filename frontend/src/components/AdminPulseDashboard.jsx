@@ -163,29 +163,29 @@ export default function AdminPulseDashboard({
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'nowrap' }}>
             <button
               type="button"
-              onClick={onOpenScanner}
+              onClick={() => (onNavigateTab ? onNavigateTab('attendance') : onOpenScanner?.())}
+              className="golden-os-primary-action"
               style={{
-                flex: '1 1 180px',
-                padding: '12px 16px',
+                flex: '1 1 0',
+                minWidth: 0,
+                padding: '9px 12px',
                 borderRadius: '11px',
-                border: 'none',
-                background: 'linear-gradient(135deg, #785927 0%, #5e441b 100%)',
-                color: '#ffffff',
-                fontSize: '0.88rem',
-                fontWeight: 800,
-                display: 'flex',
+                fontSize: '0.82rem',
+                fontWeight: 700,
+                display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '8px',
-                cursor: 'pointer',
-                boxShadow: '0 4px 12px rgba(94, 68, 27, 0.2)',
+                gap: '6px',
+                whiteSpace: 'nowrap',
               }}
             >
-              <Camera size={16} />
-              <span>{lang === 'hi' ? 'उपस्थिति सत्र शुरू करें' : 'Start Attendance Session'}</span>
+              <Camera size={15} style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {lang === 'hi' ? 'उपस्थिति सत्र शुरू करें' : 'Start Attendance Session'}
+              </span>
             </button>
 
             {onOpenManualAttendance && (
@@ -194,15 +194,17 @@ export default function AdminPulseDashboard({
                 onClick={onOpenManualAttendance}
                 className="golden-os-feedback-filter-btn"
                 style={{
-                  padding: '12px 15px',
+                  padding: '9px 12px',
                   borderRadius: '11px',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
-                  fontSize: '0.82rem',
+                  gap: '5px',
+                  fontSize: '0.8rem',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                 }}
               >
-                <Edit size={15} />
+                <Edit size={14} />
                 <span>Manual</span>
               </button>
             )}
