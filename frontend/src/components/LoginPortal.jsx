@@ -414,8 +414,6 @@ export default function LoginPortal({
       };
     } else if (isStudent) {
       endpoint = '/auth/register/student';
-      const semNum = parseInt(String(regSemester).replace(/\D/g, ''), 10) || 1;
-      const computedYear = semNum <= 2 ? '1st Year' : semNum <= 4 ? '2nd Year' : semNum <= 6 ? '3rd Year' : '4th Year';
       payload = {
         name: regName.trim(),
         email: regEmail.trim().toLowerCase(),
@@ -423,8 +421,8 @@ export default function LoginPortal({
         institution_code: regInstitutionCode.trim(),
         roll: regRoll.trim(),
         dep: regDep.trim(),
-        course: 'General',
-        year: computedYear,
+        course: 'B.Tech',
+        year: String(new Date().getFullYear()),
         semester: regSemester.trim(),
         gender: 'Male',
         phone: regPhone || null

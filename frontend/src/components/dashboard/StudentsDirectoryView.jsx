@@ -101,6 +101,24 @@ export default function StudentsDirectoryView({
     const m = String(val || '').match(/(\d+)/);
     return m ? m[1] : String(val || '').trim().toLowerCase();
   };
+  const formatSemLabel = (val) => {
+    const m = String(val || '').match(/(\d+)/);
+    if (!m) return String(val || '').trim() || '—';
+    const n = parseInt(m[1], 10);
+    const suffix = n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th';
+    return `${n}${suffix}`;
+  };
+  const formatBatchLabel = (val) => {
+    const s = String(val || '').trim();
+    if (!s) return String(new Date().getFullYear());
+    if (/^\d{4}$/.test(s)) return s;
+    const yr = s.match(/(\d+)/);
+    if (yr && /year/i.test(s)) {
+      const offset = Math.max(0, parseInt(yr[1], 10) - 1);
+      return String(new Date().getFullYear() - offset);
+    }
+    return s;
+  };
   const visibleStudents = useMemo(() => {
     const filtered = (filteredStudents || []).filter((st) => {
       if (!studentSemesterFilter) return true;
@@ -117,15 +135,14 @@ export default function StudentsDirectoryView({
   );
 
   const exportStudentsCSV = () => {
-    const headers = ['Roll', 'Student Name', 'Department', 'Semester', 'Course', 'Year', 'Face Enrolled', 'Phone', 'Email', 'Student ID'];
+    const headers = ['Roll', 'Student Name', 'Department', 'Semester', 'Batch', 'Face Enrolled', 'Phone', 'Email', 'Student ID'];
     const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const rows = visibleStudents.map(st => [
       st.roll || '',
       st.name || '',
       st.dep || '',
-      st.semester || '',
-      st.course || 'B.Tech',
-      st.year || '',
+      formatSemLabel(st.semester),
+      formatBatchLabel(st.year),
       st.photo && st.photo !== 'no' ? 'Enrolled' : 'Pending',
       st.phone || '',
       st.email || '',
@@ -535,7 +552,7 @@ export default function StudentsDirectoryView({
                       Identity &amp; Academics
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      Roll {targetStudent.roll} · {targetStudent.dep} · {targetStudent.course || 'B.Tech'} · Sem {targetStudent.semester || '1st'}
+                      Roll {targetStudent.roll} · {targetStudent.dep} · Batch {formatBatchLabel(targetStudent.year)} · Sem {formatSemLabel(targetStudent.semester)}
                     </div>
                   </div>
                 </div>
@@ -968,7 +985,7 @@ export default function StudentsDirectoryView({
                   <th className="monthly-register-sticky col-name">Student Name</th>
                   <th>Dept</th>
                   <th>Sem</th>
-                  <th>Course / Batch</th>
+                  <th>Batch</th>
                   <th>Face ID</th>
                   <th>Phone</th>
                   <th>Email</th>
@@ -1004,10 +1021,8 @@ export default function StudentsDirectoryView({
                         </div>
                       </td>
                       <td className="student-reg-cell-muted">{student.dep || '—'}</td>
-                      <td className="student-reg-cell-muted">{student.semester || '—'}</td>
-                      <td className="student-reg-cell-muted">
-                        {student.course || 'B.Tech'}{student.year ? ` · ${student.year}` : ''}
-                      </td>
+                      <td className="student-reg-cell-muted">{formatSemLabel(student.semester)}</td>
+                      <td className="student-reg-cell-muted">{formatBatchLabel(student.year)}</td>
                       <td>
                         <button
                           type="button"
