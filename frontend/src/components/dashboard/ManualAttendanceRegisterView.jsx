@@ -23,16 +23,13 @@ const parseRollSort = (roll) => {
 };
 
 const cycleStatus = (current) => {
-  if (current === 'Present') return 'Late';
-  if (current === 'Late') return 'Absent';
-  return 'Present';
+  return current === 'Present' ? 'Absent' : 'Present';
 };
 
 const statusBadgeMeta = (status) => {
-  const s = String(status || 'Present').toLowerCase();
-  if (s === 'late') return { code: 'L', cls: 'is-late', label: 'Late' };
-  if (s === 'absent') return { code: 'A', cls: 'is-absent', label: 'Absent' };
-  return { code: 'P', cls: 'is-present', label: 'Present' };
+  const s = String(status || 'Absent').toLowerCase();
+  if (s === 'present' || s === 'late') return { code: 'P', cls: 'is-present', label: 'Present' };
+  return { code: 'A', cls: 'is-absent', label: 'Absent' };
 };
 
 export default function ManualAttendanceRegisterView({
@@ -412,7 +409,7 @@ export default function ManualAttendanceRegisterView({
                               [student.id]: { ...stateData, status: nextStatus }
                             }));
                           }}
-                          title={`${student.name} · ${activeMeta.label} (Tap to switch P → L → A)`}
+                          title={`${student.name} · ${activeMeta.label} (Tap to toggle P / A)`}
                         >
                           {activeMeta.code}
                         </button>

@@ -24,11 +24,8 @@ const normSem = (val) => {
 
 const getBadgeMeta = (status, isSunday, isClassHeldDay) => {
   const s = String(status || '').toLowerCase();
-  if (s === 'present') {
+  if (s === 'present' || s === 'late') {
     return { code: 'P', label: 'Present', cls: 'is-present' };
-  }
-  if (s === 'late') {
-    return { code: 'L', label: 'Late', cls: 'is-late' };
   }
   if (s === 'absent') {
     return { code: 'A', label: 'Absent', cls: 'is-absent' };
@@ -534,8 +531,8 @@ export default function MonthlyAttendanceRegisterGrid({
               )}
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
-              {['Present', 'Late', 'Absent'].map((statusOpt) => {
-                const isCurrent = selectedCell.log.attendance === statusOpt;
+              {['Present', 'Absent'].map((statusOpt) => {
+                const isCurrent = selectedCell.log.attendance === statusOpt || (statusOpt === 'Present' && selectedCell.log.attendance === 'Late');
                 return (
                   <button
                     key={statusOpt}

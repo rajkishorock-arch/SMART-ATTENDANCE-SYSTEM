@@ -19,20 +19,12 @@ export function AttendanceRegistersHeaderAction() {
 
 const getStatusBadgeColors = (rawAttendance) => {
   const s = String(rawAttendance || '').toLowerCase();
-  if (s === 'present') {
+  if (s === 'present' || s === 'late') {
     return {
       label: 'Present',
       bg: 'rgba(5, 150, 105, 0.1)',
       color: '#047857',
       border: 'rgba(5, 150, 105, 0.25)',
-    };
-  }
-  if (s === 'late') {
-    return {
-      label: 'Late',
-      bg: 'rgba(217, 119, 6, 0.12)',
-      color: '#b45309',
-      border: 'rgba(217, 119, 6, 0.28)',
     };
   }
   return {
@@ -341,13 +333,6 @@ export default function AttendanceRegistersView({
                     idleClass: 'golden-apple-btn-soft-emerald',
                   },
                   {
-                    status: 'Late',
-                    label: 'Late',
-                    Icon: Clock,
-                    activeClass: 'golden-apple-btn-amber',
-                    idleClass: 'golden-apple-btn-soft-amber',
-                  },
-                  {
                     status: 'Absent',
                     label: 'Absent',
                     Icon: XCircle,
@@ -612,7 +597,6 @@ export default function AttendanceRegistersView({
             {[
               { key: 'all', label: 'All' },
               { key: 'present', label: 'Present' },
-              { key: 'late', label: 'Late' },
               { key: 'absent', label: 'Absent' },
             ].map(st => {
               const active = quickFilterStatus === st.key;

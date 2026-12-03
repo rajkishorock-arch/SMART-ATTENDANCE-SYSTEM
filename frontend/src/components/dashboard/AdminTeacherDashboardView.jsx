@@ -482,12 +482,6 @@ export default function AdminTeacherDashboardView({
                           onClick: () => setActiveTab('reports'),
                         },
                         {
-                          label: 'Live Attendance Telemetry',
-                          icon: Activity,
-                          tone: 'teal',
-                          onClick: () => setActiveDashboardSubTab('metrics'),
-                        },
-                        {
                           label: 'Attendance Trends & Charts',
                           icon: Layers,
                           tone: 'purple',

@@ -63,9 +63,8 @@ function StudentStatsRowWithModals({ studentLogs = [], playCyberSound = () => {}
 
   // Filtered logs for Presents Breakdown modal
   const filteredLogs = React.useMemo(() => {
-    if (logFilter === 'present') return safeLogs.filter(l => l.attendance === 'Present');
+    if (logFilter === 'present') return safeLogs.filter(l => l.attendance === 'Present' || l.attendance === 'Late');
     if (logFilter === 'absent') return safeLogs.filter(l => l.attendance === 'Absent');
-    if (logFilter === 'late') return safeLogs.filter(l => l.attendance === 'Late');
     return safeLogs;
   }, [safeLogs, logFilter]);
 
@@ -213,7 +212,6 @@ function StudentStatsRowWithModals({ studentLogs = [], playCyberSound = () => {}
                 { key: 'all', label: `All (${totalLogs})` },
                 { key: 'present', label: `Present (${presentLogs.length})` },
                 { key: 'absent', label: `Absent (${absentLogs.length})` },
-                { key: 'late', label: `Late (${lateLogs.length})` }
               ].map(f => (
                 <button
                   key={f.key}
