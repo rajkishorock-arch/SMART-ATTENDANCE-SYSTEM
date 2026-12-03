@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BookOpen, Plus, Search, ChevronRight, Trash2, AlertCircle, CheckCircle2, Users } from 'lucide-react';
 import { getApiBaseUrl } from '../../utils/platform';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const getBranchBadge = (name, code) => {
   const c = String(code || '').trim();
@@ -31,6 +32,7 @@ export default function DepartmentSettings({
   const [localRouteView, setLocalRouteView] = useState(null);
   const activeRoute = setRouteView ? routeView : localRouteView;
   const setActiveRoute = setRouteView || setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [search, setSearch] = useState('');
   const [newDeptName, setNewDeptName] = useState('');
@@ -192,9 +194,16 @@ export default function DepartmentSettings({
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const visibleDepts = departmentsList.filter(d =>
+    String(d.name || '').toLowerCase().includes(query) ||
+    String(d.code || '').toLowerCase().includes(query)
+  );
+
   /* ===== DEDICATED REGISTER DEPARTMENT PAGE ===== */
+  let registerViewContent = null;
   if (activeRoute?.mode === 'register') {
-    return (
+    registerViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {deptError && (
             <div className="feedback-banner is-error">
@@ -261,23 +270,27 @@ export default function DepartmentSettings({
   }
 
   /* ===== DEDICATED DEPARTMENT DETAIL PAGE ===== */
-  if (activeRoute?.mode === 'detail') {
-    const selectedDept =
-      departmentsList.find(d => String(d.id) === String(activeRoute.id)) ||
-      activeRoute.item;
+  const isExplicitDeptDetail = activeRoute?.mode === 'detail';
+  const selectedDeptForDetail = isExplicitDeptDetail
+    ? (departmentsList.find(d => String(d.id) === String(activeRoute.id)) || activeRoute.item)
+    : (isDesktopSplit && !registerViewContent && visibleDepts.length > 0 ? visibleDepts[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitDeptDetail || selectedDeptForDetail) {
+    const selectedDept = selectedDeptForDetail;
 
     if (!selectedDept) {
-      return (
+      detailViewContent = (
         <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '24px', textAlign: 'center', color: '#6b5b3e' }}>
           Department record not found.
         </div>
       );
-    }
+    } else {
 
     const branchStudents = students.filter(s => matchesDept(s.dep, selectedDept));
     const branchSubjects = subjects.filter(sub => matchesDept(sub.department, selectedDept));
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
@@ -404,16 +417,18 @@ export default function DepartmentSettings({
           </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && registerViewContent) {
+    return registerViewContent;
+  }
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN GOLDEN GATE DEPARTMENTS DIRECTORY ===== */
-  const query = search.trim().toLowerCase();
-  const visibleDepts = departmentsList.filter(d =>
-    String(d.name || '').toLowerCase().includes(query) ||
-    String(d.code || '').toLowerCase().includes(query)
-  );
-
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
         <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
@@ -465,7 +480,7 @@ export default function DepartmentSettings({
             <button
               key={dept.id}
               type="button"
-              className="golden-os-list-row"
+              className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && selectedDeptForDetail && String(selectedDeptForDetail.id) === String(dept.id) ? 'is-selected' : ''}`}
               onClick={() => openDetailPage(dept)}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -488,4 +503,25 @@ export default function DepartmentSettings({
       )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">{listViewContent}</div>
+        <div className="desktop-split-right">
+          {registerViewContent || detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <BookOpen size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a department</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any branch on the left to view enrolled students, linked subjects, or add a new department.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

@@ -12,6 +12,7 @@ import {
 import { getApiBaseUrl } from '../utils/platform';
 import { getInitials } from '../utils/attendanceDateUtils';
 import UserAvatar from './common/UserAvatar';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -122,11 +123,16 @@ export default function LowConfidenceReviewQueue({
     return reviews.filter(r => String(r.status || 'PENDING').toUpperCase() === statusFilter);
   }, [reviews, statusFilter]);
 
-  const selectedItem = useMemo(() => {
+  const isDesktopSplit = useDesktopSplit();
+  const explicitSelectedItem = useMemo(() => {
     if (!routeView || routeView.mode !== 'detail' || routeView.id == null) return null;
     const found = reviews.find(r => String(r.id) === String(routeView.id));
     return found || routeView.item || null;
   }, [routeView, reviews]);
+
+  const selectedItem =
+    explicitSelectedItem ||
+    (isDesktopSplit && filteredReviews.length > 0 ? filteredReviews[0] : null);
 
   const closeDetail = () => {
     setShowReassignForm(false);
@@ -232,9 +238,10 @@ export default function LowConfidenceReviewQueue({
   };
 
   /* ===== DEDICATED PAGE: FACE MATCH DETAIL & CONTROLS ===== */
-  if (routeView?.mode === 'detail') {
+  let detailViewContent = null;
+  if (routeView?.mode === 'detail' || selectedItem) {
     if (!selectedItem) {
-      return (
+      detailViewContent = (
         <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
           <div className="golden-os-window">
             <div className="golden-os-body" style={{ alignItems: 'center', textAlign: 'center', padding: '26px', gap: '12px' }}>
@@ -247,14 +254,14 @@ export default function LowConfidenceReviewQueue({
           </div>
         </div>
       );
-    }
+    } else {
 
     const pct = Math.round((selectedItem.similarity_score || 0) * 100);
     const st = String(selectedItem.status || 'PENDING').toUpperCase();
     const stColor = st === 'CONFIRMED' ? '#047857' : st === 'REASSIGNED' ? '#6d28d9' : st === 'REJECTED' ? '#b91c1c' : '#b45309';
     const isResolving = resolvingId === selectedItem.id;
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {errorMsg && (
               <div role="alert" className="feedback-banner error">
@@ -452,10 +459,15 @@ export default function LowConfidenceReviewQueue({
             )}
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN PAGE: CLEAN SINGLE-LINE FACE REVIEW DIRECTORY ===== */
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Clean Filter Strip & Refresh */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -525,7 +537,7 @@ export default function LowConfidenceReviewQueue({
                         setRouteView({ mode: 'detail', id: item.id, item });
                       }
                     }}
-                    className="golden-os-list-row"
+                    className={`golden-os-list-row ${isDesktopSplit && selectedItem && String(selectedItem.id) === String(item.id) ? 'is-selected' : ''}`}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                       <UserAvatar user={{ id: item.candidate_student_id, roll: item.candidate_roll, name: item.candidate_name }} name={item.candidate_name} fallback="FM" />
@@ -561,4 +573,27 @@ export default function LowConfidenceReviewQueue({
           )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <ScanFace size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a face match</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Select any borderline detection on the left to inspect the photo and confirm, reassign, or reject.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

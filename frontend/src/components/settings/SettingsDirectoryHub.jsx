@@ -10,6 +10,7 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { getActiveTenantSlug as getTenantSlugUtil } from '../../utils/tenantConfig';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 export default function SettingsDirectoryHub({
   setActiveSubSetting,
@@ -23,6 +24,7 @@ export default function SettingsDirectoryHub({
 }) {
   const activeTenantSlug = getActiveTenantSlug ? getActiveTenantSlug() : getTenantSlugUtil();
   const pendingLeavesCount = (adminLeaveRequests || []).filter(r => r?.status === 'Pending').length;
+  const isDesktopSplit = useDesktopSplit();
 
   // Ordered by frequency of operational use: daily approvals/biometrics/security -> academics/staff -> account & system
   const sections = [
@@ -173,7 +175,11 @@ export default function SettingsDirectoryHub({
   return (
     <div
       className="settings-directory-dedicated-view golden-os-page-bottom-safe"
-      style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+      style={
+        isDesktopSplit
+          ? { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px', alignItems: 'start' }
+          : { display: 'flex', flexDirection: 'column', gap: '14px' }
+      }
     >
       {sections.map((section) => (
         <div

@@ -5,6 +5,7 @@ import {
   CheckCircle2, RefreshCw, ShieldAlert, ChevronRight, UserCheck
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -58,6 +59,7 @@ export default function InterventionsManagementView({
   const [localRouteView, setLocalRouteView] = useState(null);
   const routeView = propSetRouteView !== undefined ? propRouteView : localRouteView;
   const setRouteView = propSetRouteView !== undefined ? propSetRouteView : setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [interventions, setInterventions] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -273,15 +275,20 @@ export default function InterventionsManagementView({
   };
 
   // ── DEDICATED DETAIL + CONTROL SUBPAGE ─────────────────────────────────────
-  if (routeView?.mode === 'detail') {
-    const activeItem =
-      interventions.find(i => String(i.id) === String(routeView.id)) ||
-      routeView.item ||
-      (isSandbox ? DEMO_INTERVENTIONS.find(i => String(i.id) === String(routeView.id)) : null) ||
-      null;
+  const isExplicitDetail = routeView?.mode === 'detail';
+  const resolvedActiveItem = isExplicitDetail
+    ? (interventions.find(i => String(i.id) === String(routeView.id)) ||
+        routeView.item ||
+        (isSandbox ? DEMO_INTERVENTIONS.find(i => String(i.id) === String(routeView.id)) : null) ||
+        null)
+    : (isDesktopSplit && interventions.length > 0 ? interventions[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitDetail || resolvedActiveItem) {
+    const activeItem = resolvedActiveItem;
 
     if (!activeItem) {
-      return (
+      detailViewContent = (
         <div className="golden-os-page-bottom-safe">
           <div className="golden-os-window">
             <div className="golden-os-body" style={{ textAlign: 'center', padding: '40px 20px' }}>
@@ -294,12 +301,12 @@ export default function InterventionsManagementView({
           </div>
         </div>
       );
-    }
+    } else {
 
     const tierStyle = getTierStyle(activeItem.tier);
     const isResolved = activeItem.status === 'RESOLVED';
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
@@ -470,10 +477,15 @@ export default function InterventionsManagementView({
             )}
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Status + Primary Controls */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -563,7 +575,7 @@ export default function InterventionsManagementView({
                       setErrorMsg('');
                       setRouteView({ mode: 'detail', id: String(item.id), item });
                     }}
-                    className="golden-os-list-row"
+                    className={`golden-os-list-row ${isDesktopSplit && resolvedActiveItem && String(resolvedActiveItem.id) === String(item.id) ? 'is-selected' : ''}`}
                     style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -606,4 +618,27 @@ export default function InterventionsManagementView({
           </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <ShieldAlert size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select an intervention</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any at-risk student case on the left to notify parents, schedule a counselor meeting, or resolve.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

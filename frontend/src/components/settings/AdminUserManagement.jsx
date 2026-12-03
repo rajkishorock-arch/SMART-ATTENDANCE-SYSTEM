@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { UserPlus, ShieldCheck, Search, Plus, ChevronRight, Trash2, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { getApiBaseUrl } from '../../utils/platform';
 import MasterKeySettings from './MasterKeySettings';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const getInitials = (name) => {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -32,6 +33,7 @@ export default function AdminUserManagement({
   const [localRouteView, setLocalRouteView] = useState(null);
   const activeRoute = setRouteView ? routeView : localRouteView;
   const setActiveRoute = setRouteView || setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [search, setSearch] = useState('');
   const [newAdminName, setNewAdminName] = useState('');
@@ -244,9 +246,16 @@ export default function AdminUserManagement({
     }
   };
 
+  const query = search.trim().toLowerCase();
+  const visibleAdmins = adminList.filter(u =>
+    String(u.name || '').toLowerCase().includes(query) ||
+    String(u.email || '').toLowerCase().includes(query)
+  );
+
   /* ===== DEDICATED REGISTER ADMIN PAGE ===== */
+  let registerViewContent = null;
   if (activeRoute?.mode === 'register') {
-    return (
+    registerViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {actionMsg && (
             <div className="feedback-banner is-success">
@@ -332,22 +341,26 @@ export default function AdminUserManagement({
   }
 
   /* ===== DEDICATED ADMIN DETAIL & CONTROL PAGE ===== */
-  if (activeRoute?.mode === 'detail') {
-    const selectedAdmin =
-      adminList.find(u => String(u.id) === String(activeRoute.id)) ||
-      activeRoute.item;
+  const isExplicitAdminDetail = activeRoute?.mode === 'detail';
+  const selectedAdminForDetail = isExplicitAdminDetail
+    ? (adminList.find(u => String(u.id) === String(activeRoute.id)) || activeRoute.item)
+    : (isDesktopSplit && !registerViewContent && visibleAdmins.length > 0 ? visibleAdmins[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitAdminDetail || selectedAdminForDetail) {
+    const selectedAdmin = selectedAdminForDetail;
 
     if (!selectedAdmin) {
-      return (
+      detailViewContent = (
         <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '24px', textAlign: 'center', color: '#6b5b3e' }}>
           Administrator account not found.
         </div>
       );
-    }
+    } else {
 
     const isActive = Boolean(selectedAdmin.is_active);
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Hero Admin Card */}
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -469,16 +482,18 @@ export default function AdminUserManagement({
           </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && registerViewContent) {
+    return registerViewContent;
+  }
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN GOLDEN GATE ADMINISTRATOR DIRECTORY (Clean 1-Line Rows, Form Hidden) ===== */
-  const query = search.trim().toLowerCase();
-  const visibleAdmins = adminList.filter(u =>
-    String(u.name || '').toLowerCase().includes(query) ||
-    String(u.email || '').toLowerCase().includes(query)
-  );
-
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
         <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
           <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
@@ -520,7 +535,7 @@ export default function AdminUserManagement({
                 <button
                   key={adminUser.id}
                   type="button"
-                  className="golden-os-list-row"
+                  className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && selectedAdminForDetail && String(selectedAdminForDetail.id) === String(adminUser.id) ? 'is-selected' : ''}`}
                   onClick={() => openDetailPage(adminUser)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -555,4 +570,25 @@ export default function AdminUserManagement({
       )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">{listViewContent}</div>
+        <div className="desktop-split-right">
+          {registerViewContent || detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <ShieldCheck size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select an administrator</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any administrator on the left to manage account status or register a new admin.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

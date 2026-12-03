@@ -6,6 +6,7 @@ import {
   Clock, ChevronRight, MapPin, Camera, Battery, Cpu
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -67,6 +68,7 @@ export default function DeviceHealthDashboard({
   const [localRouteView, setLocalRouteView] = useState(null);
   const routeView = propSetRouteView !== undefined ? propRouteView : localRouteView;
   const setRouteView = propSetRouteView !== undefined ? propSetRouteView : setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [devices, setDevices] = useState([]);
   const [summary, setSummary] = useState(null);
@@ -190,8 +192,9 @@ export default function DeviceHealthDashboard({
   };
 
   // ── SUBPAGE 1: ONBOARD NEW KIOSK ───────────────────────────────────────────
+  let registerViewContent = null;
   if (routeView?.mode === 'register') {
-    return (
+    registerViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
             {errorMsg && (
               <div className="feedback-banner error" role="alert">
@@ -277,15 +280,20 @@ export default function DeviceHealthDashboard({
   }
 
   // ── SUBPAGE 2: KIOSK / SENSOR DETAIL VIEW ──────────────────────────────────
-  if (routeView?.mode === 'detail') {
-    const activeDevice =
-      devices.find(d => String(d.id) === String(routeView.id)) ||
-      routeView.item ||
-      DEMO_DEVICES.find(d => isSandbox && String(d.id) === String(routeView.id)) ||
-      null;
+  const isExplicitDeviceDetail = routeView?.mode === 'detail';
+  const resolvedActiveDevice = isExplicitDeviceDetail
+    ? (devices.find(d => String(d.id) === String(routeView.id)) ||
+        routeView.item ||
+        DEMO_DEVICES.find(d => isSandbox && String(d.id) === String(routeView.id)) ||
+        null)
+    : (isDesktopSplit && !registerViewContent && devices.length > 0 ? devices[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitDeviceDetail || resolvedActiveDevice) {
+    const activeDevice = resolvedActiveDevice;
 
     if (!activeDevice) {
-      return (
+      detailViewContent = (
         <div className="golden-os-page-bottom-safe">
           <div className="golden-os-window">
             <div className="golden-os-body" style={{ textAlign: 'center', padding: '40px 20px' }}>
@@ -298,11 +306,11 @@ export default function DeviceHealthDashboard({
           </div>
         </div>
       );
-    }
+    } else {
 
     const isOnline = Boolean(activeDevice.is_online);
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {/* Compact Header Card */}
             <div className="golden-os-inset-card" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap' }}>
@@ -414,10 +422,18 @@ export default function DeviceHealthDashboard({
             </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && registerViewContent) {
+    return registerViewContent;
+  }
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Top Action Bar */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -508,7 +524,7 @@ export default function DeviceHealthDashboard({
                       playCyberSound('click');
                       setRouteView({ mode: 'detail', id: String(d.id), item: d });
                     }}
-                    className="golden-os-list-row"
+                    className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && resolvedActiveDevice && String(resolvedActiveDevice.id) === String(d.id) ? 'is-selected' : ''}`}
                     style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -551,4 +567,27 @@ export default function DeviceHealthDashboard({
           </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {registerViewContent || detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <Monitor size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a kiosk device</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any scanner kiosk on the left to inspect camera health, latency, and sync telemetry, or onboard a new kiosk.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

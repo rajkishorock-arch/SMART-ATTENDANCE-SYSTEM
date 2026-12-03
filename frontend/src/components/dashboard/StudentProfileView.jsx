@@ -18,6 +18,7 @@ import {
 import useAuth from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
 import { getInitials } from '../../utils/attendanceDateUtils';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const VALID_PROFILE_SECTIONS = ['details', 'edit', 'security', 'biometrics', 'preferences'];
 
@@ -59,6 +60,8 @@ export default function StudentProfileView({
 
   const [localSection, setLocalSection] = useState(null);
   const currentSection = onSelectSection ? activeSection : localSection;
+  const isDesktopSplit = useDesktopSplit();
+  const activePanelSection = currentSection || (isDesktopSplit ? 'details' : null);
 
   const [editName, setEditName] = useState(currentUser?.name || '');
   const [editPhone, setEditPhone] = useState(currentUser?.details?.phone || currentUser?.phone || '');
@@ -280,8 +283,10 @@ export default function StudentProfileView({
     }
   };
 
+  let sectionContent = null;
+
   /* ===== DEDICATED PAGE 1: PERSONAL & INSTITUTIONAL DETAILS ===== */
-  if (currentSection === 'details') {
+  if (activePanelSection === 'details') {
     const infoRows = [
       { label: 'Full Legal Name', value: currentUser?.name || 'Not set' },
       { label: 'Email Address', value: currentUser?.email || 'Not set' },
@@ -308,7 +313,7 @@ export default function StudentProfileView({
           ]),
     ];
 
-    return (
+    sectionContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <div className="golden-os-form-section" style={{ gap: '8px' }}>
               <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -370,8 +375,8 @@ export default function StudentProfileView({
   }
 
   /* ===== DEDICATED PAGE 2: EDIT PROFILE & CONTACT INFO ===== */
-  if (currentSection === 'edit') {
-    return (
+  if (activePanelSection === 'edit') {
+    sectionContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {profileSaveSuccess && (
               <div role="status" className="feedback-banner is-success">
@@ -508,8 +513,8 @@ export default function StudentProfileView({
   }
 
   /* ===== DEDICATED PAGE 3: SECURITY & CHANGE PASSWORD ===== */
-  if (currentSection === 'security') {
-    return (
+  if (activePanelSection === 'security') {
+    sectionContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {passwordChangeError && (
               <div role="alert" className="feedback-banner is-error">
@@ -592,8 +597,8 @@ export default function StudentProfileView({
   }
 
   /* ===== DEDICATED PAGE 4: STUDENT BIOMETRIC FACE PROFILE ===== */
-  if (currentSection === 'biometrics' && userRole === 'student') {
-    return (
+  if (activePanelSection === 'biometrics' && userRole === 'student') {
+    sectionContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {selfieError && (
               <div role="alert" className="feedback-banner is-error">
@@ -675,8 +680,8 @@ export default function StudentProfileView({
   }
 
   /* ===== DEDICATED PAGE 5: INTERFACE & AUDIO CONTROLS ===== */
-  if (currentSection === 'preferences') {
-    return (
+  if (activePanelSection === 'preferences') {
+    sectionContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {cacheNotice && (
               <div role="status" className="feedback-banner is-success">
@@ -763,6 +768,10 @@ export default function StudentProfileView({
     );
   }
 
+  if (!isDesktopSplit && sectionContent) {
+    return sectionContent;
+  }
+
   /* ===== MAIN MY PROFILE HUB (GOLDEN GATE CLEAN OVERVIEW + CONTROLS) ===== */
   const menuItems = [
     { key: 'details', label: 'Personal & Institutional Details', icon: User, onClick: () => goSection('details') },
@@ -774,7 +783,7 @@ export default function StudentProfileView({
     { key: 'preferences', label: 'Interface & Audio Controls', icon: Sliders, onClick: () => goSection('preferences') },
   ];
 
-  return (
+  const hubViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
       {/* Clean Golden Gate Identity Card (No purple boxes, no floating offset camera button) */}
       <div
@@ -893,7 +902,7 @@ export default function StudentProfileView({
                 key={item.key}
                 type="button"
                 onClick={item.onClick}
-                className="golden-os-list-row"
+                className={`golden-os-list-row ${isDesktopSplit && activePanelSection === item.key ? 'is-selected' : ''}`}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                   <div className="golden-os-avatar">
@@ -930,4 +939,15 @@ export default function StudentProfileView({
       </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">{hubViewContent}</div>
+        <div className="desktop-split-right">{sectionContent}</div>
+      </div>
+    );
+  }
+
+  return hubViewContent;
 }

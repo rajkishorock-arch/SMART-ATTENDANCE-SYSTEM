@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import UserAvatar from '../common/UserAvatar';
 
 export function StudentsDirectoryHeaderAction({
@@ -90,6 +91,7 @@ export default function StudentsDirectoryView({
   onCloseSubView,
 }) {
   const { userRole, currentUser } = useAuth();
+  const isDesktopSplit = useDesktopSplit();
   const [deletingStudentId, setDeletingStudentId] = useState(null);
   const [openDetailSection, setOpenDetailSection] = useState(null); // 'identity' | 'contact' | null
 
@@ -155,8 +157,7 @@ export default function StudentsDirectoryView({
   };
 
   /* ===== DEDICATED REGISTER STUDENT PAGE (Golden Gate macOS) ===== */
-  if (showAddModal && newStudent) {
-    return (
+  const registerFormContent = (showAddModal && newStudent) ? (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
             <div className="golden-os-avatar">
@@ -370,25 +371,38 @@ export default function StudentsDirectoryView({
             </div>
           </form>
       </div>
-    );
-  }
+  ) : null;
 
   /* ===== DEDICATED STUDENT DETAIL & EDIT PAGE (Golden Gate macOS) ===== */
-  if (showEditStudentModal && editingStudent) {
-    const hasFace = Boolean(editingStudent.photo && editingStudent.photo !== 'no');
+  const activeDetailStudent = editingStudent || (isDesktopSplit && !showAddModal && filteredStudents.length > 0 ? filteredStudents[0] : null);
+  const detailContent = activeDetailStudent ? (() => {
+    const hasFace = Boolean(activeDetailStudent.photo && activeDetailStudent.photo !== 'no');
+    const isSyncedEditing = Boolean(editingStudent && editingStudent.id === activeDetailStudent.id);
+    const targetStudent = isSyncedEditing ? editingStudent : {
+      ...activeDetailStudent,
+      course: activeDetailStudent.course || 'B.Tech',
+      year: activeDetailStudent.year || '2026',
+      semester: activeDetailStudent.semester || '1st',
+      gender: activeDetailStudent.gender || 'Male',
+      dob: activeDetailStudent.dob || '',
+      phone: activeDetailStudent.phone || '',
+      address: activeDetailStudent.address || '',
+      teacher: activeDetailStudent.teacher || '',
+      password: '',
+    };
 
     return (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
           {/* Hero Student Card */}
           <div className="golden-os-inset-card" style={{ padding: '14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: '1 1 200px' }}>
-              <UserAvatar user={editingStudent} name={editingStudent.name} fallback="ST" size={48} style={{ fontSize: '1rem' }} />
+              <UserAvatar user={targetStudent} name={targetStudent.name} fallback="ST" size={48} style={{ fontSize: '1rem' }} />
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ margin: 0, fontSize: '1.12rem', fontWeight: 800, color: '#2b2112', overflowWrap: 'anywhere' }}>
-                  {editingStudent.name}
+                  {targetStudent.name}
                 </h3>
                 <div style={{ fontSize: '0.78rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px' }}>
-                  Roll {editingStudent.roll} · {editingStudent.dep} · ID #{editingStudent.id}
+                  Roll {targetStudent.roll} · {targetStudent.dep} · ID #{targetStudent.id}
                 </div>
               </div>
             </div>
@@ -397,7 +411,7 @@ export default function StudentsDirectoryView({
               <button
                 type="button"
                 onClick={() => {
-                  setCaptureStudent(editingStudent);
+                  setCaptureStudent(targetStudent);
                   setShowWebcamModal(true);
                 }}
                 className="golden-os-primary-action"
@@ -408,8 +422,8 @@ export default function StudentsDirectoryView({
               </button>
               <button
                 type="button"
-                onClick={() => handleDeleteStudentClick(editingStudent.id)}
-                disabled={deletingStudentId === editingStudent.id}
+                onClick={() => handleDeleteStudentClick(targetStudent.id)}
+                disabled={deletingStudentId === targetStudent.id}
                 style={{
                   padding: '9px 12px',
                   borderRadius: '10px',
@@ -418,14 +432,14 @@ export default function StudentsDirectoryView({
                   border: '1px solid #fecaca',
                   fontSize: '0.8rem',
                   fontWeight: 700,
-                  cursor: deletingStudentId === editingStudent.id ? 'not-allowed' : 'pointer',
+                  cursor: deletingStudentId === targetStudent.id ? 'not-allowed' : 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
                 }}
               >
                 <Trash2 size={14} />
-                <span>{deletingStudentId === editingStudent.id ? 'Deleting...' : 'Delete'}</span>
+                <span>{deletingStudentId === targetStudent.id ? 'Deleting...' : 'Delete'}</span>
               </button>
             </div>
           </div>
@@ -753,10 +767,15 @@ export default function StudentsDirectoryView({
           </form>
       </div>
     );
+  })() : null;
+
+  if (!isDesktopSplit) {
+    if (registerFormContent) return registerFormContent;
+    if (showEditStudentModal && editingStudent && detailContent) return detailContent;
   }
 
   /* ===== MAIN GOLDEN GATE STUDENT DIRECTORY VIEW ===== */
-  return (
+  const listContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       {/* Filters & Register Action */}
       <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -824,11 +843,12 @@ export default function StudentsDirectoryView({
       ) : (
         <div className="golden-os-list-shell">
           {filteredStudents.map(student => {
+            const isSelected = isDesktopSplit && !showAddModal && activeDetailStudent?.id === student.id;
             return (
               <button
                 key={student.id}
                 type="button"
-                className="golden-os-list-row"
+                className={`golden-os-list-row ${isSelected ? 'is-selected' : ''}`}
                 onClick={() => handleOpenStudentDetail(student)}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -851,4 +871,23 @@ export default function StudentsDirectoryView({
       )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">{listContent}</div>
+        <div className="desktop-split-right">
+          {registerFormContent || detailContent || (
+            <div className="golden-os-inset-card" style={{ padding: '40px 20px', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
+              <BookOpen size={28} style={{ color: '#9c8b6e' }} />
+              <span style={{ fontWeight: 700, color: '#2b2112', fontSize: '0.92rem' }}>Select a student</span>
+              <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>Click any student on the left to view or edit details, or click Register Student.</span>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listContent;
 }

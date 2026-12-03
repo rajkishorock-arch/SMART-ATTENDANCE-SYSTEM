@@ -6,6 +6,7 @@ import {
   LogIn, LogOut, ChevronRight
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -73,6 +74,7 @@ export default function StaffPayrollView({
   const [localRouteView, setLocalRouteView] = useState(null);
   const routeView = propSetRouteView !== undefined ? propRouteView : localRouteView;
   const setRouteView = propSetRouteView !== undefined ? propSetRouteView : setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [activeSubTab, setActiveSubTab] = useState('payroll'); // 'payroll' or 'attendance'
   const [payrollRecords, setPayrollRecords] = useState([]);
@@ -239,8 +241,9 @@ export default function StaffPayrollView({
   };
 
   // ── SUBPAGE 1: GENERATE MONTHLY PAYROLL ────────────────────────────────────
+  let generateViewContent = null;
   if (routeView?.mode === 'generate') {
-    return (
+    generateViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {errorMsg && (
               <div className="feedback-banner error" role="alert">
@@ -294,15 +297,20 @@ export default function StaffPayrollView({
   }
 
   // ── SUBPAGE 2: STAFF PAYROLL RECORD DETAIL ─────────────────────────────────
-  if (routeView?.mode === 'record') {
-    const rec =
-      payrollRecords.find(r => String(r.id) === String(routeView.id)) ||
-      routeView.item ||
-      (isSandbox ? DEMO_PAYROLL.find(r => String(r.id) === String(routeView.id)) : null) ||
-      null;
+  const isExplicitRecord = routeView?.mode === 'record';
+  const resolvedPayrollRecord = isExplicitRecord
+    ? (payrollRecords.find(r => String(r.id) === String(routeView.id)) ||
+        routeView.item ||
+        (isSandbox ? DEMO_PAYROLL.find(r => String(r.id) === String(routeView.id)) : null) ||
+        null)
+    : (isDesktopSplit && !generateViewContent && routeView?.mode !== 'punch' && activeSubTab === 'payroll' && payrollRecords.length > 0 ? payrollRecords[0] : null);
+
+  let recordDetailContent = null;
+  if (isExplicitRecord || resolvedPayrollRecord) {
+    const rec = resolvedPayrollRecord;
 
     if (!rec) {
-      return (
+      recordDetailContent = (
         <div className="golden-os-page-bottom-safe">
           <div className="golden-os-window">
             <div className="golden-os-body" style={{ textAlign: 'center', padding: '40px 20px' }}>
@@ -315,11 +323,11 @@ export default function StaffPayrollView({
           </div>
         </div>
       );
-    }
+    } else {
 
     const isApproved = rec.status === 'APPROVED';
 
-    return (
+    recordDetailContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
@@ -387,18 +395,24 @@ export default function StaffPayrollView({
             )}
       </div>
     );
+    }
   }
 
   // ── SUBPAGE 3: STAFF PUNCH DETAIL ──────────────────────────────────────────
-  if (routeView?.mode === 'punch') {
-    const log =
-      attendanceLogs.find(l => String(l.id) === String(routeView.id)) ||
-      routeView.item ||
-      (isSandbox ? DEMO_PUNCHES.find(l => String(l.id) === String(routeView.id)) : null) ||
-      null;
+  const isExplicitPunch = routeView?.mode === 'punch';
+  const resolvedPunchLog = isExplicitPunch
+    ? (attendanceLogs.find(l => String(l.id) === String(routeView.id)) ||
+        routeView.item ||
+        (isSandbox ? DEMO_PUNCHES.find(l => String(l.id) === String(routeView.id)) : null) ||
+        null)
+    : (isDesktopSplit && !generateViewContent && !recordDetailContent && activeSubTab === 'attendance' && attendanceLogs.length > 0 ? attendanceLogs[0] : null);
+
+  let punchDetailContent = null;
+  if (isExplicitPunch || resolvedPunchLog) {
+    const log = resolvedPunchLog;
 
     if (!log) {
-      return (
+      punchDetailContent = (
         <div className="golden-os-page-bottom-safe">
           <div className="golden-os-window">
             <div className="golden-os-body" style={{ textAlign: 'center', padding: '40px 20px' }}>
@@ -411,9 +425,9 @@ export default function StaffPayrollView({
           </div>
         </div>
       );
-    }
+    } else {
 
-    return (
+    punchDetailContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div className="golden-os-inset-card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div>
@@ -455,10 +469,15 @@ export default function StaffPayrollView({
             </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && (generateViewContent || recordDetailContent || punchDetailContent)) {
+    return generateViewContent || recordDetailContent || punchDetailContent;
   }
 
   // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Top Action Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -568,7 +587,7 @@ export default function StaffPayrollView({
                         setErrorMsg('');
                         setRouteView({ mode: 'record', id: String(rec.id), item: rec });
                       }}
-                      className="golden-os-list-row"
+                      className={`golden-os-list-row ${isDesktopSplit && !generateViewContent && resolvedPayrollRecord && String(resolvedPayrollRecord.id) === String(rec.id) ? 'is-selected' : ''}`}
                       style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
                     >
                       <div style={{ minWidth: 0, flex: 1 }}>
@@ -615,7 +634,7 @@ export default function StaffPayrollView({
                       playCyberSound('click');
                       setRouteView({ mode: 'punch', id: String(log.id), item: log });
                     }}
-                    className="golden-os-list-row"
+                    className={`golden-os-list-row ${isDesktopSplit && !generateViewContent && resolvedPunchLog && String(resolvedPunchLog.id) === String(log.id) ? 'is-selected' : ''}`}
                     style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
                   >
                     <div style={{ minWidth: 0, flex: 1 }}>
@@ -648,4 +667,27 @@ export default function StaffPayrollView({
           )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {generateViewContent || recordDetailContent || punchDetailContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <DollarSign size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a payroll or punch entry</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any staff record on the left to view breakdown, approve payout, or calculate monthly payroll.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

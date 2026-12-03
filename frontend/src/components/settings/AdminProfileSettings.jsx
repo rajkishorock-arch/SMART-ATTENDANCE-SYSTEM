@@ -20,6 +20,7 @@ import {
   Check,
 } from 'lucide-react';
 import { getApiBaseUrl } from '../../utils/platform';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const getInitials = (name, fallback = 'A') => {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -313,6 +314,7 @@ export default function AdminProfileSettings({
     currentUser?.institution_name ||
     (currentUser?.institution_slug ? currentUser.institution_slug.toUpperCase() : 'Main Campus');
 
+  const isDesktopSplit = useDesktopSplit();
   const tabs = [
     { id: 'info', label: 'Profile', icon: User },
     { id: 'security', label: 'Password', icon: Lock },
@@ -320,8 +322,8 @@ export default function AdminProfileSettings({
     { id: 'sessions', label: 'Session', icon: ShieldCheck },
   ];
 
-  return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box' }}>
+  const heroAndNav = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
         {/* Alerts */}
         {successMsg && (
           <div
@@ -465,6 +467,11 @@ export default function AdminProfileSettings({
         </div>
 
         {/* TAB 1: PROFILE DETAILS */}
+    </div>
+  );
+
+  const tabContentPanel = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
         {activeTab === 'info' && (
           <form onSubmit={handleSaveInfo} className="golden-os-form-section" style={{ gap: '12px' }}>
             <div className="golden-os-form-section-title">Account Identity</div>
@@ -795,6 +802,26 @@ export default function AdminProfileSettings({
             </button>
           </div>
         )}
+    </div>
+  );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view golden-os-page-bottom-safe">
+        <div className="desktop-split-left">
+          {heroAndNav}
+        </div>
+        <div className="desktop-split-right">
+          {tabContentPanel}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px', boxSizing: 'border-box' }}>
+      {heroAndNav}
+      {tabContentPanel}
     </div>
   );
 }

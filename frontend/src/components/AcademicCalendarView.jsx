@@ -16,6 +16,7 @@ import {
 import AppleIconBadge from './common/AppleIconBadge';
 import { calendarApi, teacherApi, apiGet } from '../api/index.js';
 import { normalizeToIsoDate, isoToDmyDate } from '../utils/attendanceDateUtils';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const CALENDAR_PERIOD_SLOTS = [
   'Period 1 (09:00 - 10:00 AM)',
@@ -119,6 +120,8 @@ export default function AcademicCalendarView({
   const [localRoute, setLocalRoute] = useState(null);
   const activeRoute = routeView !== undefined && setRouteView ? routeView : localRoute;
   const activeMode = activeRoute?.mode || null;
+  const isDesktopSplit = useDesktopSplit();
+  const desktopRouteMode = activeMode || (isDesktopSplit ? 'schedule' : null);
   const navigateRoute = useCallback(
     (next) => {
       if (playCyberSound) playCyberSound('click');
@@ -732,45 +735,44 @@ export default function AcademicCalendarView({
   };
 
   // ── 1. CLEAN 4-ITEM LANDING VIEW (#/calendar) ────────────────────────────────
-  if (!activeRoute) {
-    const landingItems = [
-      {
-        id: 'schedule',
-        title: 'Institutional Schedule',
-        subtitle: 'Holidays, exams, notices & lectures',
-        Icon: Calendar,
-        tone: 'orange',
-      },
-      {
-        id: 'analytics',
-        title: 'Attendance Protection Analytics',
-        subtitle: 'Exempt sessions & safe attendance rate',
-        Icon: ShieldCheck,
-        tone: 'green',
-      },
-      ...(isStaff
-        ? [
-            {
-              id: 'cancel',
-              title: 'Cancel Class Session',
-              subtitle: 'Mark cancelled & protect student attendance',
-              Icon: CalendarX,
-              tone: 'red',
-            },
-            {
-              id: 'substitute',
-              title: 'Substitute Faculty Delegation',
-              subtitle: 'Reassign class teacher & notify students',
-              Icon: UserCheck,
-              tone: 'blue',
-            },
-          ]
-        : []),
-    ];
+  const landingItems = [
+    {
+      id: 'schedule',
+      title: 'Institutional Schedule',
+      subtitle: 'Holidays, exams, notices & lectures',
+      Icon: Calendar,
+      tone: 'orange',
+    },
+    {
+      id: 'analytics',
+      title: 'Attendance Protection Analytics',
+      subtitle: 'Exempt sessions & safe attendance rate',
+      Icon: ShieldCheck,
+      tone: 'green',
+    },
+    ...(isStaff
+      ? [
+          {
+            id: 'cancel',
+            title: 'Cancel Class Session',
+            subtitle: 'Mark cancelled & protect student attendance',
+            Icon: CalendarX,
+            tone: 'red',
+          },
+          {
+            id: 'substitute',
+            title: 'Substitute Faculty Delegation',
+            subtitle: 'Reassign class teacher & notify students',
+            Icon: UserCheck,
+            tone: 'blue',
+          },
+        ]
+      : []),
+  ];
 
-    return (
-      <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {renderToastBanner()}
+  const landingViewContent = (
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {!isDesktopSplit && renderToastBanner()}
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
           <button
@@ -797,11 +799,12 @@ export default function AcademicCalendarView({
         <div className="golden-os-list-shell">
           {landingItems.map((item) => {
             const RowIcon = item.Icon;
+            const isRowActive = isDesktopSplit && desktopRouteMode === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
-                className="golden-os-list-row"
+                className={`golden-os-list-row ${isRowActive ? 'is-selected' : ''}`}
                 onClick={() => navigateRoute({ mode: item.id })}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -841,15 +844,18 @@ export default function AcademicCalendarView({
         </div>
       </div>
     );
+
+  if (!isDesktopSplit && !activeRoute) {
+    return landingViewContent;
   }
 
   // ── 2. DEDICATED WINDOW SHELL FOR ALL SUB-PAGES ──────────────────────────────
-  return (
+  const subpageContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-      {renderToastBanner()}
+      {!isDesktopSplit && renderToastBanner()}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          {activeRoute.mode === 'schedule' && (
+          {desktopRouteMode === 'schedule' && (
             <>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <div style={{ position: 'relative', flex: '1 1 220px' }}>
@@ -913,7 +919,7 @@ export default function AcademicCalendarView({
             </>
           )}
 
-          {activeRoute.mode === 'detail' && (
+          {desktopRouteMode === 'detail' && (
             <>
               {!resolvedDetailEvent ? (
                 <div className="golden-os-inset-card" style={{ padding: '28px 16px', textAlign: 'center' }}>
@@ -1012,7 +1018,7 @@ export default function AcademicCalendarView({
             </>
           )}
 
-          {activeRoute.mode === 'analytics' && (
+          {desktopRouteMode === 'analytics' && (
             <>
               <div className="golden-os-form-section">
                 <div className="golden-os-form-section-title">Scope Filters</div>
@@ -1116,7 +1122,7 @@ export default function AcademicCalendarView({
             </>
           )}
 
-          {activeRoute.mode === 'cancel' && (
+          {desktopRouteMode === 'cancel' && (
             <>
               <form onSubmit={handleCancelClassSubmit} className="golden-os-form-section">
                 <div className="golden-os-form-section-title">Mark Lecture Cancelled & Safeguard Attendance</div>
@@ -1198,7 +1204,7 @@ export default function AcademicCalendarView({
             </>
           )}
 
-          {activeRoute.mode === 'substitute' && (
+          {desktopRouteMode === 'substitute' && (
             <>
               <form onSubmit={handleSubstituteSubmit} className="golden-os-form-section">
                 <div className="golden-os-form-section-title">Assign Substitute Teacher</div>
@@ -1282,7 +1288,7 @@ export default function AcademicCalendarView({
             </>
           )}
 
-          {activeRoute.mode === 'new' && (
+          {desktopRouteMode === 'new' && (
             <form onSubmit={handleCreateEventSubmit} className="golden-os-form-section">
               <div className="golden-os-form-section-title">New Institutional Calendar Entry</div>
               <div className="golden-os-fields-2">
@@ -1407,4 +1413,18 @@ export default function AcademicCalendarView({
       </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {renderToastBanner()}
+        <div className="desktop-split-view">
+          <div className="desktop-split-left">{landingViewContent}</div>
+          <div className="desktop-split-right">{subpageContent}</div>
+        </div>
+      </div>
+    );
+  }
+
+  return subpageContent;
 }

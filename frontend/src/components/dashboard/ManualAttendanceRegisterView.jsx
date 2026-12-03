@@ -9,6 +9,7 @@ import {
   Check,
   Users
 } from 'lucide-react';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const isDateSunday = (dateStr) => {
   if (!dateStr) return new Date().getDay() === 0;
@@ -113,9 +114,10 @@ export default function ManualAttendanceRegisterView({
   const activeDate = manualDate || todayStr;
   const isSundayDate = isDateSunday(activeDate);
   const sundayBlocked = isSundayDate && !allowSundayAttendance;
+  const isDesktopSplit = useDesktopSplit();
 
-  return (
-    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
+  const controlsSection = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {isSundayDate && (
             <div
               style={{
@@ -334,6 +336,11 @@ export default function ManualAttendanceRegisterView({
           </div>
 
           {/* Clean Golden Glass Student List (Zero Bulky Cards) */}
+    </div>
+  );
+
+  const registerListSection = (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           <div className="golden-os-list-shell">
             {classStudents.length === 0 ? (
               <div style={{ padding: '36px 20px', textAlign: 'center', color: '#696358' }}>
@@ -489,6 +496,26 @@ export default function ManualAttendanceRegisterView({
               <span>{isSubmittingManual ? 'Submitting...' : 'Submit Register'}</span>
             </button>
           </div>
+    </div>
+  );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view golden-os-page-bottom-safe">
+        <div className="desktop-split-left">
+          {controlsSection}
+        </div>
+        <div className="desktop-split-right">
+          {registerListSection}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
+      {controlsSection}
+      {registerListSection}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Trash2, Plus, Search, ChevronRight, AlertCircle, CheckCircle2, BookOpen, Calendar, UserPlus } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import { WEEKDAYS_7 } from '../../utils/scheduleUtils';
 import WeeklyTimetableGrid from '../WeeklyTimetableGrid';
 import UserAvatar from '../common/UserAvatar';
@@ -220,12 +221,15 @@ export default function TeachersDirectoryView({
     return null;
   }
 
+  const isDesktopSplit = useDesktopSplit();
   const isDetailMode = teacherView === 'detail' && Boolean(editingTeacher);
   const showTeacherFormPage = teacherView === 'register' || isDetailMode;
   const isInDedicatedSubPage =
-    (timetableSubTab === 'directory' && showTeacherFormPage) ||
-    (timetableSubTab === 'subjects' && subjectView !== 'list') ||
-    (timetableSubTab === 'planner' && showScheduleForm);
+    !isDesktopSplit && (
+      (timetableSubTab === 'directory' && showTeacherFormPage) ||
+      (timetableSubTab === 'subjects' && subjectView !== 'list') ||
+      (timetableSubTab === 'planner' && showScheduleForm)
+    );
 
   return (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
@@ -258,8 +262,8 @@ export default function TeachersDirectoryView({
       )}
 
       {/* ==================== 1. TEACHERS DIRECTORY / REGISTER / DETAIL ==================== */}
-      {timetableSubTab === 'directory' && (
-        !showTeacherFormPage ? (
+      {timetableSubTab === 'directory' && (() => {
+        const teacherListPanel = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
@@ -322,7 +326,7 @@ export default function TeachersDirectoryView({
                     <button
                       key={t.id}
                       type="button"
-                      className="golden-os-list-row"
+                      className={`golden-os-list-row ${isDesktopSplit && isDetailMode && String(editingTeacher?.id) === String(t.id) ? 'is-selected' : ''}`}
                       onClick={() => openTeacherDetail(t)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -358,7 +362,9 @@ export default function TeachersDirectoryView({
               </div>
             )}
           </div>
-        ) : (
+        );
+
+        const teacherRightPanel = showTeacherFormPage ? (
           /* Dedicated Register or Edit Teacher Page */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
@@ -798,12 +804,34 @@ export default function TeachersDirectoryView({
                 </div>
               </form>
           </div>
-        )
-      )}
+        ) : null;
+
+        if (isDesktopSplit) {
+          return (
+            <div className="desktop-split-view">
+              <div className="desktop-split-left">{teacherListPanel}</div>
+              <div className="desktop-split-right">
+                {teacherRightPanel || (
+                  <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                    <UserPlus size={30} style={{ color: '#9c8b6e' }} />
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a teacher or register new faculty</div>
+                    <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                      Click any faculty member on the left to edit profile, map subjects, or review credentials.
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        return showTeacherFormPage ? teacherRightPanel : teacherListPanel;
+      })()}
 
       {/* ==================== 2. SUBJECTS DIRECTORY / REGISTER / DETAIL ==================== */}
-      {timetableSubTab === 'subjects' && (
-        subjectView === 'list' ? (
+      {timetableSubTab === 'subjects' && (() => {
+        const activeSubjectForDetail = selectedSubjectDetail || (isDesktopSplit && subjectView !== 'register' && visibleSubjects.length > 0 ? visibleSubjects[0] : null);
+        const subjectListPanel = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
             <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
@@ -893,7 +921,7 @@ export default function TeachersDirectoryView({
                     <button
                       key={subject.id}
                       type="button"
-                      className="golden-os-list-row"
+                      className={`golden-os-list-row ${isDesktopSplit && subjectView !== 'register' && activeSubjectForDetail && String(activeSubjectForDetail.id) === String(subject.id) ? 'is-selected' : ''}`}
                       onClick={() => openSubjectDetail(subject)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -916,7 +944,9 @@ export default function TeachersDirectoryView({
               </div>
             )}
           </div>
-        ) : subjectView === 'register' ? (
+        );
+
+        const subjectRightPanel = subjectView === 'register' ? (
           /* Dedicated Register Subject Page */
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
@@ -1039,19 +1069,19 @@ export default function TeachersDirectoryView({
           </div>
         ) : (
           /* Dedicated Subject Detail Page */
-          selectedSubjectDetail && (() => {
-            const subTeacher = teachers.find(t => t.id === selectedSubjectDetail.teacher_id);
-            const subSchedules = schedules.filter(sch => sch.subject_id === selectedSubjectDetail.id);
+          activeSubjectForDetail && (() => {
+            const subTeacher = teachers.find(t => t.id === activeSubjectForDetail.teacher_id);
+            const subSchedules = schedules.filter(sch => sch.subject_id === activeSubjectForDetail.id);
             return (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
                   <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                       <div className="golden-os-avatar" style={{ fontFamily: 'monospace' }}>
-                        {String(selectedSubjectDetail.code || 'SUB').slice(0, 4).toUpperCase()}
+                        {String(activeSubjectForDetail.code || 'SUB').slice(0, 4).toUpperCase()}
                       </div>
                       <div style={{ minWidth: 0 }}>
                         <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#2b2112' }}>
-                          {selectedSubjectDetail.name}
+                          {activeSubjectForDetail.name}
                         </h3>
                         <div style={{ fontSize: '0.78rem', color: '#6b5b3e', fontWeight: 600 }}>
                           Code {selectedSubjectDetail.code} · {selectedSubjectDetail.department}
@@ -1133,19 +1163,19 @@ export default function TeachersDirectoryView({
                     <div className="golden-os-form-section-title">Subject Overview</div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
                       <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Subject Code</span>
-                      <span style={{ color: '#25231f', fontWeight: 700, fontFamily: 'monospace' }}>{selectedSubjectDetail.code}</span>
+                      <span style={{ color: '#25231f', fontWeight: 700, fontFamily: 'monospace' }}>{activeSubjectForDetail.code}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
                       <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Branch / Department</span>
-                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.department}</span>
+                      <span style={{ color: '#25231f', fontWeight: 700 }}>{activeSubjectForDetail.department}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.86rem' }}>
                       <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Semester</span>
-                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.semester ? `Sem ${selectedSubjectDetail.semester}` : 'All Semesters'}</span>
+                      <span style={{ color: '#25231f', fontWeight: 700 }}>{activeSubjectForDetail.semester ? `Sem ${activeSubjectForDetail.semester}` : 'All Semesters'}</span>
                     </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.86rem' }}>
                       <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Assigned Faculty</span>
-                      <span style={{ color: '#25231f', fontWeight: 700 }}>{selectedSubjectDetail.teacher_name || subTeacher?.name || 'Not Assigned'}</span>
+                      <span style={{ color: '#25231f', fontWeight: 700 }}>{activeSubjectForDetail.teacher_name || subTeacher?.name || 'Not Assigned'}</span>
                     </div>
                   </div>
 
@@ -1167,8 +1197,29 @@ export default function TeachersDirectoryView({
               </div>
             );
           })()
-        )
-      )}
+        );
+
+        if (isDesktopSplit) {
+          return (
+            <div className="desktop-split-view">
+              <div className="desktop-split-left">{subjectListPanel}</div>
+              <div className="desktop-split-right">
+                {subjectRightPanel || (
+                  <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                    <BookOpen size={30} style={{ color: '#9c8b6e' }} />
+                    <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a subject</div>
+                    <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                      Click any course on the left to inspect its assigned faculty and weekly slots, or register a new subject.
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        }
+
+        return subjectView === 'list' ? subjectListPanel : subjectRightPanel;
+      })()}
 
       {/* ==================== 3. WEEKLY TIMETABLE & SCHEDULE PLANNER ==================== */}
       {timetableSubTab === 'planner' && (

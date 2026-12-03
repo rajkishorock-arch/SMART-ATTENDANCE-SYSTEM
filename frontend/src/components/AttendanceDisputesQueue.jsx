@@ -18,6 +18,7 @@ import {
 import { getApiBaseUrl } from '../utils/platform';
 import { generateDisputePdf } from '../utils/disputePdfGenerator';
 import { disputeApi } from '../api/disputeApi';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -71,6 +72,7 @@ export default function AttendanceDisputesQueue({
   const hasLoaded = disputesData !== null ? hasLoadedData : localHasLoaded;
   const activeRoute = setRouteView ? routeView : localRouteView;
   const setActiveRoute = setRouteView || setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -265,15 +267,20 @@ export default function AttendanceDisputesQueue({
   }, [disputes, statusFilter, searchQuery]);
 
   /* ===== DEDICATED DISPUTE DETAIL & CONTROL PAGE ===== */
-  if (activeRoute?.mode === 'detail') {
-    const d =
-      matchedInQueue ||
-      (String(fetchedDetailDispute?.id) === String(activeRoute.id) ? fetchedDetailDispute : null) ||
-      activeRoute.item ||
-      null;
+  const isExplicitDetail = activeRoute?.mode === 'detail';
+  const activeDisputeForDetail = isExplicitDetail
+    ? (matchedInQueue ||
+        (String(fetchedDetailDispute?.id) === String(activeRoute.id) ? fetchedDetailDispute : null) ||
+        activeRoute.item ||
+        null)
+    : (isDesktopSplit && filteredDisputes.length > 0 ? filteredDisputes[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitDetail || activeDisputeForDetail) {
+    const d = activeDisputeForDetail;
 
     if (!d) {
-      return (
+      detailViewContent = (
         <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
           <div className="golden-os-window" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
             <Clock size={26} style={{ color: '#8c7a5b' }} />
@@ -284,12 +291,11 @@ export default function AttendanceDisputesQueue({
           </div>
         </div>
       );
-    }
-
+    } else {
     const badge = getStatusBadge(d.status);
     const isOpen = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION'].includes(d.status);
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {actionSuccessMsg && (
             <div role="status" className="feedback-banner is-success">
@@ -603,10 +609,15 @@ export default function AttendanceDisputesQueue({
           </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN GOLDEN GATE DISPUTES QUEUE (1-Line Scannable Rows, Instant Filter) ===== */
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Search + Compact Refresh */}
         <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -696,7 +707,7 @@ export default function AttendanceDisputesQueue({
                 <button
                   key={d.id}
                   type="button"
-                  className="golden-os-list-row"
+                  className={`golden-os-list-row ${isDesktopSplit && activeDisputeForDetail && String(activeDisputeForDetail.id) === String(d.id) ? 'is-selected' : ''}`}
                   onClick={() => openDetailPage(d)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -746,4 +757,27 @@ export default function AttendanceDisputesQueue({
         )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <HelpCircle size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a dispute</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any attendance correction request on the left to inspect proof, post remarks, and approve or reject.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

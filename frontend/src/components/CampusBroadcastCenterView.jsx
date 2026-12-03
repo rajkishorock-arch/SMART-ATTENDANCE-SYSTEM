@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import notificationApi from '../api/notificationApi';
 import { generateNoticePdf } from '../utils/noticePdfGenerator';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const CATEGORY_OPTIONS = [
   { id: 'NOTICE', label: 'General Notice' },
@@ -91,6 +92,7 @@ export default function CampusBroadcastCenterView({
   const hasLoaded = broadcastsData !== null ? hasLoadedData : localHasLoaded;
   const activeRoute = setRouteView ? routeView : localRouteView;
   const setActiveRoute = setRouteView || setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -326,9 +328,10 @@ export default function CampusBroadcastCenterView({
   }, [broadcasts, selectedCategoryFilter, searchQuery]);
 
   /* ===== DEDICATED CREATE / EDIT NOTICE PAGE ===== */
+  let createEditViewContent = null;
   if (activeRoute && (activeRoute.mode === 'create' || activeRoute.mode === 'edit')) {
     const isEdit = activeRoute.mode === 'edit';
-    return (
+    createEditViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {formError && (
             <div role="alert" className="feedback-banner is-error">
@@ -489,14 +492,17 @@ export default function CampusBroadcastCenterView({
   }
 
   /* ===== DEDICATED NOTICE DETAIL PAGE ===== */
-  if (activeRoute && activeRoute.mode === 'detail') {
-    const selectedNotice =
-      broadcasts.find(n => String(n.id) === String(activeRoute.id)) ||
-      activeRoute.item ||
-      null;
+  const isExplicitDetail = Boolean(activeRoute && activeRoute.mode === 'detail');
+  const selectedNoticeForDetail = isExplicitDetail
+    ? (broadcasts.find(n => String(n.id) === String(activeRoute.id)) || activeRoute.item || null)
+    : (isDesktopSplit && !createEditViewContent && filteredBroadcasts.length > 0 ? filteredBroadcasts[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitDetail || selectedNoticeForDetail) {
+    const selectedNotice = selectedNoticeForDetail;
 
     if (!selectedNotice) {
-      return (
+      detailViewContent = (
         <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
           <div className="golden-os-window" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
             <FileText size={32} style={{ color: '#9c8b6e' }} />
@@ -507,8 +513,7 @@ export default function CampusBroadcastCenterView({
           </div>
         </div>
       );
-    }
-
+    } else {
     const badge = getCategoryBadge(selectedNotice.category);
     const roles = Array.isArray(selectedNotice.target_roles) && selectedNotice.target_roles.length > 0
       ? selectedNotice.target_roles
@@ -517,7 +522,7 @@ export default function CampusBroadcastCenterView({
       ? new Date(selectedNotice.created_at).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
       : 'Recent';
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {detailError && (
             <div role="alert" className="feedback-banner is-error">
@@ -701,10 +706,18 @@ export default function CampusBroadcastCenterView({
         </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && createEditViewContent) {
+    return createEditViewContent;
+  }
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN GOLDEN GATE NOTICE DIRECTORY (Compact 1-Line Rows, Form Hidden) ===== */
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {error && (
           <div role="alert" className="feedback-banner is-error">
@@ -830,7 +843,7 @@ export default function CampusBroadcastCenterView({
                 <button
                   key={notice.id}
                   type="button"
-                  className="golden-os-list-row"
+                  className={`golden-os-list-row ${isDesktopSplit && !createEditViewContent && selectedNoticeForDetail && String(selectedNoticeForDetail.id) === String(notice.id) ? 'is-selected' : ''}`}
                   onClick={() => openDetailPage(notice)}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -884,4 +897,27 @@ export default function CampusBroadcastCenterView({
         )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {createEditViewContent || detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <Megaphone size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a notice</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Choose a campus notice from the left list to preview it, download its PDF, or compose a new broadcast.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

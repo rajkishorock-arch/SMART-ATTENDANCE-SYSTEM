@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import { getInitials, isoToDmyDate } from '../../utils/attendanceDateUtils';
 
 const FILTER_TABS = [
@@ -176,13 +177,22 @@ export default function AttendanceReportsView({
   }, [students, attendanceFilterPill, searchQuery]);
 
   const selectedDetailStudent = useMemo(() => {
-    if (activeRoute?.mode !== 'detail') return null;
-    return (
-      activeRoute.item ||
-      students.find((s) => String(s.id) === String(activeRoute.id)) ||
-      null
-    );
+    if (activeRoute?.mode === 'detail') {
+      return (
+        activeRoute.item ||
+        students.find((s) => String(s.id) === String(activeRoute.id)) ||
+        null
+      );
+    }
+    return null;
   }, [activeRoute, students]);
+
+  const isDesktopSplit = useDesktopSplit();
+  const desktopDetailStudent =
+    selectedDetailStudent ||
+    (isDesktopSplit && activeRoute?.mode !== 'controls' && displayedStudents.length > 0
+      ? displayedStudents[0]
+      : null);
 
   const peakDayLabel = useMemo(() => {
     if (!stats?.weekly_trends?.length) return 'N/A';
@@ -326,10 +336,10 @@ export default function AttendanceReportsView({
   );
 
   // ── 1. CLEAN MAIN REPORTS LANDING VIEW (#/reports) ───────────────────────────
-  if (!activeRoute) {
-    return (
+  const listViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-        {renderToast()}
+        {!isDesktopSplit && renderToast()}
+        {!isDesktopSplit && renderPrintOnlyBlock()}
 
         {/* Minimal Search & Controls Header Bar */}
         <div className="hide-on-print" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -402,11 +412,12 @@ export default function AttendanceReportsView({
           <div className="golden-os-list-shell hide-on-print">
             {displayedStudents.map((student) => {
               const isLow = Boolean(student.low_attendance || Number(student.percentage) < 75);
+              const isRowSelected = isDesktopSplit && activeRoute?.mode !== 'controls' && desktopDetailStudent && String(desktopDetailStudent.id) === String(student.id);
               return (
                 <button
                   key={student.id}
                   type="button"
-                  className="golden-os-list-row"
+                  className={`golden-os-list-row ${isRowSelected ? 'is-selected' : ''}`}
                   onClick={() => navigateRoute({ mode: 'detail', id: student.id, item: student })}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -454,14 +465,18 @@ export default function AttendanceReportsView({
             })}
           </div>
         )}
-        {renderPrintOnlyBlock()}
+        {!isDesktopSplit && renderPrintOnlyBlock()}
       </div>
-    );
+  );
+
+  if (!isDesktopSplit && !activeRoute) {
+    return listViewContent;
   }
 
   // ── 2. DEDICATED CONTROLS, ANALYTICS & EXPORTS PAGE (#/reports/controls) ─────
-  if (activeRoute.mode === 'controls') {
-    return (
+  let controlsViewContent = null;
+  if (activeRoute?.mode === 'controls') {
+    controlsViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {renderToast()}
         {renderPrintOnlyBlock()}
@@ -625,21 +640,22 @@ export default function AttendanceReportsView({
   }
 
   // ── 3. DEDICATED STUDENT REPORT DETAIL PAGE (#/reports/<studentId>) ─────────
+  const activeReportStudent = isDesktopSplit ? desktopDetailStudent : selectedDetailStudent;
   const isDetailLow = Boolean(
-    selectedDetailStudent &&
-      (selectedDetailStudent.low_attendance || Number(selectedDetailStudent.percentage) < 75)
+    activeReportStudent &&
+      (activeReportStudent.low_attendance || Number(activeReportStudent.percentage) < 75)
   );
 
-  return (
+  const detailViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-      {renderToast()}
-      {renderPrintOnlyBlock()}
+      {!isDesktopSplit && renderToast()}
+      {!isDesktopSplit && renderPrintOnlyBlock()}
 
       <div className="hide-on-print" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          {!selectedDetailStudent ? (
+          {!activeReportStudent ? (
             <div className="golden-os-inset-card" style={{ padding: '28px 16px', textAlign: 'center', gap: '8px' }}>
-              <div style={{ fontWeight: 700, color: '#2b2112' }}>Student report record not found</div>
-              <button type="button" style={secondaryBtnStyle} onClick={handleBack}>Done</button>
+              <div style={{ fontWeight: 700, color: '#2b2112' }}>Select a student report</div>
+              {!isDesktopSplit && <button type="button" style={secondaryBtnStyle} onClick={handleBack}>Done</button>}
             </div>
           ) : (
             <>
@@ -648,25 +664,25 @@ export default function AttendanceReportsView({
                   className="golden-os-app-icon"
                   style={isDetailLow ? { background: '#fef2f2', color: '#b91c1c', borderColor: '#fecaca' } : undefined}
                 >
-                  {getInitials(selectedDetailStudent.name)}
+                  {getInitials(activeReportStudent.name)}
                 </div>
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#25231f' }}>
-                    {selectedDetailStudent.name}
+                    {activeReportStudent.name}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: '#6b5b3e', fontWeight: 600 }}>
-                    Roll #{selectedDetailStudent.roll || '—'} · {selectedDetailStudent.dep || 'Unassigned'}
+                    Roll #{activeReportStudent.roll || '—'} · {activeReportStudent.dep || 'Unassigned'}
                   </div>
                 </div>
               </div>
 
               <div className="golden-os-kpi-strip">
                 <div className="golden-os-kpi-tile is-compact">
-                  <div className="golden-os-kpi-value">{selectedDetailStudent.present_days}</div>
+                  <div className="golden-os-kpi-value">{activeReportStudent.present_days}</div>
                   <div className="golden-os-kpi-label">Attended</div>
                 </div>
                 <div className="golden-os-kpi-tile is-compact">
-                  <div className="golden-os-kpi-value">{selectedDetailStudent.total_days}</div>
+                  <div className="golden-os-kpi-value">{activeReportStudent.total_days}</div>
                   <div className="golden-os-kpi-label">Days</div>
                 </div>
                 <div className="golden-os-kpi-tile is-compact">
@@ -674,7 +690,7 @@ export default function AttendanceReportsView({
                     className="golden-os-kpi-value"
                     style={{ color: isDetailLow ? '#b91c1c' : '#047857' }}
                   >
-                    {selectedDetailStudent.percentage}%
+                    {activeReportStudent.percentage}%
                   </div>
                   <div className="golden-os-kpi-label">Rate</div>
                 </div>
@@ -682,12 +698,12 @@ export default function AttendanceReportsView({
 
               <div className="golden-os-list-shell">
                 {[
-                  { label: 'Student ID', value: `#${selectedDetailStudent.id}` },
-                  { label: 'Roll Number', value: selectedDetailStudent.roll || '—' },
-                  { label: 'Department', value: selectedDetailStudent.dep || 'Unassigned' },
+                  { label: 'Student ID', value: `#${activeReportStudent.id}` },
+                  { label: 'Roll Number', value: activeReportStudent.roll || '—' },
+                  { label: 'Department', value: activeReportStudent.dep || 'Unassigned' },
                   { label: 'Report Period', value: `${formatPeriodDate(reportStartDate)} – ${formatPeriodDate(reportEndDate)}` },
                   { label: 'Compliance Status', value: isDetailLow ? 'Below 75% Mandatory Minimum' : 'Meets 75%+ Requirement' },
-                  { label: 'Email', value: selectedDetailStudent.email || 'Not registered' },
+                  { label: 'Email', value: activeReportStudent.email || 'Not registered' },
                 ].map((row) => (
                   <div key={row.label} className="golden-os-list-row" style={{ cursor: 'default' }}>
                     <span style={{ fontSize: '0.78rem', fontWeight: 700, color: '#6b5b3e' }}>{row.label}</span>
@@ -697,9 +713,9 @@ export default function AttendanceReportsView({
               </div>
 
               <div className="golden-os-action-row">
-                {selectedDetailStudent.email && (
+                {activeReportStudent.email && (
                   <a
-                    href={`mailto:${selectedDetailStudent.email}?subject=Attendance%20Report%20Notice%20-%20${encodeURIComponent(selectedDetailStudent.name)}&body=Dear%20${encodeURIComponent(selectedDetailStudent.name)},%0A%0AYour%20attendance%20rate%20for%20${encodeURIComponent(selectedDetailStudent.dep || 'your branch')}%20is%20currently%20${selectedDetailStudent.percentage}%25%20(${selectedDetailStudent.present_days}/${selectedDetailStudent.total_days}%20days).`}
+                    href={`mailto:${activeReportStudent.email}?subject=Attendance%20Report%20Notice%20-%20${encodeURIComponent(activeReportStudent.name)}&body=Dear%20${encodeURIComponent(activeReportStudent.name)},%0A%0AYour%20attendance%20rate%20for%20${encodeURIComponent(activeReportStudent.dep || 'your branch')}%20is%20currently%20${activeReportStudent.percentage}%25%20(${activeReportStudent.present_days}/${activeReportStudent.total_days}%20days).`}
                     className={isDetailLow ? 'golden-apple-btn-soft-danger' : 'golden-os-feedback-filter-btn'}
                     style={{
                       ...secondaryBtnStyle,
@@ -749,4 +765,23 @@ export default function AttendanceReportsView({
       </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <>
+        {renderToast()}
+        {renderPrintOnlyBlock()}
+        <div className="desktop-split-view hide-on-print">
+          <div className="desktop-split-left">
+            {listViewContent}
+          </div>
+          <div className="desktop-split-right">
+            {controlsViewContent || detailViewContent}
+          </div>
+        </div>
+      </>
+    );
+  }
+
+  return controlsViewContent || detailViewContent;
 }

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { generateLeavePdf } from '../../utils/leavePdfGenerator';
 import { leaveApi } from '../../api/leaveApi.js';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 
 const getInitials = (name) => {
   const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
@@ -63,6 +64,7 @@ export default function LeaveManagementSettings({
   const [localRouteView, setLocalRouteView] = useState(null);
   const activeRoute = setRouteView ? routeView : localRouteView;
   const setActiveRoute = setRouteView || setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
 
   const [leaveTabFilter, setLeaveTabFilter] = useState('all');
   const [reviewingId, setReviewingId] = useState(null);
@@ -117,25 +119,37 @@ export default function LeaveManagementSettings({
   };
 
   /* ===== DEDICATED LEAVE REQUEST DETAIL PAGE ===== */
-  if (activeRoute?.mode === 'detail') {
-    const selectedLeave =
-      adminLeaveRequests.find(r => String(r.id) === String(activeRoute.id)) ||
-      activeRoute.item;
+  const filteredLeaves = adminLeaveRequests.filter(req => {
+    const st = (req.status || '').toLowerCase();
+    if (leaveTabFilter === 'pending') return st === 'pending';
+    if (leaveTabFilter === 'approved') return st === 'approved';
+    if (leaveTabFilter === 'rejected') return st === 'rejected';
+    return true;
+  });
+
+  const isExplicitLeaveDetail = activeRoute?.mode === 'detail';
+  const selectedLeaveForDetail = isExplicitLeaveDetail
+    ? (adminLeaveRequests.find(r => String(r.id) === String(activeRoute.id)) || activeRoute.item)
+    : (isDesktopSplit && filteredLeaves.length > 0 ? filteredLeaves[0] : null);
+
+  let detailViewContent = null;
+  if (isExplicitLeaveDetail || selectedLeaveForDetail) {
+    const selectedLeave = selectedLeaveForDetail;
 
     if (!selectedLeave) {
-      return (
+      detailViewContent = (
         <div className="golden-os-window golden-os-page-bottom-safe" style={{ padding: '24px', textAlign: 'center', color: '#6b5b3e' }}>
           Leave request record not found.
         </div>
       );
-    }
+    } else {
 
     const badge = getStatusBadge(selectedLeave.status);
     const StatusIcon = badge.Icon;
     const isPending = String(selectedLeave.status || 'pending').toLowerCase() === 'pending';
     const isSaving = reviewingId === selectedLeave.id;
 
-    return (
+    detailViewContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Student Identity Card */}
           <div className="golden-os-inset-card" style={{ padding: '16px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
@@ -292,18 +306,15 @@ export default function LeaveManagementSettings({
           </div>
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN CLEAN LEAVE LIST (No clutter above Refresh, compact scannable rows) ===== */
-  const filteredLeaves = adminLeaveRequests.filter(req => {
-    const st = (req.status || '').toLowerCase();
-    if (leaveTabFilter === 'pending') return st === 'pending';
-    if (leaveTabFilter === 'approved') return st === 'approved';
-    if (leaveTabFilter === 'rejected') return st === 'rejected';
-    return true;
-  });
-
-  return (
+  const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
       {/* Compact Top Control Bar: Single-Row KPI Filter Tiles + Refresh */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -381,7 +392,7 @@ export default function LeaveManagementSettings({
               <button
                 key={req.id}
                 type="button"
-                className="golden-os-list-row"
+                className={`golden-os-list-row ${isDesktopSplit && selectedLeaveForDetail && String(selectedLeaveForDetail.id) === String(req.id) ? 'is-selected' : ''}`}
                 onClick={() => openLeaveDetail(req)}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -417,4 +428,25 @@ export default function LeaveManagementSettings({
       )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">{listViewContent}</div>
+        <div className="desktop-split-right">
+          {detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <Calendar size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select a leave request</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any student leave application on the left to review dates, download PDF, and approve or reject.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

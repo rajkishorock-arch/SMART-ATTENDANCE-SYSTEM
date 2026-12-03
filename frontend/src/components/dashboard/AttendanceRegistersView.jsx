@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { Download, Search, BookOpen, Calendar, ChevronLeft, ChevronRight, ShieldCheck, RefreshCw, CheckCircle2, Clock, XCircle } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import {
   normalizeToIsoDate,
   formatFriendlyDateHeading,
@@ -115,12 +116,13 @@ export default function AttendanceRegistersView({
 }) {
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
+  const isDesktopSplit = useDesktopSplit();
   const [periodFilter, setPeriodFilter] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState('');
   const [statusFeedback, setStatusFeedback] = useState(null);
   const [listFeedback, setListFeedback] = useState('');
 
-  const resolvedDetailLog =
+  const explicitDetailLog =
     selectedAuditLog ||
     (routeLogId != null ? findLogByRouteId(filteredLogs, routeLogId) : null) ||
     null;
@@ -133,6 +135,10 @@ export default function AttendanceRegistersView({
       return slot === periodFilter || (targetNum < 99 && extractPeriodNumber(slot) === targetNum);
     });
   }, [filteredLogs, periodFilter]);
+
+  const resolvedDetailLog =
+    explicitDetailLog ||
+    (isDesktopSplit && visibleLogs.length > 0 ? visibleLogs[0] : null);
 
   const dateGroups = useMemo(() => {
     const groups = [];
@@ -206,6 +212,7 @@ export default function AttendanceRegistersView({
   };
 
   /* ===== DEDICATED ATTENDANCE RECORD DETAIL PAGE ===== */
+  let detailViewContent = null;
   if (resolvedDetailLog) {
     const statusLower = String(resolvedDetailLog.attendance || '').toLowerCase();
     const isPresentOrLate = statusLower === 'present' || statusLower === 'late';
@@ -220,7 +227,7 @@ export default function AttendanceRegistersView({
       ? `#${resolvedDetailLog.record_id}`
       : `#${resolvedDetailLog.id}`;
 
-    return (
+    detailViewContent = (
       <div key="logs-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* Student Identity Card */}
           <div className="golden-os-form-section" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
@@ -400,8 +407,14 @@ export default function AttendanceRegistersView({
     );
   }
 
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
+  }
+
+  const activeLogKey = resolvedDetailLog ? getLogUniqueKey(resolvedDetailLog, -1) : null;
+
   /* ===== MAIN GOLDEN GATE ATTENDANCE LOGS LIST (Date-Wise Newest First + Clean 1-Line Rows) ===== */
-  return (
+  const listViewContent = (
     <div key="logs-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {listFeedback && (
           <div
@@ -646,11 +659,13 @@ export default function AttendanceRegistersView({
                     periodInfo,
                     log.subject_name || '',
                   ].filter(Boolean);
+                  const rowKey = getLogUniqueKey(log, idx);
+                  const isRowSelected = isDesktopSplit && activeLogKey && rowKey === activeLogKey;
                   return (
                     <button
-                      key={getLogUniqueKey(log, idx)}
+                      key={rowKey}
                       type="button"
-                      className="golden-os-list-row"
+                      className={`golden-os-list-row ${isRowSelected ? 'is-selected' : ''}`}
                       onClick={() => openLogDetail(log)}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -690,4 +705,27 @@ export default function AttendanceRegistersView({
         )}
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {listViewContent}
+        </div>
+        <div className="desktop-split-right">
+          {detailViewContent || (
+            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+              <Calendar size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select an attendance log</div>
+              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                Click any student check-in record on the left to inspect verification details and update status.
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return listViewContent;
 }

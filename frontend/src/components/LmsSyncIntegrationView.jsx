@@ -5,6 +5,7 @@ import {
   AlertTriangle, RefreshCw, Clock, Save, ChevronRight, Sliders
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 const API_BASE_URL = getApiBaseUrl();
 
@@ -35,6 +36,8 @@ export default function LmsSyncIntegrationView({
   const [localRouteView, setLocalRouteView] = useState(null);
   const routeView = propSetRouteView !== undefined ? propRouteView : localRouteView;
   const setRouteView = propSetRouteView !== undefined ? propSetRouteView : setLocalRouteView;
+  const isDesktopSplit = useDesktopSplit();
+  const activePanel = routeView || (isDesktopSplit ? 'config' : null);
 
   const [provider, setProvider] = useState('CANVAS');
   const [apiEndpoint, setApiEndpoint] = useState('');
@@ -193,8 +196,9 @@ export default function LmsSyncIntegrationView({
   };
 
   // ── SUBPAGE 1: LMS PROVIDER & CREDENTIALS FORM ─────────────────────────────
-  if (routeView === 'config') {
-    return (
+  let configContent = null;
+  if (activePanel === 'config') {
+    configContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
@@ -288,8 +292,9 @@ export default function LmsSyncIntegrationView({
   }
 
   // ── SUBPAGE 2: SYNC CONTROLS ───────────────────────────────────────────────
-  if (routeView === 'sync') {
-    return (
+  let syncContent = null;
+  if (activePanel === 'sync') {
+    syncContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             {successMsg && (
               <div className="feedback-banner success" role="status">
@@ -370,8 +375,9 @@ export default function LmsSyncIntegrationView({
   }
 
   // ── SUBPAGE 3: SYNC TELEMETRY HISTORY ──────────────────────────────────────
-  if (routeView === 'history') {
-    return (
+  let historyContent = null;
+  if (activePanel === 'history') {
+    historyContent = (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#696358' }}>{logs.length} sync cycles recorded</span>
@@ -429,8 +435,12 @@ export default function LmsSyncIntegrationView({
     );
   }
 
+  if (!isDesktopSplit && (configContent || syncContent || historyContent)) {
+    return configContent || syncContent || historyContent;
+  }
+
   // ── MAIN SCREEN: CLEAN GOLDEN GATE NAVIGATION HUB ──────────────────────────
-  return (
+  const hubContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Concise Status Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -471,7 +481,7 @@ export default function LmsSyncIntegrationView({
             <button
               type="button"
               onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView('config'); }}
-              className="golden-os-list-row"
+              className={`golden-os-list-row ${isDesktopSplit && activePanel === 'config' ? 'is-selected' : ''}`}
               style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -491,7 +501,7 @@ export default function LmsSyncIntegrationView({
             <button
               type="button"
               onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView('sync'); }}
-              className="golden-os-list-row"
+              className={`golden-os-list-row ${isDesktopSplit && activePanel === 'sync' ? 'is-selected' : ''}`}
               style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -511,7 +521,7 @@ export default function LmsSyncIntegrationView({
             <button
               type="button"
               onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView('history'); }}
-              className="golden-os-list-row"
+              className={`golden-os-list-row ${isDesktopSplit && activePanel === 'history' ? 'is-selected' : ''}`}
               style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
@@ -530,4 +540,19 @@ export default function LmsSyncIntegrationView({
           </div>
     </div>
   );
+
+  if (isDesktopSplit) {
+    return (
+      <div className="desktop-split-view">
+        <div className="desktop-split-left">
+          {hubContent}
+        </div>
+        <div className="desktop-split-right">
+          {configContent || syncContent || historyContent}
+        </div>
+      </div>
+    );
+  }
+
+  return hubContent;
 }

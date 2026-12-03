@@ -11640,3 +11640,31 @@ html.dark-mode .golden-os-form-section-title {
   .student-home-id-wrap { order: 3; }
   .student-home-portals-wrap { order: 4; }
 }
+
+/* Global Desktop Master-Detail Split View */
+.desktop-split-view {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(0, 1.18fr);
+  gap: 18px;
+  align-items: start;
+  width: 100%;
+}
+.desktop-split-left,
+.desktop-split-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.desktop-split-right {
+  position: sticky;
+  top: 14px;
+}
+.golden-os-list-row.is-selected {
+  background: linear-gradient(90deg, rgba(120, 89, 39, 0.12), rgba(212, 168, 83, 0.08)) !important;
+  box-shadow: inset 3px 0 0 #785927;
+}
+html.dark-mode .golden-os-list-row.is-selected {
+  background: linear-gradient(90deg, rgba(212, 168, 83, 0.18), rgba(120, 89, 39, 0.1)) !important;
+  box-shadow: inset 3px 0 0 #e6b85c;
+}
