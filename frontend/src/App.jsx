@@ -3918,7 +3918,7 @@ export default function App() {
     try {
       // Build bulk records array
       const records = classStudents.map(student => {
-        const stateData = manualAttendanceData[student.id] || { status: 'Present', remarks: '' };
+        const stateData = manualAttendanceData[student.id] || { status: 'Absent', remarks: '' };
         return {
           student_id: student.id,
           attendance_status: stateData.status,

@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   AlertCircle,
   CalendarOff,
-  Check,
   Users
 } from 'lucide-react';
 import { useDesktopSplit } from '../../hooks/useDesktopSplit';
@@ -114,10 +113,10 @@ export default function ManualAttendanceRegisterView({
 
   const tallies = deptStudents.reduce(
     (acc, s) => {
-      const st = manualAttendanceData[s.id]?.status || 'Present';
+      const st = manualAttendanceData[s.id]?.status || 'Absent';
       if (st === 'Late') acc.late += 1;
-      else if (st === 'Absent') acc.absent += 1;
-      else acc.present += 1;
+      else if (st === 'Present') acc.present += 1;
+      else acc.absent += 1;
       return acc;
     },
     { present: 0, late: 0, absent: 0 }
@@ -335,28 +334,6 @@ export default function ManualAttendanceRegisterView({
             </button>
           </div>
         </div>
-
-        {/* Mark All P / A */}
-        {deptStudents.length > 0 && (
-          <div className="students-half-row">
-            <button
-              type="button"
-              onClick={() => handleMarkAll('Present')}
-              className="manual-quick-all-btn is-p"
-              style={{ width: '100%', padding: '6px 8px' }}
-            >
-              Mark All P
-            </button>
-            <button
-              type="button"
-              onClick={() => handleMarkAll('Absent')}
-              className="manual-quick-all-btn is-a"
-              style={{ width: '100%', padding: '6px 8px' }}
-            >
-              Mark All A
-            </button>
-          </div>
-        )}
       </div>
     </div>
   );
@@ -392,7 +369,7 @@ export default function ManualAttendanceRegisterView({
               </thead>
               <tbody>
                 {classStudents.map((student) => {
-                  const stateData = manualAttendanceData[student.id] || { status: 'Present', remarks: '' };
+                  const stateData = manualAttendanceData[student.id] || { status: 'Absent', remarks: '' };
                   const activeMeta = statusBadgeMeta(stateData.status);
 
                   // Live monthly % combining pastDates + current draft status
@@ -450,12 +427,12 @@ export default function ManualAttendanceRegisterView({
         )}
 
         {/* Sticky Footer Bar */}
-        <div className="manual-ledger-footer">
+        <div className="manual-ledger-footer students-half-row">
           <button
             type="button"
             onClick={() => { playCyberSound('click'); onCancel(); }}
             className="golden-os-feedback-filter-btn"
-            style={{ padding: '8px 14px', fontSize: '0.78rem', borderRadius: '10px' }}
+            style={{ width: '100%', minWidth: 0, padding: '9px 10px', fontSize: '0.8rem', borderRadius: '10px', justifyContent: 'center' }}
           >
             Cancel
           </button>
@@ -466,15 +443,17 @@ export default function ManualAttendanceRegisterView({
             onClick={onSubmitRegister}
             className="golden-os-primary-action"
             style={{
-              padding: '9px 16px',
+              width: '100%',
+              minWidth: 0,
+              padding: '9px 10px',
               fontSize: '0.8rem',
               borderRadius: '10px',
-              gap: '6px',
+              justifyContent: 'center',
+              textAlign: 'center',
               opacity: sundayBlocked || !activeManualSubId ? 0.55 : 1,
               cursor: sundayBlocked || !activeManualSubId ? 'not-allowed' : 'pointer',
             }}
           >
-            <Check size={15} />
             <span>{isSubmittingManual ? 'Saving...' : 'Save Register'}</span>
           </button>
         </div>
