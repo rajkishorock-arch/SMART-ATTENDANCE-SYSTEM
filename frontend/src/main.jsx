@@ -69,6 +69,11 @@ class ErrorBoundary extends Component {
         <main role="alert" style={{ padding: 'clamp(24px, 8vw, 80px)', maxWidth: 520, margin: 'auto' }}>
           <h1>This screen couldn’t load</h1>
           <p>Try opening Smart Attendance again.</p>
+          {this.state.error?.message && (
+            <pre style={{ margin: '12px 0', padding: '10px 12px', background: '#fef2f2', color: '#991b1b', border: '1px solid #fecaca', borderRadius: 8, fontSize: 12, whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>
+              {String(this.state.error.message)}
+            </pre>
+          )}
           <button type="button" onClick={() => window.location.reload()}>Reload app</button>
         </main>
       );
