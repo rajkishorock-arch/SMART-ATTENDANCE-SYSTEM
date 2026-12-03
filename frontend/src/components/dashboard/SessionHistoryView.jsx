@@ -12,6 +12,7 @@ import {
   getInitials,
 } from '../../utils/attendanceDateUtils';
 import UserAvatar from '../common/UserAvatar';
+import MonthlyAttendanceRegisterGrid from './MonthlyAttendanceRegisterGrid';
 
 const PERIOD_OPTIONS = [
   { value: 'Period 1', label: 'Period 1 (09:00 - 10:00 AM)' },
@@ -30,6 +31,15 @@ const buildSessionKey = (session) =>
     : `${session?.date}|${session?.period}`;
 
 export default function SessionHistoryView({
+  allLogs = [],
+  students = [],
+  departments = [],
+  logDeptFilter = '',
+  setLogDeptFilter,
+  logSearch = '',
+  setLogSearch,
+  onUpdateLogStatus,
+  onSelectLog,
   selectedHistoryDept,
   setSelectedHistoryDept,
   selectedHistorySubjectId,
@@ -51,6 +61,7 @@ export default function SessionHistoryView({
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
   const isDesktopSplit = useDesktopSplit();
+  const [historyViewMode, setHistoryViewMode] = useState('register'); // 'register' | 'sessions'
 
   const [localSessionKey, setLocalSessionKey] = useState(null);
   const activeSessionKey = setRouteSessionKey ? routeSessionKey : localSessionKey;
@@ -660,10 +671,72 @@ export default function SessionHistoryView({
     </div>
   );
 
+  if (historyViewMode === 'register') {
+    return (
+      <div key="sh-full-register" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        <div className="golden-os-segmented" style={{ alignSelf: 'flex-start', padding: '3px', borderRadius: '12px' }}>
+          <button
+            type="button"
+            className={`golden-os-segmented-btn ${historyViewMode === 'register' ? 'active' : ''}`}
+            onClick={() => { if (playCyberSound) playCyberSound('click'); setHistoryViewMode('register'); }}
+            style={{ padding: '7px 14px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
+          >
+            Register
+          </button>
+          <button
+            type="button"
+            className={`golden-os-segmented-btn ${historyViewMode === 'sessions' ? 'active' : ''}`}
+            onClick={() => { if (playCyberSound) playCyberSound('click'); setHistoryViewMode('sessions'); }}
+            style={{ padding: '7px 14px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
+          >
+            Sessions
+          </button>
+        </div>
+
+        <MonthlyAttendanceRegisterGrid
+          allLogs={allLogs}
+          students={students}
+          departments={departments}
+          subjects={subjects}
+          logDeptFilter={logDeptFilter}
+          setLogDeptFilter={setLogDeptFilter}
+          logSearch={logSearch}
+          setLogSearch={setLogSearch}
+          onSelectLog={onSelectLog}
+          onUpdateLogStatus={onUpdateLogStatus}
+          canEditAttendance={userRole === 'admin' || userRole === 'teacher'}
+          playCyberSound={playCyberSound}
+        />
+      </div>
+    );
+  }
+
+  const modeSwitcher = (
+    <div className="golden-os-segmented" style={{ alignSelf: 'flex-start', padding: '3px', borderRadius: '12px' }}>
+      <button
+        type="button"
+        className={`golden-os-segmented-btn ${historyViewMode === 'register' ? 'active' : ''}`}
+        onClick={() => { if (playCyberSound) playCyberSound('click'); setHistoryViewMode('register'); }}
+        style={{ padding: '7px 14px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
+      >
+        Register
+      </button>
+      <button
+        type="button"
+        className={`golden-os-segmented-btn ${historyViewMode === 'sessions' ? 'active' : ''}`}
+        onClick={() => { if (playCyberSound) playCyberSound('click'); setHistoryViewMode('sessions'); }}
+        style={{ padding: '7px 14px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
+      >
+        Sessions
+      </button>
+    </div>
+  );
+
   if (isDesktopSplit) {
     return (
       <div key="sh-split-view" className="desktop-split-view golden-os-page-bottom-safe">
         <div className="desktop-split-left">
+          {modeSwitcher}
           {filterSection}
         </div>
         <div className="desktop-split-right">
@@ -675,6 +748,7 @@ export default function SessionHistoryView({
 
   return (
     <div key="sh-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {modeSwitcher}
       {filterSection}
       {sessionsListSection}
     </div>

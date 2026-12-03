@@ -11627,6 +11627,18 @@ export default function App() {
 
         {activeTab === 'session-history' && (
           <SessionHistoryView
+            allLogs={logs}
+            students={students}
+            departments={departments}
+            logDeptFilter={logDeptFilter}
+            setLogDeptFilter={setLogDeptFilter}
+            logSearch={logSearch}
+            setLogSearch={setLogSearch}
+            onUpdateLogStatus={handleUpdateAuditLogStatus}
+            onSelectLog={(log) => {
+              setSelectedAuditLog(log);
+              navigateToTab('logs');
+            }}
             selectedHistoryDept={selectedHistoryDept}
             setSelectedHistoryDept={setSelectedHistoryDept}
             selectedHistorySubjectId={selectedHistorySubjectId}

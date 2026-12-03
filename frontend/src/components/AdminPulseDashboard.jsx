@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import {
   Camera,
   FileText,
-  Smartphone,
+  History,
   Calendar,
   ChevronRight,
   Edit,
@@ -101,6 +101,14 @@ export default function AdminPulseDashboard({
       tone: 'orange',
       highlight: borderlineMatchesCount > 0,
       onClick: () => onNavigateTab && onNavigateTab('face-review'),
+    },
+    {
+      key: 'session-history',
+      label: lang === 'hi' ? 'क्लास सेशन इतिहास' : 'Class Session History',
+      icon: History,
+      tone: 'indigo',
+      highlight: false,
+      onClick: () => onNavigateTab && onNavigateTab('session-history'),
     },
     {
       key: 'broadcast',
