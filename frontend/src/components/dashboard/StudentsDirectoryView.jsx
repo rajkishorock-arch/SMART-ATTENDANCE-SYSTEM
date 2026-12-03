@@ -159,16 +159,16 @@ export default function StudentsDirectoryView({
   /* ===== DEDICATED REGISTER STUDENT PAGE (Golden Gate macOS) ===== */
   const registerFormContent = (showAddModal && newStudent) ? (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '14px' }}>
-            <div className="golden-os-avatar">
+          <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
+            <div className="golden-os-avatar" style={{ flexShrink: 0 }}>
               <UserPlus size={18} />
             </div>
-            <div>
-              <h3 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800, color: '#2b2112' }}>
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <h3 style={{ margin: 0, fontSize: '1.04rem', fontWeight: 800, color: '#2b2112', lineHeight: 1.25 }}>
                 Register New Student
               </h3>
-              <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>
-                A private &ldquo;Set Your Password&rdquo; link will be emailed to the student automatically
+              <span style={{ display: 'block', fontSize: '0.75rem', color: '#6b5b3e', lineHeight: 1.35, marginTop: '2px' }}>
+                A private &ldquo;Set Your Password&rdquo; link will be emailed automatically
               </span>
             </div>
           </div>
@@ -798,46 +798,50 @@ export default function StudentsDirectoryView({
           <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
         </div>
 
-        {userRole === 'admin' ? (
-          <select
-            className="form-input"
-            style={{ width: 'auto', minWidth: '145px', flex: '0 1 auto', background: '#ffffff' }}
-            value={studentDeptFilter}
-            onChange={e => setStudentDeptFilter(e.target.value)}
-          >
-            <option value="">All Departments</option>
-            {departments.map(dept => (
-              <option key={dept} value={dept}>{dept}</option>
-            ))}
-          </select>
-        ) : userRole === 'teacher' ? (
-          <span className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', padding: '7px 12px', fontSize: '0.76rem' }}>
-            <BookOpen size={14} />
-            <span>{currentUser?.details?.subject_name || 'My Subject'}</span>
-          </span>
-        ) : null}
+        <div style={{ display: 'grid', gridTemplateColumns: (userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: '8px', flex: '1 1 280px', width: '100%' }}>
+          {userRole === 'admin' ? (
+            <select
+              className="form-input"
+              style={{ width: '100%', minWidth: 0, background: '#ffffff' }}
+              value={studentDeptFilter}
+              onChange={e => setStudentDeptFilter(e.target.value)}
+            >
+              <option value="">All Departments</option>
+              {departments.map(dept => (
+                <option key={dept} value={dept}>{dept}</option>
+              ))}
+            </select>
+          ) : userRole === 'teacher' ? (
+            <span className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '7px 10px', fontSize: '0.76rem', width: '100%', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <BookOpen size={14} style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentUser?.details?.subject_name || 'My Subject'}</span>
+            </span>
+          ) : null}
 
-        {(userRole === 'admin' || userRole === 'teacher') && setShowAddModal && (
-          <button
-            type="button"
-            onClick={handleOpenRegisterPage}
-            disabled={serverWarmingUp}
-            className="golden-os-primary-action"
-            style={{
-              width: 'auto',
-              padding: '10px 16px',
-              borderRadius: '11px',
-              fontSize: '0.84rem',
-              gap: '6px',
-              opacity: serverWarmingUp ? 0.6 : 1,
-              cursor: serverWarmingUp ? 'not-allowed' : 'pointer',
-              flexShrink: 0,
-            }}
-          >
-            <Plus size={16} />
-            <span>{serverWarmingUp ? 'Connecting...' : 'Register Student'}</span>
-          </button>
-        )}
+          {(userRole === 'admin' || userRole === 'teacher') && setShowAddModal && (
+            <button
+              type="button"
+              onClick={handleOpenRegisterPage}
+              disabled={serverWarmingUp}
+              className="golden-os-primary-action"
+              style={{
+                width: '100%',
+                minWidth: 0,
+                padding: '10px 10px',
+                borderRadius: '11px',
+                fontSize: '0.82rem',
+                gap: '5px',
+                justifyContent: 'center',
+                whiteSpace: 'nowrap',
+                opacity: serverWarmingUp ? 0.6 : 1,
+                cursor: serverWarmingUp ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <Plus size={15} style={{ flexShrink: 0 }} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{serverWarmingUp ? 'Connecting...' : 'Register Student'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Clean Scannable Student Rows */}
