@@ -488,12 +488,12 @@ export default function StudentProfileView({
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+              <div className="students-half-row" style={{ marginTop: '6px' }}>
                 <button
                   type="button"
                   onClick={() => goSection(null)}
                   className="golden-os-feedback-filter-btn"
-                  style={{ padding: '10px 16px', borderRadius: '11px' }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 10px', borderRadius: '11px', justifyContent: 'center' }}
                 >
                   Cancel
                 </button>
@@ -501,9 +501,9 @@ export default function StudentProfileView({
                   type="submit"
                   disabled={isSavingProfile}
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', padding: '10px 20px', borderRadius: '11px', fontSize: '0.84rem', gap: '7px' }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 10px', borderRadius: '11px', fontSize: '0.82rem', gap: '6px', justifyContent: 'center', whiteSpace: 'nowrap' }}
                 >
-                  <Save size={15} />
+                  <Save size={15} style={{ flexShrink: 0 }} />
                   <span>{isSavingProfile ? 'Saving...' : 'Save Changes'}</span>
                 </button>
               </div>
@@ -573,12 +573,12 @@ export default function StudentProfileView({
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '4px' }}>
+              <div className="students-half-row" style={{ marginTop: '6px' }}>
                 <button
                   type="button"
                   onClick={() => goSection(null)}
                   className="golden-os-feedback-filter-btn"
-                  style={{ padding: '10px 16px', borderRadius: '11px' }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 10px', borderRadius: '11px', justifyContent: 'center' }}
                 >
                   Cancel
                 </button>
@@ -586,7 +586,7 @@ export default function StudentProfileView({
                   type="submit"
                   disabled={isChangingPassword}
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', padding: '10px 20px', borderRadius: '11px', fontSize: '0.84rem' }}
+                  style={{ width: '100%', minWidth: 0, padding: '10px 10px', borderRadius: '11px', fontSize: '0.82rem', justifyContent: 'center', whiteSpace: 'nowrap' }}
                 >
                   <span>{isChangingPassword ? 'Updating...' : 'Update Password'}</span>
                 </button>

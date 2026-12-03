@@ -17,6 +17,7 @@ import { getApiBaseUrl } from '../../utils/platform';
 import { getInitials } from '../../utils/attendanceDateUtils';
 import UserAvatar from '../common/UserAvatar';
 import AppleIconBadge from '../common/AppleIconBadge';
+import { Apple3DWeeklyChart, Apple3DDepartmentChart } from './Apple3DCharts';
 
 export default function AdminTeacherDashboardView({
   fetchStats,
@@ -610,70 +611,23 @@ export default function AdminTeacherDashboardView({
               <div className="golden-os-dashboard-stack">
                 {/* Row 1: Charts Grid shifted straight to top */}
                 <div className="dashboard-charts-grid">
-                  {/* Weekly Trend Line Area Chart */}
+                  {/* Weekly Trend 3D Isometric Chart */}
                   <div className="golden-os-panel" style={{ padding: '18px' }}>
-                    <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#2b2112', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#2b2112', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Calendar size={17} style={{ color: '#8b6525', flexShrink: 0 }} /> Weekly Attendance Trends (7 Days)
                     </h4>
-                    <div ref={chartRef1} style={{ width: '100%', height: '220px', minWidth: 0, position: 'relative' }}>
-                      <AreaChart width={chartWidth1} height={220} data={stats?.weekly_trends || []}>
-                        <defs>
-                          <linearGradient id="colorTrend" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#916d30" stopOpacity={0.28}/>
-                            <stop offset="95%" stopColor="#916d30" stopOpacity={0}/>
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#efe8d8" />
-                        <XAxis dataKey="day" stroke="#6b5b3e" fontSize={11} tickLine={false} />
-                        <YAxis stroke="#6b5b3e" fontSize={11} tickLine={false} allowDecimals={false} />
-                        <Tooltip contentStyle={{
-                          background: '#fffdf8',
-                          border: '1px solid #dfd0ae',
-                          borderRadius: '10px',
-                          color: '#2b2112',
-                          boxShadow: '0 6px 18px rgba(89, 64, 25, 0.12)'
-                        }} />
-                        <Area type="monotone" dataKey="present" stroke="#785927" strokeWidth={2.5} fillOpacity={1} fill="url(#colorTrend)" />
-                      </AreaChart>
+                    <div ref={chartRef1} style={{ width: '100%', minWidth: 0, position: 'relative' }}>
+                      <Apple3DWeeklyChart data={stats?.weekly_trends || []} />
                     </div>
                   </div>
 
-                  {/* Department distribution Bar Chart */}
+                  {/* Department distribution 3D Isometric Chart */}
                   <div className="golden-os-panel" style={{ padding: '18px' }}>
-                    <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#2b2112', marginBottom: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <h4 style={{ fontSize: '0.96rem', fontWeight: 800, color: '#2b2112', marginBottom: '10px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Layers size={17} style={{ color: '#8b6525', flexShrink: 0 }} /> Present Today by Department
                     </h4>
-                    <div ref={chartRef2} style={{ width: '100%', height: '220px', minWidth: 0, position: 'relative' }}>
-                      {!stats?.department_stats || Object.keys(stats.department_stats).length === 0 ? (
-                        <div className="flex-center" style={{ height: '100%', color: '#6b5b3e', flexDirection: 'column', gap: '10px', padding: '12px', textAlign: 'center' }}>
-                          <AlertCircle size={28} style={{ color: '#b45309' }} />
-                          <span style={{ fontSize: '0.86rem', fontWeight: 600 }}>No department attendance marked yet today.</span>
-                        </div>
-                      ) : (
-                        <BarChart width={chartWidth2} height={220} data={Object.keys(stats.department_stats).map(dept => {
-                          const val = stats.department_stats[dept];
-                          const countVal = (val && typeof val === 'object') ? (val.present !== undefined ? val.present : (val.count !== undefined ? val.count : 0)) : val;
-                          return { name: dept, count: countVal };
-                        })}>
-                          <defs>
-                            <linearGradient id="colorBar" x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="5%" stopColor="#a87e34" stopOpacity={0.95}/>
-                              <stop offset="95%" stopColor="#6e4e1c" stopOpacity={0.8}/>
-                            </linearGradient>
-                          </defs>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#efe8d8" />
-                          <XAxis dataKey="name" stroke="#6b5b3e" fontSize={11} tickLine={false} />
-                          <YAxis stroke="#6b5b3e" fontSize={11} tickLine={false} allowDecimals={false} />
-                          <Tooltip contentStyle={{
-                            background: '#fffdf8',
-                            border: '1px solid #dfd0ae',
-                            borderRadius: '10px',
-                            color: '#2b2112',
-                            boxShadow: '0 6px 18px rgba(89, 64, 25, 0.12)'
-                          }} />
-                          <Bar dataKey="count" fill="url(#colorBar)" radius={[6, 6, 0, 0]} barSize={35} />
-                        </BarChart>
-                      )}
+                    <div ref={chartRef2} style={{ width: '100%', minWidth: 0, position: 'relative' }}>
+                      <Apple3DDepartmentChart departmentStats={stats?.department_stats} />
                     </div>
                   </div>
                 </div>

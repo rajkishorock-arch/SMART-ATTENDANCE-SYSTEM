@@ -12724,3 +12724,219 @@ html.dark-mode .timetable-register-table .tt-slot-sub {
 html.dark-mode .timetable-register-table .tt-empty-mark {
   color: #71717a !important;
 }
+
+/* ===== Apple iOS-Style 3D Extruded Glass Charts ===== */
+.apple-3d-chart-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.apple-3d-readout-row {
+  display: flex;
+  justify-content: flex-end;
+}
+.apple-3d-readout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid #e4d8bd;
+  box-shadow: 0 4px 12px rgba(110, 78, 28, 0.08);
+  font-size: 0.74rem;
+}
+.apple-3d-readout-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #d4a853;
+  box-shadow: 0 0 8px rgba(212, 168, 83, 0.65);
+}
+.apple-3d-readout-label {
+  color: #6b5b3e;
+  font-weight: 700;
+}
+.apple-3d-readout-val {
+  color: #2b2112;
+  font-weight: 800;
+}
+.apple-3d-bars-stage {
+  position: relative;
+  height: 186px;
+  padding: 20px 10px 30px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(250, 245, 234, 0.72) 0%, rgba(255, 253, 248, 0.95) 100%);
+  border: 1px solid #efe4ce;
+  overflow: hidden;
+}
+.apple-3d-grid-lines {
+  position: absolute;
+  inset: 20px 12px 34px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.apple-3d-grid-lines span {
+  display: block;
+  border-bottom: 1px dashed rgba(140, 115, 75, 0.18);
+}
+.apple-3d-floor-plane {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 24px;
+  height: 18px;
+  background: linear-gradient(180deg, rgba(212, 168, 83, 0.14) 0%, rgba(212, 168, 83, 0.03) 100%);
+  transform: perspective(360px) rotateX(48deg);
+  border-radius: 8px;
+  pointer-events: none;
+}
+.apple-3d-bars-row {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 6px;
+}
+.apple-3d-col-btn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+.apple-3d-val-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #6e4e1c;
+  margin-bottom: 6px;
+  opacity: 0.65;
+  transform: translateY(2px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.apple-3d-col-btn.is-active .apple-3d-val-tag {
+  opacity: 1;
+  transform: translateY(-2px);
+}
+.apple-3d-pillar-wrap {
+  width: 22px;
+  max-width: 72%;
+  display: flex;
+  align-items: flex-end;
+  transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s ease;
+}
+.apple-3d-col-btn.is-active .apple-3d-pillar-wrap {
+  transform: translateY(-3px) scale(1.06);
+}
+.apple-3d-pillar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.apple-3d-face-front {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--pillar-front);
+  border-radius: 3px 3px 4px 4px;
+  box-shadow: 0 6px 14px var(--pillar-glow);
+  overflow: hidden;
+}
+.apple-3d-specular {
+  position: absolute;
+  top: 0;
+  left: 2px;
+  bottom: 0;
+  width: 35%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.05) 100%);
+  pointer-events: none;
+}
+.apple-3d-face-top {
+  position: absolute;
+  top: -6px;
+  left: 3px;
+  width: 100%;
+  height: 6px;
+  background: var(--pillar-top);
+  transform: skewX(-45deg);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+}
+.apple-3d-face-side {
+  position: absolute;
+  top: -3px;
+  right: -6px;
+  width: 6px;
+  height: 100%;
+  background: var(--pillar-side);
+  transform: skewY(-45deg);
+  border-radius: 0 2px 2px 0;
+  pointer-events: none;
+}
+.apple-3d-shadow {
+  width: 24px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--pillar-glow);
+  filter: blur(3px);
+  margin-top: 2px;
+}
+.apple-3d-x-label {
+  position: absolute;
+  bottom: -22px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #6b5b3e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.apple-3d-col-btn.is-active .apple-3d-x-label {
+  color: #2b2112;
+  font-weight: 800;
+}
+
+/* Dark Mode 3D Glass Charts */
+html.dark-mode .apple-3d-readout-pill {
+  background: rgba(28, 28, 35, 0.92) !important;
+  border-color: #343440 !important;
+}
+html.dark-mode .apple-3d-readout-label {
+  color: #a1a1aa !important;
+}
+html.dark-mode .apple-3d-readout-val {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .apple-3d-bars-stage {
+  background: linear-gradient(180deg, #16161c 0%, #1d1d24 100%) !important;
+  border-color: #2c2c35 !important;
+}
+html.dark-mode .apple-3d-grid-lines span {
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+html.dark-mode .apple-3d-val-tag {
+  color: #e6b85c !important;
+}
+html.dark-mode .apple-3d-x-label {
+  color: #a1a1aa !important;
+}
+html.dark-mode .apple-3d-col-btn.is-active .apple-3d-x-label {
+  color: #f4f4f5 !important;
+}

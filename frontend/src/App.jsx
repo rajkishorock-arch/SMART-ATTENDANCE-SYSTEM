@@ -11818,6 +11818,7 @@ export default function App() {
             {activeSubSetting === null ? (
               <SettingsDirectoryHub
                 openTeachers={() => navigateToTab('teachers')}
+                openMyProfile={() => navigateToTab('student-profile')}
                 setActiveSubSetting={setSubSettingPreservingScroll}
                 playCyberSound={playCyberSound}
                 userRole={userRole}

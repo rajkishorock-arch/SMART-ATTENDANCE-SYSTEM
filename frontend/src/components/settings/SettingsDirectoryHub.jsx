@@ -15,6 +15,7 @@ import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 export default function SettingsDirectoryHub({
   setActiveSubSetting,
   openTeachers,
+  openMyProfile,
   playCyberSound,
   userRole,
   currentUser,
@@ -126,14 +127,15 @@ export default function SettingsDirectoryHub({
       items: [
         {
           id: 'profile',
-          label: 'My Profile & Credentials',
+          label: 'My Profile & Account',
           icon: UserCheck,
           iconColor: '#7c3aed',
           iconBg: '#f5f3ff',
           iconBorder: '#ddd6fe',
-          visible: userRole !== 'student',
+          visible: true,
           onClick: () => {
-            setActiveSubSetting('profile');
+            if (openMyProfile) openMyProfile();
+            else setActiveSubSetting('profile');
             if (playCyberSound) playCyberSound('click');
           }
         },
