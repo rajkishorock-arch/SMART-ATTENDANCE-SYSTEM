@@ -182,16 +182,16 @@ export default function BottomNav({
 
   const focusIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
 
-  // macOS Dock Magnification curve: active/hovered scales cleanly in place, neighbors scale slightly
+  // macOS Dock Magnification curve: compact unselected icons, expands smoothly when selected/hovered
   const dockMagnifyStyle = (idx) => {
     const dist = focusIdx === -1 ? 99 : Math.abs(idx - focusIdx);
-    let transform = 'translateY(0) scale(1)';
+    let transform = 'translateY(0) scale(0.92)';
     let filter = 'drop-shadow(0 3px 6px rgba(15,23,42,0.16))';
     if (dist === 0) {
-      transform = 'translateY(-1.5px) scale(1.16)';
-      filter = 'drop-shadow(0 8px 14px rgba(15,23,42,0.26))';
+      transform = 'translateY(-2px) scale(1.24)';
+      filter = 'drop-shadow(0 8px 14px rgba(15,23,42,0.28))';
     } else if (dist === 1) {
-      transform = 'translateY(0) scale(1.07)';
+      transform = 'translateY(0) scale(1.02)';
       filter = 'drop-shadow(0 5px 10px rgba(15,23,42,0.20))';
     }
     return {
@@ -213,12 +213,12 @@ export default function BottomNav({
         className={`bottom-nav-item active-haptic ${activeTab === 'dashboard' ? 'active' : ''}`}
         onClick={() => onNavigate('dashboard')}
         onMouseEnter={() => setHoveredIdx(0)}
-        style={{ position: 'relative', zIndex: focusIdx === 0 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 0 ? 4 : 2, minHeight: '42px', minWidth: '42px', background: 'transparent', boxShadow: 'none' }}
         aria-label={isTeacherHome ? 'Today Classes' : 'Home'}
         title={isTeacherHome ? 'Today Classes' : 'Home'}
       >
         <span style={dockMagnifyStyle(0)}>
-          <AppleHomeDockIcon size={42} />
+          <AppleHomeDockIcon size={34} />
         </span>
       </button>
 
@@ -227,12 +227,12 @@ export default function BottomNav({
         className={`bottom-nav-item active-haptic ${activeTab === 'students' ? 'active' : ''}`}
         onClick={() => onNavigate('students')}
         onMouseEnter={() => setHoveredIdx(1)}
-        style={{ position: 'relative', zIndex: focusIdx === 1 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 1 ? 4 : 2, minHeight: '42px', minWidth: '42px', background: 'transparent', boxShadow: 'none' }}
         aria-label="Students"
         title="Students"
       >
         <span style={dockMagnifyStyle(1)}>
-          <AppleStudentsDockIcon size={42} />
+          <AppleStudentsDockIcon size={34} />
         </span>
       </button>
 
@@ -243,10 +243,10 @@ export default function BottomNav({
         onMouseEnter={() => setHoveredIdx(2)}
         aria-label="Open face scanner"
         title="Face Scanner"
-        style={{ position: 'relative', zIndex: focusIdx === 2 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 2 ? 4 : 2, minHeight: '42px', minWidth: '42px', background: 'transparent', boxShadow: 'none' }}
       >
         <span style={dockMagnifyStyle(2)} className="apple-camera-live-wrap">
-          <AppleCameraDockIcon size={42} />
+          <AppleCameraDockIcon size={34} />
         </span>
       </button>
 
@@ -255,12 +255,12 @@ export default function BottomNav({
         className={`bottom-nav-item active-haptic ${activeTab === 'settings' ? 'active' : ''}`}
         onClick={() => onNavigate('settings')}
         onMouseEnter={() => setHoveredIdx(3)}
-        style={{ position: 'relative', zIndex: focusIdx === 3 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 3 ? 4 : 2, minHeight: '42px', minWidth: '42px', background: 'transparent', boxShadow: 'none' }}
         aria-label="Settings"
         title="Settings"
       >
         <span style={dockMagnifyStyle(3)}>
-          <AppleSettingsDockIcon size={42} />
+          <AppleSettingsDockIcon size={34} />
         </span>
       </button>
 
@@ -269,12 +269,12 @@ export default function BottomNav({
         className={`bottom-nav-item active-haptic ${isControlActive ? 'active' : ''}`}
         onClick={() => onNavigate('control')}
         onMouseEnter={() => setHoveredIdx(4)}
-        style={{ position: 'relative', zIndex: focusIdx === 4 ? 4 : 2, minHeight: '46px', minWidth: '46px' }}
+        style={{ position: 'relative', zIndex: focusIdx === 4 ? 4 : 2, minHeight: '42px', minWidth: '42px', background: 'transparent', boxShadow: 'none' }}
         aria-label="Control Center"
         title="Control Center"
       >
         <span style={dockMagnifyStyle(4)}>
-          <AppleControlDockIcon size={42} />
+          <AppleControlDockIcon size={34} />
         </span>
       </button>
     </nav>

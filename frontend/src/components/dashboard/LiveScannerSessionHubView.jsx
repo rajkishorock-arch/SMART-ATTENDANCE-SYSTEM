@@ -509,17 +509,21 @@ export default function LiveScannerSessionHubView({
                   }
                 }}
                 className="golden-os-primary-action"
-                style={sundayBlocked ? { opacity: 0.5, cursor: 'not-allowed' } : undefined}
+                style={{
+                  padding: '9px 14px',
+                  borderRadius: '12px',
+                  ...(sundayBlocked ? { opacity: 0.5, cursor: 'not-allowed' } : {}),
+                }}
               >
-                <span className="golden-os-primary-left">
-                  <span className="golden-os-primary-icon">
-                    <Camera size={20} />
+                <span className="golden-os-primary-left" style={{ gap: '9px' }}>
+                  <span className="golden-os-primary-icon" style={{ width: '28px', height: '28px', borderRadius: '8px' }}>
+                    <Camera size={16} />
                   </span>
-                  <span style={{ fontSize: '1rem', fontWeight: 800, color: '#ffffff' }}>
+                  <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#ffffff' }}>
                     Start Face Scanner
                   </span>
                 </span>
-                <ArrowRight size={17} color="#ffffff" />
+                <ArrowRight size={16} color="#ffffff" />
               </button>
 
               {/* Clean Secondary Methods List */}
