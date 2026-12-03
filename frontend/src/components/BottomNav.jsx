@@ -182,17 +182,20 @@ export default function BottomNav({
 
   const focusIdx = hoveredIdx !== null ? hoveredIdx : activeIdx;
 
-  // macOS Dock Magnification curve: balanced 38px icons, active/hovered pops up smoothly like macOS Dock
+  // macOS Dock Magnification curve: active/clicked lifts & expands, adjacent neighbors expand smoothly too
   const dockMagnifyStyle = (idx) => {
     const dist = focusIdx === -1 ? 99 : Math.abs(idx - focusIdx);
-    let transform = 'translateY(0) scale(0.95)';
+    let transform = 'translateY(0) scale(0.94)';
     let filter = 'drop-shadow(0 3px 6px rgba(15,23,42,0.18))';
     if (dist === 0) {
-      transform = 'translateY(-5px) scale(1.26)';
-      filter = 'drop-shadow(0 10px 16px rgba(15,23,42,0.30))';
+      transform = 'translateY(-7px) scale(1.32)';
+      filter = 'drop-shadow(0 12px 18px rgba(15,23,42,0.32))';
     } else if (dist === 1) {
-      transform = 'translateY(-2px) scale(1.08)';
-      filter = 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))';
+      transform = 'translateY(-4px) scale(1.16)';
+      filter = 'drop-shadow(0 8px 14px rgba(15,23,42,0.24))';
+    } else if (dist === 2) {
+      transform = 'translateY(-1px) scale(1.03)';
+      filter = 'drop-shadow(0 5px 10px rgba(15,23,42,0.20))';
     }
     return {
       display: 'inline-flex',
