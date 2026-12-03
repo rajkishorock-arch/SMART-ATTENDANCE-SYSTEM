@@ -2672,6 +2672,29 @@ export default function App() {
   const [mobileControlOpen, setMobileControlOpen] = useState(false);
   const [isMobileView, setIsMobileView] = useState(false);
   const [universalSearchOpen, setUniversalSearchOpen] = useState(false);
+  const [pendingPasswordResetToken, setPendingPasswordResetToken] = useState(() => {
+    try {
+      const sp = new URLSearchParams(window.location.search || '');
+      const hq = (window.location.hash || '').split('?')[1] || '';
+      const hp = new URLSearchParams(hq);
+      return (hp.get('reset_token') || sp.get('reset_token') || '').trim();
+    } catch {
+      return '';
+    }
+  });
+  useEffect(() => {
+    const syncResetToken = () => {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const hq = (window.location.hash || '').split('?')[1] || '';
+        const hp = new URLSearchParams(hq);
+        const tok = (hp.get('reset_token') || sp.get('reset_token') || '').trim();
+        if (tok) setPendingPasswordResetToken(tok);
+      } catch { /* ignore */ }
+    };
+    window.addEventListener('hashchange', syncResetToken);
+    return () => window.removeEventListener('hashchange', syncResetToken);
+  }, []);
   const sessionInitializedRef = useRef(false);
   const loginJustCompletedRef = useRef(false);
   const loginBootstrapDoneRef = useRef(false);
@@ -9841,7 +9864,7 @@ export default function App() {
       </main>
     );
   }
-  if (!token) {
+  if (!token || pendingPasswordResetToken) {
     return (
       <LoginPortal
         loginRole={loginRole}
@@ -9865,6 +9888,11 @@ export default function App() {
         onSubmit={handleLogin}
         onSsoLogin={handleSsoLogin}
         onExploreGuest={handleExploreGuest}
+        initialResetToken={pendingPasswordResetToken}
+        onClearInitialResetToken={() => {
+          setPendingPasswordResetToken('');
+          if (token) handleLogout();
+        }}
       />
     );
   }

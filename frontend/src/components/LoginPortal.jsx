@@ -64,6 +64,8 @@ export default function LoginPortal({
   serverWarmingUp,
   onWakeServer,
   onExploreGuest,
+  initialResetToken = '',
+  onClearInitialResetToken,
 }) {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -109,7 +111,7 @@ export default function LoginPortal({
       const searchParams = new URLSearchParams(window.location.search || '');
       const hashQuery = (window.location.hash || '').split('?')[1] || '';
       const hashParams = new URLSearchParams(hashQuery);
-      const urlResetToken = (hashParams.get('reset_token') || searchParams.get('reset_token') || '').trim();
+      const urlResetToken = (initialResetToken || hashParams.get('reset_token') || searchParams.get('reset_token') || '').trim();
       if (urlResetToken) {
         setResetTokenInput(urlResetToken);
         setForgotSubmitted(true);
@@ -123,7 +125,7 @@ export default function LoginPortal({
     } catch {
       // ignore URL parse errors
     }
-  }, []);
+  }, [initialResetToken]);
 
   useEffect(() => {
     if (!isRegister || loginRole === 'admin') return undefined;
@@ -1558,6 +1560,7 @@ export default function LoginPortal({
                     setResetTokenInput('');
                     setResetNewPassword('');
                     setResetCompletedMsg('');
+                    onClearInitialResetToken?.();
                   }}
                 >
                   Return to Sign In
