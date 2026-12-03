@@ -8379,8 +8379,14 @@ button:active:not(:disabled),
   height: 44px; border-radius: 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer;
 }
 .enroll-upload-btn {
-  background: rgba(255, 255, 255, 0.16) !important; color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(147, 197, 253, 0.55) !important;
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+.enroll-upload-btn span,
+.enroll-register-btn span {
+  color: #ffffff !important;
 }
 .enroll-upload-btn svg, .enroll-register-btn svg {
   color: #ffffff !important; stroke: #ffffff !important;

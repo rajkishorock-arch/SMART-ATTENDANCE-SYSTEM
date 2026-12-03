@@ -682,16 +682,18 @@ export default function StudentsDirectoryView({
 
             {/* Biometric Security Card (Golden Gate macOS) */}
             <div className="golden-os-inset-card" style={{ padding: '14px 16px', gap: '10px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '0.86rem', fontWeight: 800, color: '#2b2112' }}>
-                  <ShieldCheck size={16} color="#785927" />
-                  <span>Biometric Face Recognition</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '7px', fontSize: '0.84rem', fontWeight: 800, color: '#2b2112', minWidth: 0, flex: 1 }}>
+                  <ShieldCheck size={16} color="#785927" style={{ flexShrink: 0 }} />
+                  <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Biometric Face Recognition</span>
                 </span>
                 <span style={{
-                  fontSize: '0.7rem',
+                  fontSize: '0.68rem',
                   fontWeight: 800,
                   padding: '3px 9px',
                   borderRadius: '999px',
+                  whiteSpace: 'nowrap',
+                  flexShrink: 0,
                   background: hasFace ? 'rgba(5, 150, 105, 0.12)' : 'rgba(217, 119, 6, 0.12)',
                   color: hasFace ? '#047857' : '#b45309',
                   border: `1px solid ${hasFace ? 'rgba(5, 150, 105, 0.28)' : 'rgba(217, 119, 6, 0.28)'}`,
