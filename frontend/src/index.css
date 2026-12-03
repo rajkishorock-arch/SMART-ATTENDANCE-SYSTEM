@@ -12242,3 +12242,92 @@ html.dark-mode .monthly-register-badge.is-sunday {
   color: #9ca3af;
   border-color: rgba(255, 255, 255, 0.14);
 }
+
+/* ===== Student Master Register Table ===== */
+.student-master-register-table .student-reg-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.student-master-register-table .student-reg-row:hover td,
+.student-master-register-table .student-reg-row:hover .monthly-register-sticky {
+  background: #faf3e4;
+}
+.student-master-register-table .student-reg-row.is-selected td,
+.student-master-register-table .student-reg-row.is-selected .monthly-register-sticky {
+  background: #f5ebd4;
+}
+.student-reg-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.student-reg-cell-muted {
+  color: #5c4b30;
+  font-weight: 600;
+  font-size: 0.74rem;
+}
+.student-reg-face-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  font-style: normal;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.student-reg-face-pill.is-enrolled {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.student-reg-face-pill.is-pending {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+.student-reg-edit-btn {
+  padding: 3px 9px;
+  border-radius: 8px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(110, 78, 28, 0.08);
+  color: #6e4e1c;
+  border: 1px solid rgba(110, 78, 28, 0.2);
+  cursor: pointer;
+}
+.student-reg-edit-btn:hover {
+  background: rgba(110, 78, 28, 0.16);
+}
+
+/* Dark Mode Student Master Register */
+html.dark-mode .student-master-register-table .student-reg-row:hover td,
+html.dark-mode .student-master-register-table .student-reg-row:hover .monthly-register-sticky {
+  background: #22222a;
+}
+html.dark-mode .student-master-register-table .student-reg-row.is-selected td,
+html.dark-mode .student-master-register-table .student-reg-row.is-selected .monthly-register-sticky {
+  background: #2a271f;
+}
+html.dark-mode .student-reg-cell-muted {
+  color: #b8b8c2;
+}
+html.dark-mode .student-reg-face-pill.is-enrolled {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.35);
+}
+html.dark-mode .student-reg-face-pill.is-pending {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.35);
+}
+html.dark-mode .student-reg-edit-btn {
+  background: rgba(230, 184, 92, 0.15);
+  color: #e6b85c;
+  border-color: rgba(230, 184, 92, 0.3);
+}

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, Download, Printer } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import UserAvatar from '../common/UserAvatar';
@@ -95,15 +95,51 @@ export default function StudentsDirectoryView({
   const [deletingStudentId, setDeletingStudentId] = useState(null);
   const [openDetailSection, setOpenDetailSection] = useState(null); // 'identity' | 'contact' | null
   const [studentSemesterFilter, setStudentSemesterFilter] = useState('');
+  const [studentViewMode, setStudentViewMode] = useState('register'); // 'register' | 'cards'
 
   const normSem = (val) => {
     const m = String(val || '').match(/(\d+)/);
     return m ? m[1] : String(val || '').trim().toLowerCase();
   };
-  const visibleStudents = (filteredStudents || []).filter((st) => {
-    if (!studentSemesterFilter) return true;
-    return st.semester && normSem(st.semester) === normSem(studentSemesterFilter);
-  });
+  const visibleStudents = useMemo(() => {
+    const filtered = (filteredStudents || []).filter((st) => {
+      if (!studentSemesterFilter) return true;
+      return st.semester && normSem(st.semester) === normSem(studentSemesterFilter);
+    });
+    return [...filtered].sort((a, b) =>
+      String(a.roll ?? '').localeCompare(String(b.roll ?? ''), undefined, { numeric: true, sensitivity: 'base' })
+    );
+  }, [filteredStudents, studentSemesterFilter]);
+
+  const enrolledFaceCount = useMemo(
+    () => visibleStudents.filter(st => Boolean(st.photo && st.photo !== 'no')).length,
+    [visibleStudents]
+  );
+
+  const exportStudentsCSV = () => {
+    const headers = ['Roll', 'Student Name', 'Department', 'Semester', 'Course', 'Year', 'Face Enrolled', 'Phone', 'Email', 'Student ID'];
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = visibleStudents.map(st => [
+      st.roll || '',
+      st.name || '',
+      st.dep || '',
+      st.semester || '',
+      st.course || 'B.Tech',
+      st.year || '',
+      st.photo && st.photo !== 'no' ? 'Enrolled' : 'Pending',
+      st.phone || '',
+      st.email || '',
+      st.id ?? '',
+    ].map(esc).join(','));
+    const csv = [headers.map(esc).join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student-master-register.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const handleOpenRegisterPage = () => {
     if (serverWarmingUp) return;
@@ -869,12 +905,166 @@ export default function StudentsDirectoryView({
         </div>
       </div>
 
-      {/* Clean Scannable Student Rows */}
+      {/* View Mode (Register | Cards) & Export / Print */}
+      <div className="students-half-row">
+        <div className="golden-os-segmented-control" style={{ display: 'flex', padding: '3px', gap: '3px', width: '100%', minWidth: 0 }}>
+          <button
+            type="button"
+            className={`golden-os-segment-btn ${studentViewMode === 'register' ? 'is-active' : ''}`}
+            onClick={() => setStudentViewMode('register')}
+            style={{ flex: 1, padding: '6px 8px', fontSize: '0.78rem', fontWeight: 700 }}
+          >
+            Register
+          </button>
+          <button
+            type="button"
+            className={`golden-os-segment-btn ${studentViewMode === 'cards' ? 'is-active' : ''}`}
+            onClick={() => setStudentViewMode('cards')}
+            style={{ flex: 1, padding: '6px 8px', fontSize: '0.78rem', fontWeight: 700 }}
+          >
+            Cards
+          </button>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, width: '100%' }}>
+          <button
+            type="button"
+            onClick={exportStudentsCSV}
+            className="golden-os-primary-action"
+            style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: '10px', fontSize: '0.76rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
+          >
+            <Download size={13} style={{ flexShrink: 0 }} />
+            <span>Export</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="golden-os-feedback-filter-btn"
+            style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: '10px', fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', whiteSpace: 'nowrap' }}
+            title="Print Student Register"
+          >
+            <Printer size={13} style={{ flexShrink: 0 }} />
+            <span>Print</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Student Master Register or Cards View */}
       {visibleStudents.length === 0 ? (
         <div className="golden-os-inset-card" style={{ padding: '36px 16px', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
           <BookOpen size={30} style={{ color: '#9c8b6e' }} />
           <span style={{ fontWeight: 700, color: '#2b2112', fontSize: '0.92rem' }}>No registered students found</span>
           <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>Tap Register Student to enroll a new student profile.</span>
+        </div>
+      ) : studentViewMode === 'register' ? (
+        <div className="monthly-register-card">
+          <div className="monthly-register-meta-bar">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+              <span style={{ fontWeight: 800, fontSize: '0.84rem' }}>
+                Student Register · {visibleStudents.length} Students
+              </span>
+              <span className="monthly-register-held-pill">
+                {enrolledFaceCount}/{visibleStudents.length} Face Enrolled
+              </span>
+            </div>
+            <span className="monthly-register-swipe-hint">Swipe ↔</span>
+          </div>
+
+          <div className="monthly-register-table-wrap">
+            <table className="monthly-register-table student-master-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">Roll</th>
+                  <th className="monthly-register-sticky col-name">Student Name</th>
+                  <th>Dept</th>
+                  <th>Sem</th>
+                  <th>Course / Batch</th>
+                  <th>Face ID</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>ID</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleStudents.map(student => {
+                  const isSelected = isDesktopSplit && !showAddModal && activeDetailStudent?.id === student.id;
+                  const hasFace = Boolean(student.photo && student.photo !== 'no');
+                  return (
+                    <tr
+                      key={student.id}
+                      className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => handleOpenStudentDetail(student)}
+                    >
+                      <td className="monthly-register-sticky col-roll">{student.roll || '—'}</td>
+                      <td className="monthly-register-sticky col-name">
+                        <div className="student-reg-name-cell">
+                          <UserAvatar user={student} name={student.name} fallback="ST" size={24} style={{ fontSize: '0.62rem', flexShrink: 0 }} />
+                          <button
+                            type="button"
+                            className="monthly-register-name-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenStudentDetail(student);
+                            }}
+                            title={student.name}
+                          >
+                            {student.name}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="student-reg-cell-muted">{student.dep || '—'}</td>
+                      <td className="student-reg-cell-muted">{student.semester || '—'}</td>
+                      <td className="student-reg-cell-muted">
+                        {student.course || 'B.Tech'}{student.year ? ` · ${student.year}` : ''}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className={`student-reg-face-pill ${hasFace ? 'is-enrolled' : 'is-pending'}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if ((userRole === 'admin' || userRole === 'teacher') && setCaptureStudent && setShowWebcamModal) {
+                              setCaptureStudent(student);
+                              setShowWebcamModal(true);
+                            } else {
+                              handleOpenStudentDetail(student);
+                            }
+                          }}
+                          title={hasFace ? 'Face Enrolled (Click to update)' : 'Face Not Enrolled (Click to scan)'}
+                        >
+                          {hasFace ? 'Enrolled' : 'Pending'}
+                        </button>
+                      </td>
+                      <td className="student-reg-cell-muted">{student.phone || '—'}</td>
+                      <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {student.email || '—'}
+                      </td>
+                      <td className="student-reg-cell-muted">#{student.id}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="student-reg-edit-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenStudentDetail(student);
+                          }}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          <div className="monthly-register-legend">
+            <span><i className="student-reg-face-pill is-enrolled">Enrolled</i> Biometric Ready</span>
+            <span><i className="student-reg-face-pill is-pending">Pending</i> Tap to Scan Face</span>
+            <span style={{ marginLeft: 'auto', opacity: 0.85 }}>Tap any row to edit</span>
+          </div>
         </div>
       ) : (
         <div className="golden-os-list-shell">
