@@ -528,39 +528,73 @@ export default function AdminUserManagement({
             </span>
           </div>
         ) : (
-          <div className="golden-os-list-shell">
-            {visibleAdmins.map(adminUser => {
-              const isActive = Boolean(adminUser.is_active);
-              return (
-                <button
-                  key={adminUser.id}
-                  type="button"
-                  className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && selectedAdminForDetail && String(selectedAdminForDetail.id) === String(adminUser.id) ? 'is-selected' : ''}`}
-                  onClick={() => openDetailPage(adminUser)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <div className="golden-os-avatar">{getInitials(adminUser.name)}</div>
-                    <span style={{ fontSize: '0.94rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {adminUser.name}
-                    </span>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                    <span style={{
-                      padding: '3px 8px',
-                      borderRadius: '999px',
-                      fontSize: '0.68rem',
-                      fontWeight: 700,
-                      background: isActive ? 'rgba(5, 150, 105, 0.1)' : '#fef2f2',
-                      color: isActive ? '#047857' : '#dc2626',
-                      border: `1px solid ${isActive ? 'rgba(5, 150, 105, 0.25)' : '#fecaca'}`,
-                    }}>
-                      {isActive ? 'Active' : 'Inactive'}
-                    </span>
-                    <ChevronRight size={16} color="#8c734b" />
-                  </div>
-                </button>
-              );
-            })}
+          <div className="monthly-register-card">
+            <div className="monthly-register-table-wrap" data-no-swipe="true">
+              <table className="monthly-register-table student-master-register-table">
+                <thead>
+                  <tr>
+                    <th className="monthly-register-sticky col-roll">No.</th>
+                    <th className="monthly-register-sticky col-name">Admin Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {visibleAdmins.map((adminUser, idx) => {
+                    const isActive = Boolean(adminUser.is_active);
+                    const isSelected = isDesktopSplit && !registerViewContent && selectedAdminForDetail && String(selectedAdminForDetail.id) === String(adminUser.id);
+                    return (
+                      <tr
+                        key={adminUser.id}
+                        className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                        onClick={() => openDetailPage(adminUser)}
+                      >
+                        <td className="monthly-register-sticky col-roll">{idx + 1}</td>
+                        <td className="monthly-register-sticky col-name">
+                          <div className="student-reg-name-cell">
+                            <div className="golden-os-avatar" style={{ width: '24px', height: '24px', fontSize: '0.62rem', flexShrink: 0 }}>
+                              {getInitials(adminUser.name)}
+                            </div>
+                            <button
+                              type="button"
+                              className="monthly-register-name-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openDetailPage(adminUser);
+                              }}
+                              title={adminUser.name}
+                            >
+                              {adminUser.name}
+                            </button>
+                          </div>
+                        </td>
+                        <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {adminUser.email || '—'}
+                        </td>
+                        <td>
+                          <span className={`student-reg-face-pill ${isActive ? 'is-enrolled' : 'is-pending'}`} style={{ cursor: 'default' }}>
+                            {isActive ? 'Active' : 'Inactive'}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="student-reg-edit-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(adminUser);
+                            }}
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
 

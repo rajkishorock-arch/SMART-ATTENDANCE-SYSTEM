@@ -718,23 +718,70 @@ export default function InstitutionManagement({
           </span>
         </div>
       ) : (
-        <div className="golden-os-list-shell">
-          {visibleInstitutions.map(inst => (
-            <button
-              key={inst.id}
-              type="button"
-              className="golden-os-list-row"
-              onClick={() => openDetailPage(inst)}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                <InstitutionAvatar inst={inst} />
-                <span style={{ fontSize: '0.94rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {inst.name}
-                </span>
-              </div>
-              <ChevronRight size={16} color="#8c734b" />
-            </button>
-          ))}
+        <div className="monthly-register-card">
+          <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <table className="monthly-register-table student-master-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">No.</th>
+                  <th className="monthly-register-sticky col-name">Institution Name</th>
+                  <th>Code</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleInstitutions.map((inst, idx) => {
+                  const isActive = inst.is_active !== false;
+                  return (
+                    <tr
+                      key={inst.id}
+                      className="student-reg-row"
+                      onClick={() => openDetailPage(inst)}
+                    >
+                      <td className="monthly-register-sticky col-roll">{idx + 1}</td>
+                      <td className="monthly-register-sticky col-name">
+                        <div className="student-reg-name-cell">
+                          <InstitutionAvatar inst={inst} />
+                          <button
+                            type="button"
+                            className="monthly-register-name-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(inst);
+                            }}
+                            title={inst.name}
+                          >
+                            {inst.name}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="student-reg-cell-muted" style={{ fontFamily: 'monospace' }}>
+                        {inst.slug || inst.code || `#${inst.id}`}
+                      </td>
+                      <td>
+                        <span className={`student-reg-face-pill ${isActive ? 'is-enrolled' : 'is-pending'}`} style={{ cursor: 'default' }}>
+                          {isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="student-reg-edit-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDetailPage(inst);
+                          }}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

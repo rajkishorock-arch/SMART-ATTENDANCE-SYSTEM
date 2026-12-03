@@ -409,60 +409,66 @@ export default function AttendanceReportsView({
             </span>
           </div>
         ) : (
-          <div className="golden-os-list-shell hide-on-print">
-            {displayedStudents.map((student) => {
-              const isLow = Boolean(student.low_attendance || Number(student.percentage) < 75);
-              const isRowSelected = isDesktopSplit && activeRoute?.mode !== 'controls' && desktopDetailStudent && String(desktopDetailStudent.id) === String(student.id);
-              return (
-                <button
-                  key={student.id}
-                  type="button"
-                  className={`golden-os-list-row ${isRowSelected ? 'is-selected' : ''}`}
-                  onClick={() => navigateRoute({ mode: 'detail', id: student.id, item: student })}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <div
-                      className="golden-os-avatar"
-                      style={
-                        isLow
-                          ? { background: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c' }
-                          : undefined
-                      }
-                    >
-                      {getInitials(student.name)}
-                    </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          fontSize: '0.92rem',
-                          fontWeight: 700,
-                          color: '#25231f',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {student.name}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.75rem',
-                          color: '#6b5b3e',
-                          fontWeight: 500,
-                          marginTop: '2px',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        Roll {student.roll || '—'} · {student.dep || 'Unassigned'} · {student.present_days}/{student.total_days} days · {student.percentage}%
-                      </div>
-                    </div>
-                  </div>
-                  <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
-                </button>
-              );
-            })}
+          <div className="monthly-register-card hide-on-print">
+            <div className="monthly-register-table-wrap" data-no-swipe="true">
+              <table className="monthly-register-table student-master-register-table">
+                <thead>
+                  <tr>
+                    <th className="monthly-register-sticky col-roll">Roll</th>
+                    <th className="monthly-register-sticky col-name">Student Name</th>
+                    <th>Dept</th>
+                    <th>P / T</th>
+                    <th className="col-pct">%</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...displayedStudents]
+                    .sort((a, b) => String(a.roll ?? '').localeCompare(String(b.roll ?? ''), undefined, { numeric: true, sensitivity: 'base' }))
+                    .map((student) => {
+                      const isLow = Boolean(student.low_attendance || Number(student.percentage) < 75);
+                      const isRowSelected = isDesktopSplit && activeRoute?.mode !== 'controls' && desktopDetailStudent && String(desktopDetailStudent.id) === String(student.id);
+                      return (
+                        <tr
+                          key={student.id}
+                          className={`student-reg-row ${isRowSelected ? 'is-selected' : ''}`}
+                          onClick={() => navigateRoute({ mode: 'detail', id: student.id, item: student })}
+                        >
+                          <td className="monthly-register-sticky col-roll">{student.roll || '—'}</td>
+                          <td className="monthly-register-sticky col-name">
+                            <button
+                              type="button"
+                              className="monthly-register-name-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateRoute({ mode: 'detail', id: student.id, item: student });
+                              }}
+                              title={student.name}
+                            >
+                              {student.name}
+                            </button>
+                          </td>
+                          <td className="student-reg-cell-muted">{student.dep || '—'}</td>
+                          <td className="student-reg-cell-muted">{student.present_days}/{student.total_days}</td>
+                          <td className={`col-pct ${isLow ? 'is-low' : 'is-safe'}`}>{student.percentage}%</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="student-reg-edit-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigateRoute({ mode: 'detail', id: student.id, item: student });
+                              }}
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
         {!isDesktopSplit && renderPrintOnlyBlock()}

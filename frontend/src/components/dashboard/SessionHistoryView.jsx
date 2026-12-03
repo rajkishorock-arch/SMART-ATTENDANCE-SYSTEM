@@ -436,153 +436,108 @@ export default function SessionHistoryView({
                 )}
               </div>
             </div>
-            <div className="date-picker-row" style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
-              <button
-                type="button"
-                aria-label="Previous day"
-                onClick={() => { if (playCyberSound) playCyberSound('click'); shiftDate(historyFilterDate, -1, setHistoryFilterDate); }}
-                className="golden-os-feedback-filter-btn"
-                style={{ width: '36px', minWidth: '36px', height: '40px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px' }}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <input
-                type="date"
-                className="form-input flex-input"
-                aria-label="Session date"
-                value={historyFilterDate}
-                onChange={e => setHistoryFilterDate(e.target.value)}
-                style={{ flex: 1, minWidth: 0, background: '#ffffff', height: '40px', padding: '0 8px', fontSize: '0.84rem', margin: 0 }}
-              />
-              <button
-                type="button"
-                aria-label="Next day"
-                onClick={() => { if (playCyberSound) playCyberSound('click'); shiftDate(historyFilterDate, 1, setHistoryFilterDate); }}
-                className="golden-os-feedback-filter-btn"
-                style={{ width: '36px', minWidth: '36px', height: '40px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px' }}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
+            <div className="students-half-row">
+              <div className="date-picker-row" style={{ display: 'flex', alignItems: 'center', gap: '4px', width: '100%', minWidth: 0 }}>
+                <button
+                  type="button"
+                  aria-label="Previous day"
+                  onClick={() => { if (playCyberSound) playCyberSound('click'); shiftDate(historyFilterDate, -1, setHistoryFilterDate); }}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ width: '28px', minWidth: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px' }}
+                >
+                  <ChevronLeft size={14} />
+                </button>
+                <input
+                  type="date"
+                  className="form-input flex-input"
+                  aria-label="Session date"
+                  value={historyFilterDate}
+                  onChange={e => setHistoryFilterDate(e.target.value)}
+                  style={{ flex: 1, minWidth: 0, background: '#ffffff', height: '36px', padding: '0 6px', fontSize: '0.76rem', margin: 0 }}
+                />
+                <button
+                  type="button"
+                  aria-label="Next day"
+                  onClick={() => { if (playCyberSound) playCyberSound('click'); shiftDate(historyFilterDate, 1, setHistoryFilterDate); }}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ width: '28px', minWidth: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px' }}
+                >
+                  <ChevronRight size={14} />
+                </button>
+              </div>
 
-          {/* Row 2: Branch & Subject (2-col responsive) */}
-          {userRole === 'admin' ? (
-            <div className="golden-os-fields-2" style={{ gap: '8px' }}>
-              <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Branch</label>
+              {userRole === 'admin' ? (
                 <select
                   className="form-input"
+                  aria-label="Filter by branch"
                   value={selectedHistoryDept}
                   onChange={e => setSelectedHistoryDept(e.target.value)}
-                  style={{ background: '#ffffff', height: '40px' }}
+                  style={{ background: '#ffffff', height: '36px', fontSize: '0.78rem', padding: '0 8px', width: '100%', minWidth: 0 }}
                 >
                   {departmentsList.map(d => (
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
-              </div>
-              <div className="form-group" style={{ margin: 0 }}>
-                <label className="form-label">Subject</label>
-                <select
-                  className="form-input"
-                  value={selectedHistorySubjectId}
-                  onChange={e => setSelectedHistorySubjectId(e.target.value)}
-                  style={{ background: '#ffffff', height: '40px' }}
-                >
-                  {filteredSubjectsForDept.map(s => (
-                    <option key={s.id} value={s.id.toString()}>
-                      {s.name} ({s.code})
-                    </option>
-                  ))}
-                  {filteredSubjectsForDept.length > 1 && (
-                    <option value="all">All Subjects ({selectedHistoryDept || 'Branch'})</option>
-                  )}
-                </select>
-              </div>
+              ) : (
+                <div style={{
+                  height: '36px',
+                  padding: '0 10px',
+                  background: '#faf5ea',
+                  border: '1px solid #e7dac0',
+                  borderRadius: '10px',
+                  color: '#6e4e1c',
+                  fontSize: '0.76rem',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  minWidth: 0,
+                  overflow: 'hidden',
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                }}>
+                  <BookOpen size={13} style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {currentUser?.details?.subject_name || 'Assigned Subject'}
+                  </span>
+                </div>
+              )}
             </div>
-          ) : (
-            <div style={{
-              padding: '9px 12px',
-              background: '#faf5ea',
-              border: '1px solid #e7dac0',
-              borderRadius: '10px',
-              color: '#6e4e1c',
-              fontSize: '0.84rem',
-              fontWeight: 700,
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-            }}>
-              <BookOpen size={14} />
-              <span>{currentUser?.details?.subject_name || 'Assigned Subject'} ({currentUser?.details?.subject_code || 'N/A'})</span>
-            </div>
-          )}
+          </div>
 
-          {/* Row 3: Instant 0ms Period Slot Selector + Quick Pills */}
-          <div className="form-group" style={{ margin: 0, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <label className="form-label" style={{ margin: 0 }}>Period</label>
+          {/* Row 2: Subject & Period (50-50) */}
+          <div className={`students-half-row ${userRole === 'admin' ? '' : 'is-single'}`}>
+            {userRole === 'admin' && (
+              <select
+                className="form-input"
+                aria-label="Filter by subject"
+                value={selectedHistorySubjectId}
+                onChange={e => setSelectedHistorySubjectId(e.target.value)}
+                style={{ background: '#ffffff', height: '36px', fontSize: '0.78rem', padding: '0 8px', width: '100%', minWidth: 0 }}
+              >
+                {filteredSubjectsForDept.map(s => (
+                  <option key={s.id} value={s.id.toString()}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+                {filteredSubjectsForDept.length > 1 && (
+                  <option value="all">All Subjects</option>
+                )}
+              </select>
+            )}
+
             <select
               className="form-input"
               aria-label="Filter by period"
               value={historyFilterPeriod}
               onChange={e => setHistoryFilterPeriod(e.target.value)}
-              style={{ background: '#ffffff', height: '40px' }}
+              style={{ background: '#ffffff', height: '36px', fontSize: '0.78rem', padding: '0 8px', width: '100%', minWidth: 0 }}
             >
               <option value="">All Periods (Full Day)</option>
               {PERIOD_OPTIONS.map(opt => (
                 <option key={opt.value} value={opt.value}>{opt.label}</option>
               ))}
             </select>
-
-            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (playCyberSound) playCyberSound('click');
-                  setHistoryFilterPeriod('');
-                }}
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: '999px',
-                  fontSize: '0.72rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: !historyFilterPeriod ? '1px solid #785927' : '1px solid #e4d8bd',
-                  background: !historyFilterPeriod ? '#785927' : '#ffffff',
-                  color: !historyFilterPeriod ? '#ffffff' : '#6b5b3e',
-                }}
-              >
-                All Periods
-              </button>
-              {PERIOD_OPTIONS.map((opt, i) => {
-                const pNum = i + 1;
-                const active = historyFilterPeriod === opt.value || extractPeriodNumber(historyFilterPeriod) === pNum;
-                const hasData = recordedPeriodSet.has(pNum);
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => {
-                      if (playCyberSound) playCyberSound('click');
-                      setHistoryFilterPeriod(active ? '' : opt.value);
-                    }}
-                    style={{
-                      padding: '4px 9px',
-                      borderRadius: '999px',
-                      fontSize: '0.72rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      border: active ? '1px solid #785927' : hasData ? '1px solid #cfa963' : '1px solid #e4d8bd',
-                      background: active ? '#785927' : hasData ? '#faf3e3' : '#ffffff',
-                      color: active ? '#ffffff' : hasData ? '#6e4e1c' : '#8a7b63',
-                    }}
-                  >
-                    P{pNum}
-                  </button>
-                );
-              })}
-            </div>
           </div>
         </div>
 
@@ -642,68 +597,74 @@ export default function SessionHistoryView({
               </div>
             </div>
 
-            <div className="golden-os-list-shell">
-              {filteredSessions.map(session => {
-                const sessionKey = buildSessionKey(session);
-                const totalSt = (session.present_count || 0) + (session.absent_count || 0) || 1;
-                const pct = Math.round(((session.present_count || 0) / totalSt) * 100);
-                const showSubLine = !historyFilterDate || selectedHistorySubjectId === 'all';
-                const subMeta = [
-                  !historyFilterDate ? session.date : '',
-                  session.subject_name ? `${session.subject_name}${session.subject_code ? ` (${session.subject_code})` : ''}` : '',
-                ].filter(Boolean).join(' · ');
+            <div className="monthly-register-card">
+              <div className="monthly-register-table-wrap" data-no-swipe="true">
+                <table className="monthly-register-table student-master-register-table">
+                  <thead>
+                    <tr>
+                      <th className="monthly-register-sticky col-roll">Period</th>
+                      <th className="monthly-register-sticky col-name">Subject / Slot</th>
+                      <th>Date</th>
+                      <th>P / A</th>
+                      <th className="col-pct">%</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredSessions.map(session => {
+                      const sessionKey = buildSessionKey(session);
+                      const totalSt = (session.present_count || 0) + (session.absent_count || 0) || 1;
+                      const pct = Math.round(((session.present_count || 0) / totalSt) * 100);
+                      const slotLabel = session.period_label || (getPeriodSlotLabel ? getPeriodSlotLabel(session.period) : session.period);
+                      const subjectText = session.subject_name
+                        ? `${session.subject_name}${session.subject_code ? ` (${session.subject_code})` : ''}`
+                        : slotLabel;
 
-                return (
-                  <button
-                    key={sessionKey}
-                    type="button"
-                    className="golden-os-list-row"
-                    onClick={() => openSessionDetail(session)}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div className="golden-os-avatar">{shortPeriodBadge(session.period)}</div>
-                      <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                        <span style={{
-                          fontSize: '0.92rem',
-                          fontWeight: 700,
-                          color: '#25231f',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {session.period_label || (getPeriodSlotLabel ? getPeriodSlotLabel(session.period) : session.period)}
-                        </span>
-                        {showSubLine && subMeta && (
-                          <span style={{
-                            fontSize: '0.73rem',
-                            color: '#6b5b3e',
-                            fontWeight: 500,
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}>
-                            {subMeta}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <span style={{
-                        padding: '3px 8px',
-                        borderRadius: '999px',
-                        fontSize: '0.68rem',
-                        fontWeight: 700,
-                        background: pct >= 75 ? 'rgba(5, 150, 105, 0.1)' : '#faf5ea',
-                        color: pct >= 75 ? '#047857' : '#6e4e1c',
-                        border: `1px solid ${pct >= 75 ? 'rgba(5, 150, 105, 0.25)' : '#dfcfaf'}`,
-                      }}>
-                        {session.present_count}P · {session.absent_count}A
-                      </span>
-                      <ChevronRight size={16} color="#8c734b" />
-                    </div>
-                  </button>
-                );
-              })}
+                      return (
+                        <tr
+                          key={sessionKey}
+                          className="student-reg-row"
+                          onClick={() => openSessionDetail(session)}
+                        >
+                          <td className="monthly-register-sticky col-roll" style={{ fontFamily: 'monospace' }}>
+                            {shortPeriodBadge(session.period)}
+                          </td>
+                          <td className="monthly-register-sticky col-name">
+                            <button
+                              type="button"
+                              className="monthly-register-name-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openSessionDetail(session);
+                              }}
+                              title={`${subjectText} · ${slotLabel}`}
+                            >
+                              {subjectText}
+                            </button>
+                          </td>
+                          <td className="student-reg-cell-muted">{session.date || '—'}</td>
+                          <td className="student-reg-cell-muted">
+                            {session.present_count}P · {session.absent_count}A
+                          </td>
+                          <td className={`col-pct ${pct < 75 ? 'is-low' : 'is-safe'}`}>{pct}%</td>
+                          <td>
+                            <button
+                              type="button"
+                              className="student-reg-edit-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openSessionDetail(session);
+                              }}
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           </>
         )}

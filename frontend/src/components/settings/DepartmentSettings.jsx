@@ -475,30 +475,61 @@ export default function DepartmentSettings({
           </div>
         )
       ) : (
-        <div className="golden-os-list-shell">
-          {visibleDepts.map(dept => (
-            <button
-              key={dept.id}
-              type="button"
-              className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && selectedDeptForDetail && String(selectedDeptForDetail.id) === String(dept.id) ? 'is-selected' : ''}`}
-              onClick={() => openDetailPage(dept)}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                <div className="golden-os-avatar" style={{ fontSize: '0.72rem', fontFamily: 'monospace' }}>
-                  {getBranchBadge(dept.name, dept.code)}
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {dept.name}
-                  </div>
-                  <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px' }}>
-                    {dept.code ? `Code: ${dept.code}` : `ID #${dept.id}`}
-                  </div>
-                </div>
-              </div>
-              <ChevronRight size={16} color="#8c734b" />
-            </button>
-          ))}
+        <div className="monthly-register-card">
+          <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <table className="monthly-register-table student-master-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">Code</th>
+                  <th className="monthly-register-sticky col-name">Branch Name</th>
+                  <th>ID</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleDepts.map(dept => {
+                  const isSelected = isDesktopSplit && !registerViewContent && selectedDeptForDetail && String(selectedDeptForDetail.id) === String(dept.id);
+                  return (
+                    <tr
+                      key={dept.id}
+                      className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                      onClick={() => openDetailPage(dept)}
+                    >
+                      <td className="monthly-register-sticky col-roll" style={{ fontFamily: 'monospace' }}>
+                        {dept.code || `#${dept.id}`}
+                      </td>
+                      <td className="monthly-register-sticky col-name">
+                        <button
+                          type="button"
+                          className="monthly-register-name-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDetailPage(dept);
+                          }}
+                          title={dept.name}
+                        >
+                          {dept.name}
+                        </button>
+                      </td>
+                      <td className="student-reg-cell-muted">#{dept.id}</td>
+                      <td>
+                        <button
+                          type="button"
+                          className="student-reg-edit-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openDetailPage(dept);
+                          }}
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>
