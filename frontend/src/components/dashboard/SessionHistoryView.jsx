@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { BookOpen, Calendar, ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
+import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import {
   normalizeToIsoDate,
   isoToDmyDate,
@@ -49,6 +50,7 @@ export default function SessionHistoryView({
 }) {
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
+  const isDesktopSplit = useDesktopSplit();
 
   const [localSessionKey, setLocalSessionKey] = useState(null);
   const activeSessionKey = setRouteSessionKey ? routeSessionKey : localSessionKey;
@@ -123,9 +125,10 @@ export default function SessionHistoryView({
   };
 
   /* ===== DEDICATED SESSION DETAIL PAGE ===== */
+  let detailViewContent = null;
   if (activeSessionKey) {
     if (!selectedSession) {
-      return (
+      detailViewContent = (
         <div key="sh-detail-empty" className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
           <div className="golden-os-window" style={{ padding: '24px', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center' }}>
             <Calendar size={28} style={{ color: '#9c8b6e' }} />
@@ -136,7 +139,7 @@ export default function SessionHistoryView({
           </div>
         </div>
       );
-    }
+    } else {
 
     const totalCount = (selectedSession.present_count || 0) + (selectedSession.absent_count || 0);
     const fillRate = totalCount > 0 ? Math.round((selectedSession.present_count / totalCount) * 100) : 0;
@@ -152,7 +155,7 @@ export default function SessionHistoryView({
       return matchQuery && matchStatus;
     });
 
-    return (
+    detailViewContent = (
       <div key="sh-detail-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
           {/* KPI Strip */}
           <div className="golden-os-kpi-strip">
@@ -361,6 +364,11 @@ export default function SessionHistoryView({
           )}
       </div>
     );
+    }
+  }
+
+  if (!isDesktopSplit && detailViewContent) {
+    return detailViewContent;
   }
 
   /* ===== MAIN GOLDEN GATE SESSION HISTORY VIEW (Instant 0ms Filters + All Periods + Date Selector) ===== */
@@ -380,8 +388,8 @@ export default function SessionHistoryView({
   const now = new Date();
   const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
-  return (
-    <div key="sh-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+  const filterSection = (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {/* Organized Date & Class Filter Section */}
         <div className="golden-os-form-section" style={{ gap: '10px' }}>
           {/* Row 1: Date Picker Bar + All Dates Toggle + Refresh */}
@@ -579,6 +587,11 @@ export default function SessionHistoryView({
         </div>
 
         {/* Sessions List */}
+    </div>
+  );
+
+  const sessionsListSection = (
+    <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {filteredSessions.length === 0 ? (
           <div className="golden-os-inset-card" style={{ padding: '28px 16px', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
             <Calendar size={28} style={{ color: '#9c8b6e' }} />
@@ -694,6 +707,26 @@ export default function SessionHistoryView({
             </div>
           </>
         )}
+    </div>
+  );
+
+  if (isDesktopSplit) {
+    return (
+      <div key="sh-split-view" className="desktop-split-view golden-os-page-bottom-safe">
+        <div className="desktop-split-left">
+          {filterSection}
+        </div>
+        <div className="desktop-split-right">
+          {detailViewContent || sessionsListSection}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div key="sh-list-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      {filterSection}
+      {sessionsListSection}
     </div>
   );
 }

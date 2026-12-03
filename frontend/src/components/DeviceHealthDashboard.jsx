@@ -436,16 +436,7 @@ export default function DeviceHealthDashboard({
   const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {/* Compact Top Action Bar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            {summary ? (
-              <div className="golden-os-mobile-hide" style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.8rem', fontWeight: 700, color: '#58534a' }}>
-                <span>{summary.total_devices} Total</span>
-                <span style={{ color: '#059669' }}>• {summary.online_count} Online</span>
-                <span style={{ color: summary.offline_count > 0 ? '#dc2626' : '#696358' }}>• {summary.offline_count} Offline</span>
-                <span style={{ color: '#80602c' }}>• {summary.healthy_cameras} Cameras OK</span>
-              </div>
-            ) : <div />}
-
+          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <button
                 type="button"

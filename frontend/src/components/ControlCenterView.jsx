@@ -20,6 +20,7 @@ import {
   TrendingUp,
   Megaphone,
 } from 'lucide-react';
+import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
 export default function ControlCenterView({
   userRole,
@@ -245,10 +246,16 @@ export default function ControlCenterView({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const isDesktopSplit = useDesktopSplit();
+
   return (
     <div
       className="control-center-dedicated-view golden-os-page-bottom-safe"
-      style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+      style={
+        isDesktopSplit
+          ? { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '16px', alignItems: 'start' }
+          : { display: 'flex', flexDirection: 'column', gap: '14px' }
+      }
     >
       {visibleSections.map((section) => (
         <div
