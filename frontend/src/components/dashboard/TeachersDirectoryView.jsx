@@ -1084,7 +1084,7 @@ export default function TeachersDirectoryView({
                           {activeSubjectForDetail.name}
                         </h3>
                         <div style={{ fontSize: '0.78rem', color: '#6b5b3e', fontWeight: 600 }}>
-                          Code {selectedSubjectDetail.code} · {selectedSubjectDetail.department}
+                          Code {activeSubjectForDetail.code} · {activeSubjectForDetail.department}
                         </div>
                       </div>
                     </div>
@@ -1093,7 +1093,7 @@ export default function TeachersDirectoryView({
                       <button
                         type="button"
                         onClick={() => {
-                          setNewSchedule(prev => ({ ...prev, subject_id: selectedSubjectDetail.id.toString() }));
+                          setNewSchedule(prev => ({ ...prev, subject_id: activeSubjectForDetail.id.toString() }));
                           if (onOpenScheduleFromSubject) {
                             onOpenScheduleFromSubject();
                           } else {
@@ -1107,13 +1107,13 @@ export default function TeachersDirectoryView({
                         <Calendar size={14} />
                         <span>Add Class Schedule</span>
                       </button>
-                      {userRole === 'admin' && handleUnassignTeacherSubject && (selectedSubjectDetail.teacher_id || (Array.isArray(selectedSubjectDetail.assigned_teachers) && selectedSubjectDetail.assigned_teachers.length > 0)) && (
+                      {userRole === 'admin' && handleUnassignTeacherSubject && (activeSubjectForDetail.teacher_id || (Array.isArray(activeSubjectForDetail.assigned_teachers) && activeSubjectForDetail.assigned_teachers.length > 0)) && (
                         <button
                           type="button"
                           onClick={async () => {
-                            const targetTid = selectedSubjectDetail.teacher_id || selectedSubjectDetail.assigned_teachers[0]?.teacher_id;
+                            const targetTid = activeSubjectForDetail.teacher_id || activeSubjectForDetail.assigned_teachers[0]?.teacher_id;
                             if (targetTid) {
-                              await handleUnassignTeacherSubject(targetTid, selectedSubjectDetail.id);
+                              await handleUnassignTeacherSubject(targetTid, activeSubjectForDetail.id);
                               setSelectedSubjectDetail(prev => prev ? { ...prev, teacher_id: null, teacher_name: 'Not Assigned', assigned_teachers: [] } : prev);
                             }
                           }}
@@ -1137,7 +1137,7 @@ export default function TeachersDirectoryView({
                       {userRole === 'admin' && handleDeleteSubject && (
                         <button
                           type="button"
-                          onClick={() => handleDeleteSubject(selectedSubjectDetail.id)}
+                          onClick={() => handleDeleteSubject(activeSubjectForDetail.id)}
                           style={{
                             padding: '9px 14px',
                             borderRadius: '10px',
