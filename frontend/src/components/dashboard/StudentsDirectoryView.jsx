@@ -94,6 +94,16 @@ export default function StudentsDirectoryView({
   const isDesktopSplit = useDesktopSplit();
   const [deletingStudentId, setDeletingStudentId] = useState(null);
   const [openDetailSection, setOpenDetailSection] = useState(null); // 'identity' | 'contact' | null
+  const [studentSemesterFilter, setStudentSemesterFilter] = useState('');
+
+  const normSem = (val) => {
+    const m = String(val || '').match(/(\d+)/);
+    return m ? m[1] : String(val || '').trim().toLowerCase();
+  };
+  const visibleStudents = (filteredStudents || []).filter((st) => {
+    if (!studentSemesterFilter) return true;
+    return st.semester && normSem(st.semester) === normSem(studentSemesterFilter);
+  });
 
   const handleOpenRegisterPage = () => {
     if (serverWarmingUp) return;
@@ -374,7 +384,7 @@ export default function StudentsDirectoryView({
   ) : null;
 
   /* ===== DEDICATED STUDENT DETAIL & EDIT PAGE (Golden Gate macOS) ===== */
-  const activeDetailStudent = editingStudent || (isDesktopSplit && !showAddModal && filteredStudents.length > 0 ? filteredStudents[0] : null);
+  const activeDetailStudent = editingStudent || (isDesktopSplit && !showAddModal && visibleStudents.length > 0 ? visibleStudents[0] : null);
   const detailContent = activeDetailStudent ? (() => {
     const hasFace = Boolean(activeDetailStudent.photo && activeDetailStudent.photo !== 'no');
     const isSyncedEditing = Boolean(editingStudent && editingStudent.id === activeDetailStudent.id);
@@ -784,21 +794,36 @@ export default function StudentsDirectoryView({
   /* ===== MAIN GOLDEN GATE STUDENT DIRECTORY VIEW ===== */
   const listContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-      {/* Filters & Register Action */}
-      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-        <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
-          <input
-            type="text"
+      {/* Filters & Register Action (Half-Half 2-Row Grid) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+        <div className="students-half-row">
+          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
+            <input
+              type="text"
+              className="form-input"
+              style={{ paddingLeft: '34px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box' }}
+              placeholder="Search student..."
+              value={studentSearch}
+              onChange={e => setStudentSearch(e.target.value)}
+            />
+            <Search size={14} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
+          </div>
+
+          <select
             className="form-input"
-            style={{ paddingLeft: '38px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
-            placeholder="Search student by name, roll, or ID..."
-            value={studentSearch}
-            onChange={e => setStudentSearch(e.target.value)}
-          />
-          <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+            aria-label="Filter students by semester"
+            style={{ width: '100%', minWidth: 0, background: '#ffffff' }}
+            value={studentSemesterFilter}
+            onChange={e => setStudentSemesterFilter(e.target.value)}
+          >
+            <option value="">All Semesters</option>
+            {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+              <option key={sem} value={sem}>Sem {sem}</option>
+            ))}
+          </select>
         </div>
 
-        <div className={`students-half-row ${(userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? '' : 'is-single'}`} style={{ flex: '1 1 280px' }}>
+        <div className={`students-half-row ${(userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? '' : 'is-single'}`}>
           {userRole === 'admin' ? (
             <select
               className="form-input"
@@ -845,7 +870,7 @@ export default function StudentsDirectoryView({
       </div>
 
       {/* Clean Scannable Student Rows */}
-      {filteredStudents.length === 0 ? (
+      {visibleStudents.length === 0 ? (
         <div className="golden-os-inset-card" style={{ padding: '36px 16px', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
           <BookOpen size={30} style={{ color: '#9c8b6e' }} />
           <span style={{ fontWeight: 700, color: '#2b2112', fontSize: '0.92rem' }}>No registered students found</span>
@@ -853,7 +878,7 @@ export default function StudentsDirectoryView({
         </div>
       ) : (
         <div className="golden-os-list-shell">
-          {filteredStudents.map(student => {
+          {visibleStudents.map(student => {
             const isSelected = isDesktopSplit && !showAddModal && activeDetailStudent?.id === student.id;
             return (
               <button
