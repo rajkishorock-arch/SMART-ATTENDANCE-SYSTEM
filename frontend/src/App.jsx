@@ -8629,7 +8629,10 @@ export default function App() {
       fetchStudents();
       fetchStats();
       setShowAddModal(false);
-      setStudentMessage(`Student "${data.name}" registered successfully. Password setup email sent to ${data.email || 'student'}.`);
+      setFormError('');
+      setStudentError('');
+      playCyberSound('success');
+      addDiagnosticLog(`Student "${data.name}" registered; password setup email queued for ${data.email || 'student'}.`);
       // Reset form
       setNewStudent({
         id: '',
