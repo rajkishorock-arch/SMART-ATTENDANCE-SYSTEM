@@ -707,22 +707,26 @@ export default function StudentsDirectoryView({
                   setCaptureStudent(editingStudent);
                   setShowWebcamModal(true);
                 }}
-                className="golden-os-feedback-filter-btn"
+                className="active-haptic"
                 style={{
-                  padding: '9px 14px',
-                  borderRadius: '10px',
+                  padding: '11px 16px',
+                  borderRadius: '12px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '7px',
+                  gap: '8px',
                   width: '100%',
-                  background: '#faf5ea',
-                  borderColor: '#c49a45',
-                  color: '#6e4e1c',
+                  background: 'linear-gradient(145deg, #2563eb 0%, #1d4ed8 100%)',
+                  border: '1px solid rgba(147, 197, 253, 0.55)',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  fontSize: '0.86rem',
+                  cursor: 'pointer',
+                  boxShadow: '0 8px 22px rgba(37, 99, 235, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35)',
                 }}
               >
-                <Camera size={15} />
-                <span>{hasFace ? 'Scan & Update Face Photo' : 'Scan & Enroll Face Photo'}</span>
+                <Camera size={16} color="#ffffff" />
+                <span style={{ color: '#ffffff' }}>{hasFace ? 'Scan & Update Face Photo' : 'Scan & Enroll Face Photo'}</span>
               </button>
             </div>
 

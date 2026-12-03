@@ -44,7 +44,7 @@
   --color-text-dim: #94a3b8;
 
   /* Typography Scale */
-  --font-family: 'Inter', 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", 'Inter', 'Plus Jakarta Sans', 'Outfit', "Segoe UI", Roboto, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 
   /* Spacing & Radii */
@@ -11575,4 +11575,39 @@ html.dark-mode .golden-apple-btn-soft-amber {
 
 html.dark-mode .golden-apple-btn-soft-amber span {
   color: #fcd34d !important;
+}
+
+/* Global Apple / iPhone Crisp Luminous Typography */
+html, body, button, input, select, textarea {
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, h4,
+.header-title-area h1,
+.golden-os-list-head,
+.golden-os-form-section-title {
+  letter-spacing: -0.022em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.78);
+}
+
+html.dark-mode h1,
+html.dark-mode h2,
+html.dark-mode h3,
+html.dark-mode h4,
+html.dark-mode .header-title-area h1,
+html.dark-mode .golden-os-list-head,
+html.dark-mode .golden-os-form-section-title {
+  text-shadow: 0 0 18px rgba(255, 255, 255, 0.14);
+}
+
+.golden-os-primary-action,
+.golden-os-action-pill {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 6px 18px rgba(120, 89, 39, 0.28) !important;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.16);
 }
