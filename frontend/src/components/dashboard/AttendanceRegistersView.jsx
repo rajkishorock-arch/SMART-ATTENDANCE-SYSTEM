@@ -11,6 +11,7 @@ import {
   extractPeriodNumber,
 } from '../../utils/attendanceDateUtils';
 import UserAvatar from '../common/UserAvatar';
+import MonthlyAttendanceRegisterGrid from './MonthlyAttendanceRegisterGrid';
 
 export function AttendanceRegistersHeaderAction() {
   return null;
@@ -105,6 +106,8 @@ export default function AttendanceRegistersView({
   routeLogId = null,
   onCloseSubView,
   filteredLogs = [],
+  allLogs = [],
+  students = [],
   departments = [],
   subjects = [],
   exportToCSV,
@@ -116,6 +119,7 @@ export default function AttendanceRegistersView({
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
   const isDesktopSplit = useDesktopSplit();
+  const [viewMode, setViewMode] = useState('register'); // 'register' | 'daily'
   const [periodFilter, setPeriodFilter] = useState('');
   const [updatingStatus, setUpdatingStatus] = useState('');
   const [statusFeedback, setStatusFeedback] = useState(null);
@@ -705,26 +709,93 @@ export default function AttendanceRegistersView({
     </div>
   );
 
+  const modeSwitcherBar = (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+      <nav aria-label="Attendance logs view mode" className="golden-os-segmented" style={{ width: 'auto', minWidth: '210px' }}>
+        {[
+          { id: 'register', label: 'Register' },
+          { id: 'daily', label: 'Daily' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            aria-pressed={viewMode === tab.id}
+            className={`golden-os-segmented-btn ${viewMode === tab.id ? 'active' : ''}`}
+            onClick={() => {
+              if (playCyberSound) playCyberSound('click');
+              setViewMode(tab.id);
+              if (tab.id === 'register' && setSelectedAuditLog) {
+                setSelectedAuditLog(null);
+              }
+            }}
+            style={{ padding: '7px 18px', fontSize: '0.8rem' }}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+
+  if (viewMode === 'register') {
+    const registerPanel = (
+      <div key="logs-register-view" className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {modeSwitcherBar}
+        <MonthlyAttendanceRegisterGrid
+          allLogs={allLogs.length > 0 ? allLogs : filteredLogs}
+          students={students}
+          departments={departments}
+          subjects={subjects}
+          logDeptFilter={logDeptFilter}
+          setLogDeptFilter={setLogDeptFilter}
+          logSearch={logSearch}
+          setLogSearch={setLogSearch}
+          onSelectLog={(log) => openLogDetail(log)}
+          playCyberSound={playCyberSound}
+        />
+      </div>
+    );
+
+    if (isDesktopSplit && explicitDetailLog && detailViewContent) {
+      return (
+        <div className="desktop-split-view">
+          <div className="desktop-split-left">{registerPanel}</div>
+          <div className="desktop-split-right">{detailViewContent}</div>
+        </div>
+      );
+    }
+
+    return registerPanel;
+  }
+
   if (isDesktopSplit) {
     return (
-      <div className="desktop-split-view">
-        <div className="desktop-split-left">
-          {listViewContent}
-        </div>
-        <div className="desktop-split-right">
-          {detailViewContent || (
-            <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
-              <Calendar size={30} style={{ color: '#9c8b6e' }} />
-              <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select an attendance log</div>
-              <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
-                Click any student check-in record on the left to inspect verification details and update status.
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {modeSwitcherBar}
+        <div className="desktop-split-view">
+          <div className="desktop-split-left">
+            {listViewContent}
+          </div>
+          <div className="desktop-split-right">
+            {detailViewContent || (
+              <div className="golden-os-window" style={{ padding: '36px 24px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+                <Calendar size={30} style={{ color: '#9c8b6e' }} />
+                <div style={{ fontWeight: 700, fontSize: '0.96rem', color: '#2b2112' }}>Select an attendance log</div>
+                <div style={{ fontSize: '0.82rem', color: '#6b5b3e', maxWidth: '300px' }}>
+                  Click any student check-in record on the left to inspect verification details and update status.
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </div>
     );
   }
 
-  return listViewContent;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      {modeSwitcherBar}
+      {listViewContent}
+    </div>
+  );
 }

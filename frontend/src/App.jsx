@@ -11527,6 +11527,8 @@ export default function App() {
             routeLogId={routeLogId}
             onCloseSubView={handleNavigateBack}
             filteredLogs={filteredLogs}
+            allLogs={logs}
+            students={students}
             departments={departments}
             subjects={subjects}
             exportToCSV={exportToCSV}

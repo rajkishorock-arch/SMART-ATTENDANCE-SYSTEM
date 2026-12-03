@@ -1,0 +1,440 @@
+import { useMemo, useState } from 'react';
+import { ChevronLeft, ChevronRight, Download, Search, Calendar, Printer } from 'lucide-react';
+import { normalizeToIsoDate } from '../../utils/attendanceDateUtils';
+
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+const parseRollSortValue = (roll) => {
+  const s = String(roll ?? '').trim();
+  const num = parseInt(s.replace(/\D+/g, ''), 10);
+  return Number.isNaN(num) ? Number.MAX_SAFE_INTEGER : num;
+};
+
+const getBadgeMeta = (status, isSunday) => {
+  const s = String(status || '').toLowerCase();
+  if (s === 'present') {
+    return { code: 'P', label: 'Present', cls: 'is-present' };
+  }
+  if (s === 'late') {
+    return { code: 'L', label: 'Late', cls: 'is-late' };
+  }
+  if (s === 'absent') {
+    return { code: 'A', label: 'Absent', cls: 'is-absent' };
+  }
+  if (isSunday) {
+    return { code: 'S', label: 'Sunday', cls: 'is-sunday' };
+  }
+  return { code: '—', label: 'No class', cls: 'is-empty' };
+};
+
+export default function MonthlyAttendanceRegisterGrid({
+  allLogs = [],
+  students = [],
+  departments = [],
+  subjects = [],
+  logDeptFilter = '',
+  setLogDeptFilter,
+  logSearch = '',
+  setLogSearch,
+  onSelectLog,
+  playCyberSound = () => {},
+}) {
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+
+  const [selectedMonth, setSelectedMonth] = useState(
+    () => `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
+  );
+  const [subjectFilter, setSubjectFilter] = useState('');
+  const [selectedStudentSummary, setSelectedStudentSummary] = useState(null);
+
+  const [yearNum, monthNum] = useMemo(() => {
+    const [y, m] = String(selectedMonth || '').split('-').map(Number);
+    if (!y || !m) return [now.getFullYear(), now.getMonth() + 1];
+    return [y, m];
+  }, [selectedMonth]);
+
+  const daysInMonth = useMemo(() => new Date(yearNum, monthNum, 0).getDate(), [yearNum, monthNum]);
+
+  const monthDays = useMemo(() => {
+    const arr = [];
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const iso = `${yearNum}-${pad2(monthNum)}-${pad2(d)}`;
+      const dt = new Date(yearNum, monthNum - 1, d);
+      const isSun = dt.getDay() === 0;
+      arr.push({ day: d, dayStr: pad2(d), iso, isSun, isFuture: iso > todayIso });
+    }
+    return arr;
+  }, [yearNum, monthNum, daysInMonth, todayIso]);
+
+  const shiftMonth = (delta) => {
+    if (playCyberSound) playCyberSound('click');
+    const d = new Date(yearNum, monthNum - 1 + delta, 1);
+    setSelectedMonth(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`);
+  };
+
+  // Filter logs for selected month + department + subject
+  const monthLogs = useMemo(() => {
+    const prefix = `${yearNum}-${pad2(monthNum)}-`;
+    return (allLogs || []).filter((log) => {
+      const iso = normalizeToIsoDate(log?.date);
+      if (!iso || !iso.startsWith(prefix)) return false;
+      if (logDeptFilter && String(log.dep || log.department || '').trim() !== String(logDeptFilter).trim()) {
+        return false;
+      }
+      if (subjectFilter) {
+        const matchId = log.subject_id != null && String(log.subject_id) === String(subjectFilter);
+        const subObj = subjects.find((s) => String(s.id) === String(subjectFilter));
+        const matchName = subObj && log.subject_name && String(log.subject_name).trim() === String(subObj.name).trim();
+        if (!matchId && !matchName) return false;
+      }
+      return true;
+    });
+  }, [allLogs, yearNum, monthNum, logDeptFilter, subjectFilter, subjects]);
+
+  // Build unified roll-sorted student rows (from students directory + logs)
+  const registerRows = useMemo(() => {
+    const q = String(logSearch || '').trim().toLowerCase();
+    const byKey = new Map();
+
+    const addOrMergeStudent = (item, fromLog = false) => {
+      const sid = item.student_id ?? item.id;
+      const roll = String(item.roll ?? '').trim();
+      const name = String(item.name || 'Student').trim();
+      const dep = String(item.dep || item.department || '').trim();
+      const key = sid != null ? `id:${sid}` : roll ? `roll:${roll}:${dep}` : `name:${name.toLowerCase()}`;
+
+      if (!byKey.has(key)) {
+        byKey.set(key, {
+          key,
+          studentId: sid,
+          roll,
+          name,
+          dep,
+          logsByDate: new Map(),
+        });
+      } else if (!fromLog) {
+        const existing = byKey.get(key);
+        if (!existing.roll && roll) existing.roll = roll;
+        if (!existing.dep && dep) existing.dep = dep;
+      }
+      return byKey.get(key);
+    };
+
+    (students || []).forEach((st) => {
+      if (logDeptFilter && String(st.dep || '').trim() !== String(logDeptFilter).trim()) return;
+      addOrMergeStudent(st, false);
+    });
+
+    monthLogs.forEach((log) => {
+      const row = addOrMergeStudent(log, true);
+      const iso = normalizeToIsoDate(log?.date);
+      if (!iso) return;
+      if (!row.logsByDate.has(iso)) {
+        row.logsByDate.set(iso, []);
+      }
+      row.logsByDate.get(iso).push(log);
+    });
+
+    const list = Array.from(byKey.values()).filter((row) => {
+      if (!q) return true;
+      return (
+        row.name.toLowerCase().includes(q) ||
+        row.roll.toLowerCase().includes(q) ||
+        row.dep.toLowerCase().includes(q)
+      );
+    });
+
+    list.sort((a, b) => {
+      const ra = parseRollSortValue(a.roll);
+      const rb = parseRollSortValue(b.roll);
+      if (ra !== rb) return ra - rb;
+      return a.name.localeCompare(b.name);
+    });
+
+    return list.map((row) => {
+      let presentCount = 0;
+      let totalClasses = 0;
+      const cells = monthDays.map((dayObj) => {
+        const dayLogs = row.logsByDate.get(dayObj.iso) || [];
+        if (dayLogs.length === 0) {
+          return { ...dayObj, logs: [], badge: getBadgeMeta('', dayObj.isSun) };
+        }
+        // Priority: Present > Late > Absent if multiple periods exist on same day
+        const prio = (l) => {
+          const st = String(l.attendance || '').toLowerCase();
+          if (st === 'present') return 3;
+          if (st === 'late') return 2;
+          if (st === 'absent') return 1;
+          return 0;
+        };
+        const primaryLog = [...dayLogs].sort((a, b) => prio(b) - prio(a))[0];
+        const stLower = String(primaryLog.attendance || '').toLowerCase();
+        if (stLower === 'present' || stLower === 'late' || stLower === 'absent') {
+          totalClasses += 1;
+          if (stLower === 'present' || stLower === 'late') presentCount += 1;
+        }
+        return {
+          ...dayObj,
+          logs: dayLogs,
+          primaryLog,
+          badge: getBadgeMeta(primaryLog.attendance, dayObj.isSun),
+        };
+      });
+      const percentage = totalClasses > 0 ? Math.round((presentCount / totalClasses) * 100) : null;
+      return { ...row, cells, presentCount, totalClasses, percentage };
+    });
+  }, [students, monthLogs, monthDays, logDeptFilter, logSearch]);
+
+  const exportRegisterCSV = () => {
+    if (playCyberSound) playCyberSound('click');
+    const headers = [
+      'Roll No',
+      'Student Name',
+      'Department',
+      ...monthDays.map((d) => `${d.dayStr}/${pad2(monthNum)}`),
+      'Present',
+      'Total',
+      'Percentage',
+    ];
+    const rows = registerRows.map((row) => [
+      row.roll || '',
+      `"${row.name.replace(/"/g, '""')}"`,
+      `"${row.dep.replace(/"/g, '""')}"`,
+      ...row.cells.map((c) => c.badge.code),
+      row.presentCount,
+      row.totalClasses,
+      row.percentage != null ? `${row.percentage}%` : '—',
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `Attendance_Register_${MONTH_NAMES[monthNum - 1]}_${yearNum}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <div className="monthly-register-root" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+      {/* Top Filter & Month Controls */}
+      <div className="golden-os-form-section" style={{ gap: '10px', padding: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Month Stepper */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 200px', minWidth: 0 }}>
+            <button
+              type="button"
+              onClick={() => shiftMonth(-1)}
+              className="golden-os-feedback-filter-btn"
+              style={{ width: '36px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px', flexShrink: 0 }}
+              aria-label="Previous month"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <input
+              type="month"
+              value={selectedMonth}
+              onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
+              className="form-input"
+              aria-label="Select month"
+              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 10px', fontSize: '0.84rem', fontWeight: 700, margin: 0 }}
+            />
+            <button
+              type="button"
+              onClick={() => shiftMonth(1)}
+              className="golden-os-feedback-filter-btn"
+              style={{ width: '36px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px', flexShrink: 0 }}
+              aria-label="Next month"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+
+          {/* Export / Print */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+            <button
+              type="button"
+              onClick={exportRegisterCSV}
+              className="golden-os-primary-action"
+              style={{ padding: '8px 12px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px', width: 'auto' }}
+            >
+              <Download size={14} />
+              <span>Export CSV</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="golden-os-feedback-filter-btn"
+              style={{ padding: '8px 10px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px' }}
+              title="Print Register"
+              aria-label="Print Register"
+            >
+              <Printer size={14} />
+            </button>
+          </div>
+        </div>
+
+        {/* Dept + Subject + Search */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
+          <select
+            className="form-input"
+            aria-label="Filter register by department"
+            value={logDeptFilter}
+            onChange={(e) => setLogDeptFilter?.(e.target.value)}
+            style={{ height: '36px', fontSize: '0.8rem', margin: 0 }}
+          >
+            <option value="">All Departments</option>
+            {departments.map((d) => (
+              <option key={d} value={d}>{d}</option>
+            ))}
+          </select>
+
+          <select
+            className="form-input"
+            aria-label="Filter register by subject"
+            value={subjectFilter}
+            onChange={(e) => setSubjectFilter(e.target.value)}
+            style={{ height: '36px', fontSize: '0.8rem', margin: 0 }}
+          >
+            <option value="">All Subjects</option>
+            {subjects.map((sub) => (
+              <option key={sub.id} value={String(sub.id)}>
+                {sub.name}{sub.code ? ` (${sub.code})` : ''}
+              </option>
+            ))}
+          </select>
+
+          <div style={{ position: 'relative', minWidth: 0 }}>
+            <input
+              type="search"
+              className="form-input"
+              placeholder="Search roll or name..."
+              value={logSearch}
+              onChange={(e) => setLogSearch?.(e.target.value)}
+              style={{ height: '36px', paddingLeft: '32px', fontSize: '0.8rem', margin: 0, width: '100%' }}
+            />
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Selected Student Quick Summary Strip (when tapping a student name) */}
+      {selectedStudentSummary && (
+        <div className="golden-os-inset-card" style={{ padding: '10px 14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#2b2112' }}>
+            Roll {selectedStudentSummary.roll || '—'} · {selectedStudentSummary.name} ({selectedStudentSummary.presentCount}/{selectedStudentSummary.totalClasses} · {selectedStudentSummary.percentage != null ? `${selectedStudentSummary.percentage}%` : '—'})
+          </div>
+          <button
+            type="button"
+            onClick={() => setSelectedStudentSummary(null)}
+            className="golden-os-feedback-filter-btn"
+            style={{ padding: '4px 10px', fontSize: '0.72rem', borderRadius: '8px' }}
+          >
+            Close
+          </button>
+        </div>
+      )}
+
+      {/* Real Monthly Ledger Table */}
+      <div className="monthly-register-card">
+        <div className="monthly-register-meta-bar">
+          <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>
+            {MONTH_NAMES[monthNum - 1]} {yearNum} · {registerRows.length} Students
+          </span>
+          <span className="monthly-register-swipe-hint">← Swipe dates →</span>
+        </div>
+
+        {registerRows.length === 0 ? (
+          <div style={{ padding: '32px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
+            <Calendar size={28} style={{ color: '#9c8b6e' }} />
+            <span style={{ fontWeight: 700, fontSize: '0.9rem', color: '#2b2112' }}>No students found for this filter</span>
+          </div>
+        ) : (
+          <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <table className="monthly-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">Roll</th>
+                  <th className="monthly-register-sticky col-name">Student Name</th>
+                  {monthDays.map((d) => (
+                    <th key={d.iso} className={`col-day ${d.isSun ? 'is-sun' : ''} ${d.iso === todayIso ? 'is-today' : ''}`}>
+                      <div>{d.dayStr}</div>
+                      {d.isSun && <div className="sun-tag">Sun</div>}
+                    </th>
+                  ))}
+                  <th className="col-sum">P/T</th>
+                  <th className="col-pct">%</th>
+                </tr>
+              </thead>
+              <tbody>
+                {registerRows.map((row) => {
+                  const isLow = row.percentage != null && row.percentage < 75;
+                  return (
+                    <tr key={row.key}>
+                      <td className="monthly-register-sticky col-roll">{row.roll || '—'}</td>
+                      <td className="monthly-register-sticky col-name">
+                        <button
+                          type="button"
+                          className="monthly-register-name-btn"
+                          onClick={() => {
+                            if (playCyberSound) playCyberSound('click');
+                            setSelectedStudentSummary(row);
+                          }}
+                          title={`${row.name}${row.dep ? ` (${row.dep})` : ''}`}
+                        >
+                          {row.name}
+                        </button>
+                      </td>
+                      {row.cells.map((cell) => (
+                        <td key={cell.iso} className={`col-day ${cell.isSun ? 'is-sun' : ''} ${cell.iso === todayIso ? 'is-today' : ''}`}>
+                          {cell.primaryLog ? (
+                            <button
+                              type="button"
+                              className={`monthly-register-badge ${cell.badge.cls}`}
+                              onClick={() => {
+                                if (playCyberSound) playCyberSound('click');
+                                onSelectLog?.(cell.primaryLog);
+                              }}
+                              title={`${row.name} · ${cell.iso} · ${cell.badge.label}${cell.logs.length > 1 ? ` (${cell.logs.length} periods)` : ''}`}
+                            >
+                              {cell.badge.code}
+                            </button>
+                          ) : (
+                            <span className={`monthly-register-badge ${cell.badge.cls}`}>
+                              {cell.badge.code}
+                            </span>
+                          )}
+                        </td>
+                      ))}
+                      <td className="col-sum">{row.presentCount}/{row.totalClasses}</td>
+                      <td className={`col-pct ${row.percentage == null ? '' : isLow ? 'is-low' : 'is-safe'}`}>
+                        {row.percentage != null ? `${row.percentage}%` : '—'}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {/* Legend Footer */}
+        <div className="monthly-register-legend">
+          <span><b className="monthly-register-badge is-present">P</b> Present</span>
+          <span><b className="monthly-register-badge is-absent">A</b> Absent</span>
+          <span><b className="monthly-register-badge is-late">L</b> Late</span>
+          <span><b className="monthly-register-badge is-sunday">S</b> Sunday</span>
+          <span><b className="monthly-register-badge is-empty">—</b> No Class</span>
+        </div>
+      </div>
+    </div>
+  );
+}
