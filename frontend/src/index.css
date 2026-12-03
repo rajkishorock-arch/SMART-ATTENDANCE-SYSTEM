@@ -11932,3 +11932,21 @@ html.dark-mode .app-container .bottom-nav.apple-glass-tabbar {
     0 0 22px rgba(230, 184, 92, 0.30),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.22) !important;
 }
+
+/* Dark Mode Field Labels & Mobile Width Safety */
+html.dark-mode .golden-os-field-label,
+html.dark-mode .golden-os-field-label span,
+html.dark-mode .form-label {
+  color: #f4f4f5 !important;
+}
+html.dark-mode .golden-os-field-label svg {
+  color: #e6b85c !important;
+}
+.golden-os-form-section,
+.golden-os-grid-2,
+.golden-os-grid-2 > *,
+.golden-os-input {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
