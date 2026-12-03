@@ -52,6 +52,8 @@ export default function MonthlyAttendanceRegisterGrid({
   logSearch = '',
   setLogSearch,
   onSelectLog,
+  onUpdateLogStatus,
+  canEditAttendance = false,
   playCyberSound = () => {},
 }) {
   const [selectedMonth, setSelectedMonth] = useState(() => {
@@ -61,6 +63,9 @@ export default function MonthlyAttendanceRegisterGrid({
   const [semesterFilter, setSemesterFilter] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [selectedStudentSummary, setSelectedStudentSummary] = useState(null);
+  const [selectedCell, setSelectedCell] = useState(null);
+  const [updatingCellStatus, setUpdatingCellStatus] = useState(false);
+  const [cellStatusError, setCellStatusError] = useState('');
   const tableScrollRef = useRef(null);
 
   const todayIso = useMemo(() => {
@@ -127,15 +132,66 @@ export default function MonthlyAttendanceRegisterGrid({
     });
   }, [allLogs, yearNum, monthNum, logDeptFilter, semesterFilter, subjectFilter, subjects]);
 
-  // Dates on which at least 1 class attendance record exists
-  const classHeldDatesSet = useMemo(() => {
+  // Dates on which at least 1 class attendance record exists + representative subject/time
+  const { classHeldDatesSet, dateMetaMap } = useMemo(() => {
     const set = new Set();
+    const meta = new Map();
     monthLogs.forEach((log) => {
       const iso = normalizeToIsoDate(log?.date);
-      if (iso) set.add(iso);
+      if (iso) {
+        set.add(iso);
+        if (!meta.has(iso)) {
+          meta.set(iso, {
+            subject_id: log.subject_id ?? null,
+            subject_name: log.subject_name ?? '',
+            time: log.time || '09:00',
+          });
+        }
+      }
     });
-    return set;
+    return { classHeldDatesSet: set, dateMetaMap: meta };
   }, [monthLogs]);
+
+  const handleCellClick = (row, cell) => {
+    if (playCyberSound) playCyberSound('click');
+    if (canEditAttendance && onUpdateLogStatus) {
+      const dateMeta = dateMetaMap.get(cell.iso);
+      const chosenSubjectId = subjectFilter
+        ? Number(subjectFilter)
+        : (cell.primaryLog?.subject_id ?? dateMeta?.subject_id ?? filteredSubjects[0]?.id ?? null);
+      const syntheticLog = cell.primaryLog || {
+        record_id: null,
+        id: row.studentId,
+        name: row.name,
+        roll: row.roll,
+        dep: row.dep,
+        date: cell.iso,
+        time: dateMeta?.time || '09:00',
+        subject_id: chosenSubjectId,
+        subject_name: dateMeta?.subject_name || '',
+        attendance: cell.badge.code === 'P' ? 'Present' : cell.badge.code === 'L' ? 'Late' : 'Absent',
+      };
+      setCellStatusError('');
+      setSelectedCell({ row, cell, log: syntheticLog });
+      return;
+    }
+    if (cell.primaryLog) {
+      onSelectLog?.(cell.primaryLog);
+    }
+  };
+
+  const handleQuickStatusChange = async (nextStatus) => {
+    if (!selectedCell || !onUpdateLogStatus || updatingCellStatus) return;
+    setUpdatingCellStatus(true);
+    setCellStatusError('');
+    const result = await onUpdateLogStatus(selectedCell.log, nextStatus);
+    setUpdatingCellStatus(false);
+    if (result?.ok) {
+      setSelectedCell(null);
+    } else {
+      setCellStatusError(result?.error || 'Could not update attendance.');
+    }
+  };
 
   const monthDays = useMemo(() => {
     const arr = [];
@@ -434,22 +490,17 @@ export default function MonthlyAttendanceRegisterGrid({
 
       {/* Real Monthly Ledger Table */}
       <div className="monthly-register-card">
-        <div className="monthly-register-meta-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>
-              {MONTH_NAMES[monthNum - 1]} {yearNum} · {registerRows.length} Students
-            </span>
-            <span className="monthly-register-held-pill">
-              {classHeldDatesSet.size} {classHeldDatesSet.size === 1 ? 'Class Day' : 'Class Days'}
-            </span>
-          </div>
+        <div className="monthly-register-meta-bar" style={{ padding: '7px 12px' }}>
+          <span style={{ fontWeight: 800, fontSize: '0.8rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            {MONTH_NAMES[monthNum - 1]} {yearNum} · {registerRows.length} Students
+          </span>
 
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
             <button
               type="button"
               onClick={() => scrollDatesBy(-160)}
               className="golden-os-feedback-filter-btn"
-              style={{ width: '28px', height: '26px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: '26px', height: '24px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               aria-label="Scroll dates left"
             >
               <ChevronLeft size={14} />
@@ -459,13 +510,69 @@ export default function MonthlyAttendanceRegisterGrid({
               type="button"
               onClick={() => scrollDatesBy(160)}
               className="golden-os-feedback-filter-btn"
-              style={{ width: '28px', height: '26px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: '26px', height: '24px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               aria-label="Scroll dates right"
             >
               <ChevronRight size={14} />
             </button>
           </div>
         </div>
+
+        {/* Quick Cell Status Editor (Present / Late / Absent) */}
+        {selectedCell && (
+          <div className="monthly-register-quick-bar">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flex: '1 1 150px' }}>
+              <span style={{ fontWeight: 800, fontSize: '0.78rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                Roll {selectedCell.row.roll || '—'} · {selectedCell.row.name}
+              </span>
+              <span style={{ fontSize: '0.7rem', opacity: 0.8 }}>
+                {selectedCell.cell.iso} · Current: {selectedCell.cell.badge.label}
+              </span>
+              {cellStatusError && (
+                <span style={{ fontSize: '0.7rem', color: '#dc2626', fontWeight: 700 }}>{cellStatusError}</span>
+              )}
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
+              {['Present', 'Late', 'Absent'].map((statusOpt) => {
+                const isCurrent = selectedCell.log.attendance === statusOpt;
+                return (
+                  <button
+                    key={statusOpt}
+                    type="button"
+                    disabled={updatingCellStatus}
+                    onClick={() => handleQuickStatusChange(statusOpt)}
+                    className={`monthly-register-quick-btn is-${statusOpt.toLowerCase()} ${isCurrent ? 'is-current' : ''}`}
+                  >
+                    {statusOpt}
+                  </button>
+                );
+              })}
+              {selectedCell.cell.primaryLog && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const target = selectedCell.cell.primaryLog;
+                    setSelectedCell(null);
+                    onSelectLog?.(target);
+                  }}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ padding: '4px 8px', fontSize: '0.7rem', borderRadius: '7px' }}
+                >
+                  Details
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedCell(null)}
+                className="golden-os-feedback-filter-btn"
+                style={{ padding: '4px 8px', fontSize: '0.7rem', borderRadius: '7px' }}
+                aria-label="Close status editor"
+              >
+                ✕
+              </button>
+            </div>
+          </div>
+        )}
 
         {registerRows.length === 0 ? (
           <div style={{ padding: '32px 16px', textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
@@ -516,33 +623,33 @@ export default function MonthlyAttendanceRegisterGrid({
                           {row.name}
                         </button>
                       </td>
-                      {row.cells.map((cell) => (
-                        <td
-                          key={cell.iso}
-                          className={`col-day ${cell.isSun ? 'is-sun' : ''} ${cell.isToday ? 'is-today' : ''} ${cell.isClassHeld ? 'is-held' : ''}`}
-                        >
-                          {cell.primaryLog ? (
-                            <button
-                              type="button"
-                              className={`monthly-register-badge ${cell.badge.cls}`}
-                              onClick={() => {
-                                if (playCyberSound) playCyberSound('click');
-                                onSelectLog?.(cell.primaryLog);
-                              }}
-                              title={`${row.name} · ${cell.iso} · ${cell.badge.label}${cell.logs.length > 1 ? ` (${cell.logs.length} periods)` : ''}`}
-                            >
-                              {cell.badge.code}
-                            </button>
-                          ) : (
-                            <span
-                              className={`monthly-register-badge ${cell.badge.cls}`}
-                              title={`${row.name} · ${cell.iso} · ${cell.badge.label}`}
-                            >
-                              {cell.badge.code}
-                            </span>
-                          )}
-                        </td>
-                      ))}
+                      {row.cells.map((cell) => {
+                        const isClickable = Boolean(cell.primaryLog || canEditAttendance);
+                        return (
+                          <td
+                            key={cell.iso}
+                            className={`col-day ${cell.isSun ? 'is-sun' : ''} ${cell.isToday ? 'is-today' : ''} ${cell.isClassHeld ? 'is-held' : ''}`}
+                          >
+                            {isClickable ? (
+                              <button
+                                type="button"
+                                className={`monthly-register-badge ${cell.badge.cls}`}
+                                onClick={() => handleCellClick(row, cell)}
+                                title={`${row.name} · ${cell.iso} · ${cell.badge.label}${cell.logs.length > 1 ? ` (${cell.logs.length} periods)` : ''}`}
+                              >
+                                {cell.badge.code}
+                              </button>
+                            ) : (
+                              <span
+                                className={`monthly-register-badge ${cell.badge.cls}`}
+                                title={`${row.name} · ${cell.iso} · ${cell.badge.label}`}
+                              >
+                                {cell.badge.code}
+                              </span>
+                            )}
+                          </td>
+                        );
+                      })}
                       <td className="col-sum">{row.presentCount}/{row.totalClasses}</td>
                       <td className={`col-pct ${row.percentage == null ? '' : isLow ? 'is-low' : 'is-safe'}`}>
                         {row.percentage != null ? `${row.percentage}%` : '—'}
@@ -554,16 +661,6 @@ export default function MonthlyAttendanceRegisterGrid({
             </table>
           </div>
         )}
-
-        {/* Legend Footer */}
-        <div className="monthly-register-legend">
-          <span><b className="monthly-register-badge is-present">P</b> Present</span>
-          <span><b className="monthly-register-badge is-absent">A</b> Absent</span>
-          <span><b className="monthly-register-badge is-late">L</b> Late</span>
-          <span><b className="monthly-register-badge is-sunday">S</b> Sunday</span>
-          <span><b className="held-dot-legend" /> Class Held</span>
-          <span><b className="monthly-register-badge is-empty">—</b> No Class</span>
-        </div>
       </div>
     </div>
   );

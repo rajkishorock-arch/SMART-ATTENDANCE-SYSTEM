@@ -12368,3 +12368,88 @@ html.dark-mode .student-reg-edit-btn {
   color: #e6b85c !important;
   border-color: rgba(230, 184, 92, 0.35) !important;
 }
+
+/* Quick Cell Status Editor Bar in Monthly Register */
+.monthly-register-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #f8f1e2;
+  border-bottom: 1px solid #e6d8bd;
+  color: #2b2112;
+}
+.monthly-register-quick-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.monthly-register-quick-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.monthly-register-quick-btn.is-present {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #a7f3d0;
+}
+.monthly-register-quick-btn.is-present.is-current {
+  background: #059669;
+  color: #ffffff;
+}
+.monthly-register-quick-btn.is-late {
+  background: #fffbeb;
+  color: #b45309;
+  border-color: #fde68a;
+}
+.monthly-register-quick-btn.is-late.is-current {
+  background: #d97706;
+  color: #ffffff;
+}
+.monthly-register-quick-btn.is-absent {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+.monthly-register-quick-btn.is-absent.is-current {
+  background: #dc2626;
+  color: #ffffff;
+}
+html.dark-mode .monthly-register-quick-bar {
+  background: #222229 !important;
+  border-bottom-color: #32323c !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .monthly-register-quick-btn.is-present {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  border-color: rgba(16, 185, 129, 0.38);
+}
+html.dark-mode .monthly-register-quick-btn.is-present.is-current {
+  background: #059669;
+  color: #ffffff;
+}
+html.dark-mode .monthly-register-quick-btn.is-late {
+  background: rgba(245, 158, 11, 0.18);
+  color: #fcd34d;
+  border-color: rgba(245, 158, 11, 0.38);
+}
+html.dark-mode .monthly-register-quick-btn.is-late.is-current {
+  background: #d97706;
+  color: #ffffff;
+}
+html.dark-mode .monthly-register-quick-btn.is-absent {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(239, 68, 68, 0.38);
+}
+html.dark-mode .monthly-register-quick-btn.is-absent.is-current {
+  background: #dc2626;
+  color: #ffffff;
+}

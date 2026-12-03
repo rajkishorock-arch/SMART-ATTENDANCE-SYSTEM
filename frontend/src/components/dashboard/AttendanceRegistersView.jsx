@@ -751,6 +751,8 @@ export default function AttendanceRegistersView({
           logSearch={logSearch}
           setLogSearch={setLogSearch}
           onSelectLog={(log) => openLogDetail(log)}
+          onUpdateLogStatus={onUpdateLogStatus}
+          canEditAttendance={userRole === 'admin' || userRole === 'teacher'}
           playCyberSound={playCyberSound}
         />
       </div>
