@@ -208,7 +208,8 @@ export default function LiveScannerSessionHubView({
   return (
     <>
       {!sessionActive ? (
-        <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
+        <div className="golden-os-page-bottom-safe student-home-desktop-grid" style={{ width: '100%' }}>
+          <div className="student-home-col">
               {/* Clean Class & Period Setup */}
               <div className="golden-os-form-section">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
@@ -489,7 +490,9 @@ export default function LiveScannerSessionHubView({
                   </button>
                 </div>
               )}
+          </div>
 
+          <div className="student-home-col">
               {/* Highlighted Primary Scanner CTA */}
               <button
                 type="button"
@@ -550,6 +553,7 @@ export default function LiveScannerSessionHubView({
                   );
                 })}
               </div>
+          </div>
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', animation: 'fadeInUp 0.5s ease both' }}>
