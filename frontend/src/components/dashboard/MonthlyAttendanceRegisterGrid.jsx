@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Search, Calendar, Printer } from 'lucide-react';
 import { normalizeToIsoDate } from '../../utils/attendanceDateUtils';
 
@@ -6,6 +6,8 @@ const MONTH_NAMES = [
   'January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December',
 ];
+
+const SEMESTER_OPTIONS = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -15,7 +17,12 @@ const parseRollSortValue = (roll) => {
   return Number.isNaN(num) ? Number.MAX_SAFE_INTEGER : num;
 };
 
-const getBadgeMeta = (status, isSunday) => {
+const normSem = (val) => {
+  const m = String(val || '').match(/(\d+)/);
+  return m ? m[1] : String(val || '').trim().toLowerCase();
+};
+
+const getBadgeMeta = (status, isSunday, isClassHeldDay) => {
   const s = String(status || '').toLowerCase();
   if (s === 'present') {
     return { code: 'P', label: 'Present', cls: 'is-present' };
@@ -26,8 +33,11 @@ const getBadgeMeta = (status, isSunday) => {
   if (s === 'absent') {
     return { code: 'A', label: 'Absent', cls: 'is-absent' };
   }
-  if (isSunday) {
+  if (isSunday && !isClassHeldDay) {
     return { code: 'S', label: 'Sunday', cls: 'is-sunday' };
+  }
+  if (isClassHeldDay) {
+    return { code: 'A', label: 'Absent (Unmarked)', cls: 'is-absent' };
   }
   return { code: '—', label: 'No class', cls: 'is-empty' };
 };
@@ -44,33 +54,30 @@ export default function MonthlyAttendanceRegisterGrid({
   onSelectLog,
   playCyberSound = () => {},
 }) {
-  const now = new Date();
-  const todayIso = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-
-  const [selectedMonth, setSelectedMonth] = useState(
-    () => `${now.getFullYear()}-${pad2(now.getMonth() + 1)}`
-  );
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  });
+  const [semesterFilter, setSemesterFilter] = useState('');
   const [subjectFilter, setSubjectFilter] = useState('');
   const [selectedStudentSummary, setSelectedStudentSummary] = useState(null);
+  const tableScrollRef = useRef(null);
+
+  const todayIso = useMemo(() => {
+    const d = new Date();
+    return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }, []);
 
   const [yearNum, monthNum] = useMemo(() => {
     const [y, m] = String(selectedMonth || '').split('-').map(Number);
-    if (!y || !m) return [now.getFullYear(), now.getMonth() + 1];
+    if (!y || !m) {
+      const d = new Date();
+      return [d.getFullYear(), d.getMonth() + 1];
+    }
     return [y, m];
   }, [selectedMonth]);
 
   const daysInMonth = useMemo(() => new Date(yearNum, monthNum, 0).getDate(), [yearNum, monthNum]);
-
-  const monthDays = useMemo(() => {
-    const arr = [];
-    for (let d = 1; d <= daysInMonth; d += 1) {
-      const iso = `${yearNum}-${pad2(monthNum)}-${pad2(d)}`;
-      const dt = new Date(yearNum, monthNum - 1, d);
-      const isSun = dt.getDay() === 0;
-      arr.push({ day: d, dayStr: pad2(d), iso, isSun, isFuture: iso > todayIso });
-    }
-    return arr;
-  }, [yearNum, monthNum, daysInMonth, todayIso]);
 
   const shiftMonth = (delta) => {
     if (playCyberSound) playCyberSound('click');
@@ -78,7 +85,26 @@ export default function MonthlyAttendanceRegisterGrid({
     setSelectedMonth(`${d.getFullYear()}-${pad2(d.getMonth() + 1)}`);
   };
 
-  // Filter logs for selected month + department + subject
+  const scrollDatesBy = (px) => {
+    if (playCyberSound) playCyberSound('click');
+    if (tableScrollRef.current) {
+      tableScrollRef.current.scrollBy({ left: px, behavior: 'smooth' });
+    }
+  };
+
+  const filteredSubjects = useMemo(() => {
+    return (subjects || []).filter((sub) => {
+      if (logDeptFilter && sub.department && String(sub.department).trim() !== String(logDeptFilter).trim()) {
+        return false;
+      }
+      if (semesterFilter && sub.semester && normSem(sub.semester) !== normSem(semesterFilter)) {
+        return false;
+      }
+      return true;
+    });
+  }, [subjects, logDeptFilter, semesterFilter]);
+
+  // Filter logs for selected month + department + semester + subject
   const monthLogs = useMemo(() => {
     const prefix = `${yearNum}-${pad2(monthNum)}-`;
     return (allLogs || []).filter((log) => {
@@ -86,6 +112,10 @@ export default function MonthlyAttendanceRegisterGrid({
       if (!iso || !iso.startsWith(prefix)) return false;
       if (logDeptFilter && String(log.dep || log.department || '').trim() !== String(logDeptFilter).trim()) {
         return false;
+      }
+      if (semesterFilter) {
+        const logSem = log.semester || subjects.find((s) => String(s.id) === String(log.subject_id))?.semester;
+        if (logSem && normSem(logSem) !== normSem(semesterFilter)) return false;
       }
       if (subjectFilter) {
         const matchId = log.subject_id != null && String(log.subject_id) === String(subjectFilter);
@@ -95,7 +125,35 @@ export default function MonthlyAttendanceRegisterGrid({
       }
       return true;
     });
-  }, [allLogs, yearNum, monthNum, logDeptFilter, subjectFilter, subjects]);
+  }, [allLogs, yearNum, monthNum, logDeptFilter, semesterFilter, subjectFilter, subjects]);
+
+  // Dates on which at least 1 class attendance record exists
+  const classHeldDatesSet = useMemo(() => {
+    const set = new Set();
+    monthLogs.forEach((log) => {
+      const iso = normalizeToIsoDate(log?.date);
+      if (iso) set.add(iso);
+    });
+    return set;
+  }, [monthLogs]);
+
+  const monthDays = useMemo(() => {
+    const arr = [];
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const iso = `${yearNum}-${pad2(monthNum)}-${pad2(d)}`;
+      const dt = new Date(yearNum, monthNum - 1, d);
+      const isSun = dt.getDay() === 0;
+      arr.push({
+        day: d,
+        dayStr: pad2(d),
+        iso,
+        isSun,
+        isToday: iso === todayIso,
+        isClassHeld: classHeldDatesSet.has(iso),
+      });
+    }
+    return arr;
+  }, [yearNum, monthNum, daysInMonth, todayIso, classHeldDatesSet]);
 
   // Build unified roll-sorted student rows (from students directory + logs)
   const registerRows = useMemo(() => {
@@ -107,6 +165,7 @@ export default function MonthlyAttendanceRegisterGrid({
       const roll = String(item.roll ?? '').trim();
       const name = String(item.name || 'Student').trim();
       const dep = String(item.dep || item.department || '').trim();
+      const sem = String(item.semester || '').trim();
       const key = sid != null ? `id:${sid}` : roll ? `roll:${roll}:${dep}` : `name:${name.toLowerCase()}`;
 
       if (!byKey.has(key)) {
@@ -116,18 +175,21 @@ export default function MonthlyAttendanceRegisterGrid({
           roll,
           name,
           dep,
+          sem,
           logsByDate: new Map(),
         });
       } else if (!fromLog) {
         const existing = byKey.get(key);
         if (!existing.roll && roll) existing.roll = roll;
         if (!existing.dep && dep) existing.dep = dep;
+        if (!existing.sem && sem) existing.sem = sem;
       }
       return byKey.get(key);
     };
 
     (students || []).forEach((st) => {
       if (logDeptFilter && String(st.dep || '').trim() !== String(logDeptFilter).trim()) return;
+      if (semesterFilter && st.semester && normSem(st.semester) !== normSem(semesterFilter)) return;
       addOrMergeStudent(st, false);
     });
 
@@ -163,9 +225,15 @@ export default function MonthlyAttendanceRegisterGrid({
       const cells = monthDays.map((dayObj) => {
         const dayLogs = row.logsByDate.get(dayObj.iso) || [];
         if (dayLogs.length === 0) {
-          return { ...dayObj, logs: [], badge: getBadgeMeta('', dayObj.isSun) };
+          if (dayObj.isClassHeld) {
+            totalClasses += 1;
+          }
+          return {
+            ...dayObj,
+            logs: [],
+            badge: getBadgeMeta('', dayObj.isSun, dayObj.isClassHeld),
+          };
         }
-        // Priority: Present > Late > Absent if multiple periods exist on same day
         const prio = (l) => {
           const st = String(l.attendance || '').toLowerCase();
           if (st === 'present') return 3;
@@ -183,13 +251,13 @@ export default function MonthlyAttendanceRegisterGrid({
           ...dayObj,
           logs: dayLogs,
           primaryLog,
-          badge: getBadgeMeta(primaryLog.attendance, dayObj.isSun),
+          badge: getBadgeMeta(primaryLog.attendance, dayObj.isSun, dayObj.isClassHeld),
         };
       });
       const percentage = totalClasses > 0 ? Math.round((presentCount / totalClasses) * 100) : null;
       return { ...row, cells, presentCount, totalClasses, percentage };
     });
-  }, [students, monthLogs, monthDays, logDeptFilter, logSearch]);
+  }, [students, monthLogs, monthDays, logDeptFilter, semesterFilter, logSearch]);
 
   const exportRegisterCSV = () => {
     if (playCyberSound) playCyberSound('click');
@@ -224,12 +292,12 @@ export default function MonthlyAttendanceRegisterGrid({
   };
 
   return (
-    <div className="monthly-register-root" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
-      {/* Top Filter & Month Controls */}
-      <div className="golden-os-form-section" style={{ gap: '10px', padding: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-          {/* Month Stepper */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 200px', minWidth: 0 }}>
+    <div className="monthly-register-root" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
+      {/* Organized Filter Box */}
+      <div className="golden-os-form-section" style={{ gap: '8px', padding: '12px' }}>
+        {/* Row 1: Month Stepper + Export / Print */}
+        <div className="monthly-register-toolbar-top">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 190px', minWidth: 0 }}>
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
@@ -245,7 +313,7 @@ export default function MonthlyAttendanceRegisterGrid({
               onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
               className="form-input"
               aria-label="Select month"
-              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 10px', fontSize: '0.84rem', fontWeight: 700, margin: 0 }}
+              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 8px', fontSize: '0.82rem', fontWeight: 700, margin: 0 }}
             />
             <button
               type="button"
@@ -258,7 +326,6 @@ export default function MonthlyAttendanceRegisterGrid({
             </button>
           </div>
 
-          {/* Export / Print */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
             <button
               type="button"
@@ -267,29 +334,32 @@ export default function MonthlyAttendanceRegisterGrid({
               style={{ padding: '8px 12px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px', width: 'auto' }}
             >
               <Download size={14} />
-              <span>Export CSV</span>
+              <span>Export</span>
             </button>
             <button
               type="button"
               onClick={() => window.print()}
               className="golden-os-feedback-filter-btn"
-              style={{ padding: '8px 10px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px' }}
+              style={{ width: '36px', height: '36px', padding: 0, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
               title="Print Register"
               aria-label="Print Register"
             >
-              <Printer size={14} />
+              <Printer size={15} />
             </button>
           </div>
         </div>
 
-        {/* Dept + Subject + Search */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: '8px' }}>
+        {/* Row 2: Department & Semester (always clean 50/50) */}
+        <div className="students-half-row">
           <select
             className="form-input"
             aria-label="Filter register by department"
             value={logDeptFilter}
-            onChange={(e) => setLogDeptFilter?.(e.target.value)}
-            style={{ height: '36px', fontSize: '0.8rem', margin: 0 }}
+            onChange={(e) => {
+              setLogDeptFilter?.(e.target.value);
+              setSubjectFilter('');
+            }}
+            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
           >
             <option value="">All Departments</option>
             {departments.map((d) => (
@@ -299,34 +369,53 @@ export default function MonthlyAttendanceRegisterGrid({
 
           <select
             className="form-input"
+            aria-label="Filter register by semester"
+            value={semesterFilter}
+            onChange={(e) => {
+              setSemesterFilter(e.target.value);
+              setSubjectFilter('');
+            }}
+            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
+          >
+            <option value="">All Semesters</option>
+            {SEMESTER_OPTIONS.map((sem) => (
+              <option key={sem} value={sem}>Sem {sem}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Row 3: Subject & Search (always clean 50/50) */}
+        <div className="students-half-row">
+          <select
+            className="form-input"
             aria-label="Filter register by subject"
             value={subjectFilter}
             onChange={(e) => setSubjectFilter(e.target.value)}
-            style={{ height: '36px', fontSize: '0.8rem', margin: 0 }}
+            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
           >
             <option value="">All Subjects</option>
-            {subjects.map((sub) => (
+            {filteredSubjects.map((sub) => (
               <option key={sub.id} value={String(sub.id)}>
                 {sub.name}{sub.code ? ` (${sub.code})` : ''}
               </option>
             ))}
           </select>
 
-          <div style={{ position: 'relative', minWidth: 0 }}>
+          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
             <input
               type="search"
               className="form-input"
               placeholder="Search roll or name..."
               value={logSearch}
               onChange={(e) => setLogSearch?.(e.target.value)}
-              style={{ height: '36px', paddingLeft: '32px', fontSize: '0.8rem', margin: 0, width: '100%' }}
+              style={{ height: '36px', paddingLeft: '30px', fontSize: '0.78rem', margin: 0, width: '100%' }}
             />
-            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
+            <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
         </div>
       </div>
 
-      {/* Selected Student Quick Summary Strip (when tapping a student name) */}
+      {/* Selected Student Quick Summary Strip */}
       {selectedStudentSummary && (
         <div className="golden-os-inset-card" style={{ padding: '10px 14px', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
           <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#2b2112' }}>
@@ -346,10 +435,36 @@ export default function MonthlyAttendanceRegisterGrid({
       {/* Real Monthly Ledger Table */}
       <div className="monthly-register-card">
         <div className="monthly-register-meta-bar">
-          <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>
-            {MONTH_NAMES[monthNum - 1]} {yearNum} · {registerRows.length} Students
-          </span>
-          <span className="monthly-register-swipe-hint">← Swipe dates →</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            <span style={{ fontWeight: 800, fontSize: '0.82rem' }}>
+              {MONTH_NAMES[monthNum - 1]} {yearNum} · {registerRows.length} Students
+            </span>
+            <span className="monthly-register-held-pill">
+              {classHeldDatesSet.size} {classHeldDatesSet.size === 1 ? 'Class Day' : 'Class Days'}
+            </span>
+          </div>
+
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+            <button
+              type="button"
+              onClick={() => scrollDatesBy(-160)}
+              className="golden-os-feedback-filter-btn"
+              style={{ width: '28px', height: '26px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-label="Scroll dates left"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="monthly-register-swipe-hint">Dates</span>
+            <button
+              type="button"
+              onClick={() => scrollDatesBy(160)}
+              className="golden-os-feedback-filter-btn"
+              style={{ width: '28px', height: '26px', padding: 0, borderRadius: '7px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              aria-label="Scroll dates right"
+            >
+              <ChevronRight size={14} />
+            </button>
+          </div>
         </div>
 
         {registerRows.length === 0 ? (
@@ -358,16 +473,24 @@ export default function MonthlyAttendanceRegisterGrid({
             <span style={{ fontWeight: 700, fontSize: '0.9rem', color: '#2b2112' }}>No students found for this filter</span>
           </div>
         ) : (
-          <div className="monthly-register-table-wrap" data-no-swipe="true">
+          <div ref={tableScrollRef} className="monthly-register-table-wrap" data-no-swipe="true">
             <table className="monthly-register-table">
               <thead>
                 <tr>
                   <th className="monthly-register-sticky col-roll">Roll</th>
                   <th className="monthly-register-sticky col-name">Student Name</th>
                   {monthDays.map((d) => (
-                    <th key={d.iso} className={`col-day ${d.isSun ? 'is-sun' : ''} ${d.iso === todayIso ? 'is-today' : ''}`}>
+                    <th
+                      key={d.iso}
+                      className={`col-day ${d.isSun ? 'is-sun' : ''} ${d.isToday ? 'is-today' : ''} ${d.isClassHeld ? 'is-held' : ''}`}
+                      title={d.isClassHeld ? `${d.iso} · Class Held` : d.isSun ? `${d.iso} · Sunday` : `${d.iso} · No Class`}
+                    >
                       <div>{d.dayStr}</div>
-                      {d.isSun && <div className="sun-tag">Sun</div>}
+                      {d.isClassHeld ? (
+                        <div className="held-dot" aria-label="Class held" />
+                      ) : d.isSun ? (
+                        <div className="sun-tag">Sun</div>
+                      ) : null}
                     </th>
                   ))}
                   <th className="col-sum">P/T</th>
@@ -394,7 +517,10 @@ export default function MonthlyAttendanceRegisterGrid({
                         </button>
                       </td>
                       {row.cells.map((cell) => (
-                        <td key={cell.iso} className={`col-day ${cell.isSun ? 'is-sun' : ''} ${cell.iso === todayIso ? 'is-today' : ''}`}>
+                        <td
+                          key={cell.iso}
+                          className={`col-day ${cell.isSun ? 'is-sun' : ''} ${cell.isToday ? 'is-today' : ''} ${cell.isClassHeld ? 'is-held' : ''}`}
+                        >
                           {cell.primaryLog ? (
                             <button
                               type="button"
@@ -408,7 +534,10 @@ export default function MonthlyAttendanceRegisterGrid({
                               {cell.badge.code}
                             </button>
                           ) : (
-                            <span className={`monthly-register-badge ${cell.badge.cls}`}>
+                            <span
+                              className={`monthly-register-badge ${cell.badge.cls}`}
+                              title={`${row.name} · ${cell.iso} · ${cell.badge.label}`}
+                            >
                               {cell.badge.code}
                             </span>
                           )}
@@ -432,6 +561,7 @@ export default function MonthlyAttendanceRegisterGrid({
           <span><b className="monthly-register-badge is-absent">A</b> Absent</span>
           <span><b className="monthly-register-badge is-late">L</b> Late</span>
           <span><b className="monthly-register-badge is-sunday">S</b> Sunday</span>
+          <span><b className="held-dot-legend" /> Class Held</span>
           <span><b className="monthly-register-badge is-empty">—</b> No Class</span>
         </div>
       </div>
