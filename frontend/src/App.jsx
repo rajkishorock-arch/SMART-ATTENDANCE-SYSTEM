@@ -8629,9 +8629,7 @@ export default function App() {
       fetchStudents();
       fetchStats();
       setShowAddModal(false);
-      // Open webcam capture modal for the newly registered student
-      setCaptureStudent(data);
-      setShowWebcamModal(true);
+      setStudentMessage(`Student "${data.name}" registered successfully. Password setup email sent to ${data.email || 'student'}.`);
       // Reset form
       setNewStudent({
         id: '',

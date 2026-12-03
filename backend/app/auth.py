@@ -1157,8 +1157,17 @@ def complete_password_reset(payload: ResetPasswordRequest, db: Session = Depends
     if len(new_pw) < 6:
         raise HTTPException(status_code=400, detail="New password must be at least 6 characters.")
 
+    raw_token = (payload.token or "").strip()
+    used_setup_code = None
+    if len(raw_token) == 6 and raw_token.isdigit():
+        cached_setup = cache_service.cache_get(f"pw_setup_code:{raw_token}")
+        if not cached_setup or not cached_setup.get("token"):
+            raise HTTPException(status_code=400, detail="Invalid or expired 6-digit setup code.")
+        used_setup_code = raw_token
+        raw_token = cached_setup["token"]
+
     try:
-        claims = jwt.decode(payload.token.strip(), config.JWT_SECRET_KEY, algorithms=[config.ALGORITHM])
+        claims = jwt.decode(raw_token, config.JWT_SECRET_KEY, algorithms=[config.ALGORITHM])
     except JWTError:
         raise HTTPException(status_code=400, detail="Invalid or expired password reset token.")
 
@@ -1197,6 +1206,11 @@ def complete_password_reset(payload: ResetPasswordRequest, db: Session = Depends
         ),
         institution_id=inst_id,
     )
+    if used_setup_code:
+        try:
+            cache_service.cache_delete(f"pw_setup_code:{used_setup_code}")
+        except Exception:
+            pass
     return {"status": "ok", "message": "Password updated successfully. You can now sign in."}
 
 

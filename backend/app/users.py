@@ -1098,11 +1098,12 @@ def add_student(
     if clean_email:
         try:
             import os
+            import secrets
             import threading
             from datetime import datetime, timedelta, timezone
             from jose import jwt
             from .core import config
-            from . import email_service
+            from . import cache_service, email_service
 
             exp = datetime.now(timezone.utc) + timedelta(hours=24)
             setup_token = jwt.encode(
@@ -1116,15 +1117,39 @@ def add_student(
                 config.JWT_SECRET_KEY,
                 algorithm=config.ALGORITHM,
             )
+            setup_code = str(secrets.randbelow(900000) + 100000)
+            try:
+                cache_service.cache_set(f"pw_setup_code:{setup_code}", {"token": setup_token}, ttl=86400)
+            except Exception:
+                pass
             origin = (request.headers.get("origin") or os.getenv("FRONTEND_URL") or "https://rajattendence.vercel.app").rstrip("/")
             setup_link = f"{origin}/#/?reset_token={setup_token}"
             html_body = (
-                f"<h3>Welcome to Smart Attendance, {new_s.name}!</h3>"
-                f"<p>Your student profile (Roll: <strong>{new_s.roll}</strong>, Branch: <strong>{new_s.dep}</strong>) has been registered.</p>"
-                f"<p>For your privacy and security, no default password was set. Click the button below within 24 hours to set your own private password:</p>"
-                f"<p style='margin:16px 0;'><a href='{setup_link}' style='display:inline-block;padding:11px 20px;background:#785927;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;'>Set My Password</a></p>"
-                f"<p style='font-size:12px;color:#666;'>Or paste this token in <strong>Forgot password?</strong> on the sign-in screen:</p>"
-                f"<pre style='padding:10px;background:#f4f4f5;border-radius:8px;word-break:break-all;'>{setup_token}</pre>"
+                "<div style='margin:0;padding:24px 12px;background:#f5f2eb;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#25231f;'>"
+                "<div style='max-width:540px;margin:0 auto;background:#ffffff;border:1px solid #e4dccb;border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(89,64,25,0.08);'>"
+                "<div style='background:linear-gradient(135deg,#785927 0%,#5c4218 100%);padding:20px 24px;color:#ffffff;'>"
+                "<div style='font-size:12px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.85;'>Smart Attendance</div>"
+                "<div style='font-size:20px;font-weight:800;margin-top:4px;'>Welcome, " + str(new_s.name) + "</div>"
+                "</div>"
+                "<div style='padding:24px;'>"
+                "<p style='margin:0 0 14px;font-size:14px;line-height:1.6;color:#46423b;'>Your student account has been registered. For your privacy, no default password was set — please create your own private password within 24 hours.</p>"
+                "<div style='background:#faf7f0;border:1px solid #ebe2cf;border-radius:12px;padding:12px 16px;margin-bottom:20px;font-size:13px;color:#5c4d34;'>"
+                "<div><strong>Roll Number:</strong> " + str(new_s.roll) + "</div>"
+                "<div style='margin-top:4px;'><strong>Branch:</strong> " + str(new_s.dep) + "</div>"
+                "</div>"
+                "<div style='text-align:center;margin:22px 0;'>"
+                f"<a href='{setup_link}' style='display:inline-block;padding:13px 28px;background:linear-gradient(145deg,#2563eb 0%,#1d4ed8 100%);color:#ffffff;text-decoration:none;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 6px 18px rgba(37,99,235,0.3);'>Set My Password</a>"
+                "</div>"
+                "<div style='border-top:1px solid #f0e9db;padding-top:16px;margin-top:18px;text-align:center;'>"
+                "<div style='font-size:12px;color:#696358;margin-bottom:8px;'>Or enter this 6-digit setup code in <strong>Forgot password?</strong> on the sign-in page:</div>"
+                f"<div style='display:inline-block;padding:8px 18px;background:#faf7f0;border:1px solid #dfd3b8;border-radius:10px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px;font-weight:800;letter-spacing:4px;color:#25231f;'>{setup_code}</div>"
+                "</div>"
+                "</div>"
+                "<div style='padding:14px 24px;background:#faf7f0;border-top:1px solid #efe7d6;font-size:11px;color:#8c8374;text-align:center;'>"
+                "This link and code expire in 24 hours. If you did not expect this email, you can safely ignore it."
+                "</div>"
+                "</div>"
+                "</div>"
             )
             threading.Thread(
                 target=email_service._execute_send_email,

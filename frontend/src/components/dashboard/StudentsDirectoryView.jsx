@@ -365,7 +365,7 @@ export default function StudentsDirectoryView({
                   opacity: isSubmittingStudent ? 0.7 : 1,
                 }}
               >
-                <span>{isSubmittingStudent ? 'Registering Student...' : 'Register & Capture Face'}</span>
+                <span>{isSubmittingStudent ? 'Registering Student...' : 'Register Student'}</span>
               </button>
             </div>
           </form>
