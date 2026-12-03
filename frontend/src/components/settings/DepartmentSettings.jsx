@@ -237,12 +237,12 @@ export default function DepartmentSettings({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <div className="golden-os-action-row">
               <button
                 type="button"
                 onClick={closeSubView}
                 className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
               >
                 Cancel
               </button>
@@ -250,7 +250,7 @@ export default function DepartmentSettings({
                 type="submit"
                 disabled={isSavingDept}
                 className="golden-os-primary-action"
-                style={{ width: 'auto', padding: '10px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
               >
                 <span>{isSavingDept ? 'Saving...' : 'Save Department'}</span>
               </button>

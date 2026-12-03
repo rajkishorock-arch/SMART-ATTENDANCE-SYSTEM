@@ -476,12 +476,12 @@ export default function InstitutionManagement({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <div className="golden-os-action-row">
               <button
                 type="button"
                 onClick={closeSubView}
                 className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
               >
                 Cancel
               </button>
@@ -489,7 +489,7 @@ export default function InstitutionManagement({
                 type="submit"
                 disabled={isAddingInstitution}
                 className="golden-os-primary-action"
-                style={{ width: 'auto', padding: '10px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.84rem', fontWeight: 700, justifyContent: 'center' }}
               >
                 <span>{isAddingInstitution ? 'Registering...' : 'Register Institution'}</span>
               </button>
@@ -627,39 +627,37 @@ export default function InstitutionManagement({
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
-              {!isDefaultInst ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', paddingTop: '4px' }}>
+              {!isDefaultInst && (
                 <button
                   type="button"
                   disabled={isDeletingInst}
                   onClick={() => handleDeleteInstitution(selectedInst.id, selectedInst.name)}
+                  className="golden-apple-btn-soft-danger"
                   style={{
+                    width: '100%',
                     padding: '10px 16px',
                     borderRadius: '10px',
-                    background: '#fef2f2',
-                    border: '1px solid #fecaca',
-                    color: '#dc2626',
                     fontWeight: 700,
                     fontSize: '0.84rem',
                     cursor: isDeletingInst ? 'not-allowed' : 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
+                    justifyContent: 'center',
                     gap: '6px',
                   }}
                 >
                   <Trash2 size={15} />
                   <span>{isDeletingInst ? 'Deleting...' : 'Delete Institution'}</span>
                 </button>
-              ) : (
-                <span />
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', width: '100%' }}>
+              <div className="golden-os-action-row">
                 <button
                   type="button"
                   onClick={closeSubView}
                   className="golden-os-feedback-filter-btn"
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem', justifyContent: 'center' }}
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                 >
                   Cancel
                 </button>
@@ -667,7 +665,7 @@ export default function InstitutionManagement({
                   type="submit"
                   disabled={isUpdatingInst}
                   className="golden-os-primary-action"
-                  style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
                 >
                   <span>{isUpdatingInst ? 'Saving...' : 'Save Changes'}</span>
                 </button>

@@ -252,18 +252,20 @@ export default function DeviceHealthDashboard({
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="golden-os-action-row">
                 <button
                   type="button"
                   onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView(null); }}
                   className="golden-os-feedback-filter-btn"
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isRegistering}
-                  className="golden-os-action-pill"
+                  className="golden-os-primary-action"
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
                 >
                   <Plus size={15} />
                   <span>{isRegistering ? 'Registering...' : 'Register Kiosk'}</span>

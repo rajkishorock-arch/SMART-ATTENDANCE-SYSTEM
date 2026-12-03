@@ -308,12 +308,12 @@ export default function AdminUserManagement({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+            <div className="golden-os-action-row">
               <button
                 type="button"
                 onClick={closeSubView}
                 className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
               >
                 Cancel
               </button>
@@ -321,7 +321,7 @@ export default function AdminUserManagement({
                 type="submit"
                 disabled={isCreatingAdmin}
                 className="golden-os-primary-action"
-                style={{ width: 'auto', padding: '10px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.83rem', fontWeight: 700, justifyContent: 'center' }}
               >
                 <span>{isCreatingAdmin ? 'Creating...' : 'Create Admin Account'}</span>
               </button>
@@ -420,57 +420,52 @@ export default function AdminUserManagement({
           </div>
 
           {/* Account Controls */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px', paddingTop: '4px' }}>
+          <div className="golden-os-action-row-3" style={{ paddingTop: '4px' }}>
             <button
               type="button"
               disabled={isDeletingAdmin}
               onClick={() => handleDeleteAdminUser(selectedAdmin)}
+              className="golden-apple-btn-soft-danger"
               style={{
-                padding: '10px 15px',
+                padding: '10px 8px',
                 borderRadius: '10px',
-                background: '#fef2f2',
-                border: '1px solid #fecaca',
-                color: '#dc2626',
                 fontWeight: 700,
-                fontSize: '0.84rem',
+                fontSize: '0.78rem',
                 cursor: isDeletingAdmin ? 'not-allowed' : 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: '6px',
+                justifyContent: 'center',
+                gap: '5px',
               }}
             >
-              <Trash2 size={15} />
+              <Trash2 size={14} />
               <span>{isDeletingAdmin ? 'Removing...' : 'Remove Admin'}</span>
             </button>
 
-            <div style={{ display: 'flex', gap: '8px', flex: '1 1 200px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                disabled={isUpdatingStatus}
-                onClick={() => handleToggleAdminStatus(selectedAdmin)}
-                className="golden-os-primary-action"
-                style={{
-                  width: 'auto',
-                  padding: '10px 18px',
-                  borderRadius: '10px',
-                  fontSize: '0.85rem',
-                  fontWeight: 700,
-                  background: isActive
-                    ? 'linear-gradient(135deg, #b45309, #92400e)'
-                    : 'linear-gradient(135deg, #059669, #047857)',
-                }}
-              >
-                <span>{isUpdatingStatus ? 'Updating...' : (isActive ? 'Deactivate' : 'Activate')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={closeSubView}
-                className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 16px', borderRadius: '10px', fontSize: '0.85rem' }}
-              >
-                Done
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={isUpdatingStatus}
+              onClick={() => handleToggleAdminStatus(selectedAdmin)}
+              className={`golden-os-primary-action ${isActive ? 'golden-apple-btn-amber' : 'golden-apple-btn-emerald'}`}
+              style={{
+                padding: '10px 8px',
+                borderRadius: '10px',
+                fontSize: '0.8rem',
+                fontWeight: 700,
+                justifyContent: 'center',
+              }}
+            >
+              <span>{isUpdatingStatus ? 'Updating...' : (isActive ? 'Deactivate' : 'Activate')}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={closeSubView}
+              className="golden-os-feedback-filter-btn"
+              style={{ padding: '10px 8px', borderRadius: '10px', fontSize: '0.8rem' }}
+            >
+              Done
+            </button>
           </div>
       </div>
     );

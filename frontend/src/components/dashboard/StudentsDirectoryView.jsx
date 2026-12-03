@@ -726,19 +726,19 @@ export default function StudentsDirectoryView({
 
             {/* Actions Footer (shown when an edit section is expanded) */}
             {openDetailSection !== null && (
-              <div style={{ display: 'flex', gap: '10px', alignItems: 'center', justifyContent: 'flex-end', paddingTop: '4px' }}>
+              <div className="golden-os-action-row" style={{ paddingTop: '4px' }}>
                 <button
                   type="button"
                   onClick={() => setOpenDetailSection(null)}
                   className="golden-os-feedback-filter-btn"
-                  style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', padding: '10px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                  style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700, justifyContent: 'center' }}
                 >
                   <span>Save Changes</span>
                 </button>

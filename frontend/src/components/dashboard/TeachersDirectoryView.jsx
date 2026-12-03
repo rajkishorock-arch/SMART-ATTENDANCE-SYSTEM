@@ -765,12 +765,12 @@ export default function TeachersDirectoryView({
                     </button>
                   ) : <span />}
 
-                  <div style={{ display: 'flex', gap: '10px', flex: '1 1 200px', justifyContent: 'flex-end' }}>
+                  <div className="golden-os-action-row">
                     <button
                       type="button"
                       onClick={backToTeacherDirectory}
                       className="golden-os-feedback-filter-btn"
-                      style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                      style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                     >
                       Cancel
                     </button>
@@ -779,11 +779,11 @@ export default function TeachersDirectoryView({
                       disabled={isSubmittingTeacher}
                       className="golden-os-primary-action"
                       style={{
-                        width: 'auto',
-                        padding: '11px 20px',
+                        padding: '10px 14px',
                         borderRadius: '10px',
-                        fontSize: '0.88rem',
+                        fontSize: '0.85rem',
                         fontWeight: 700,
+                        justifyContent: 'center',
                         cursor: isSubmittingTeacher ? 'not-allowed' : 'pointer',
                         opacity: isSubmittingTeacher ? 0.75 : 1,
                       }}
@@ -1017,12 +1017,12 @@ export default function TeachersDirectoryView({
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: '10px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                <div className="golden-os-action-row">
                   <button
                     type="button"
                     onClick={backToSubjectDirectory}
                     className="golden-os-feedback-filter-btn"
-                    style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                    style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                   >
                     Cancel
                   </button>
@@ -1030,7 +1030,7 @@ export default function TeachersDirectoryView({
                     type="submit"
                     disabled={isSubmittingSubject}
                     className="golden-os-primary-action"
-                    style={{ width: 'auto', padding: '11px 22px', borderRadius: '10px', fontSize: '0.88rem', fontWeight: 700 }}
+                    style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem', fontWeight: 700, justifyContent: 'center' }}
                   >
                     <span>{isSubmittingSubject ? 'Registering...' : 'Register Subject'}</span>
                   </button>
@@ -1355,7 +1355,7 @@ export default function TeachersDirectoryView({
                         </button>
                       )}
                     </div>
-                    <div style={{ display: 'flex', gap: '10px', marginLeft: 'auto' }}>
+                    <div className="golden-os-action-row">
                       <button
                         type="button"
                         onClick={() => {
@@ -1364,7 +1364,7 @@ export default function TeachersDirectoryView({
                           backToTimetable();
                         }}
                         className="golden-os-feedback-filter-btn"
-                        style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+                        style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem' }}
                       >
                         Cancel
                       </button>
@@ -1372,7 +1372,7 @@ export default function TeachersDirectoryView({
                         type="submit"
                         disabled={isSubmittingSchedule}
                         className="golden-os-primary-action"
-                        style={{ width: 'auto', padding: '10px 20px', borderRadius: '10px', fontSize: '0.86rem', fontWeight: 700 }}
+                        style={{ padding: '10px 14px', borderRadius: '10px', fontSize: '0.85rem', fontWeight: 700, justifyContent: 'center' }}
                       >
                         <span>
                           {isSubmittingSchedule

@@ -315,23 +315,21 @@ export default function LowConfidenceReviewQueue({
               )}
             </div>
 
-            {st === 'PENDING' && (
+            {st === 'PENDING' ? (
               <div className="golden-os-form-section" style={{ gap: '12px' }}>
                 <div className="golden-os-form-section-title">Review Controls</div>
 
                 {!showReassignForm ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                    <div className="golden-os-action-row">
                       <button
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(selectedItem.id, 'CONFIRM', 'Confirmed visually by staff')}
+                        className="golden-apple-btn-emerald"
                         style={{
                           padding: '11px 12px',
                           borderRadius: '11px',
-                          border: 'none',
-                          background: 'linear-gradient(135deg, #059669, #047857)',
-                          color: '#ffffff',
                           fontWeight: 700,
                           fontSize: '0.84rem',
                           cursor: isResolving ? 'not-allowed' : 'pointer',
@@ -349,12 +347,10 @@ export default function LowConfidenceReviewQueue({
                         type="button"
                         disabled={isResolving}
                         onClick={() => handleResolve(selectedItem.id, 'REJECT', 'Rejected: false face detection')}
+                        className="golden-apple-btn-danger"
                         style={{
                           padding: '11px 12px',
                           borderRadius: '11px',
-                          border: 'none',
-                          background: '#dc2626',
-                          color: '#ffffff',
                           fontWeight: 700,
                           fontSize: '0.84rem',
                           cursor: isResolving ? 'not-allowed' : 'pointer',
@@ -369,21 +365,33 @@ export default function LowConfidenceReviewQueue({
                       </button>
                     </div>
 
-                    <button
-                      type="button"
-                      disabled={isResolving}
-                      onClick={() => {
-                        playCyberSound('click');
-                        setReassignRoll('');
-                        setReassignComment('');
-                        setShowReassignForm(true);
-                      }}
-                      className="golden-os-primary-action"
-                      style={{ justifyContent: 'center', padding: '11px 16px', fontSize: '0.84rem', borderRadius: '11px' }}
-                    >
-                      <ArrowRightLeft size={15} />
-                      <span>Reassign to Another Student</span>
-                    </button>
+                    <div className="golden-os-action-row">
+                      <button
+                        type="button"
+                        disabled={isResolving}
+                        onClick={() => {
+                          playCyberSound('click');
+                          setReassignRoll('');
+                          setReassignComment('');
+                          setShowReassignForm(true);
+                        }}
+                        title="Reassign to Another Student"
+                        className="golden-os-primary-action"
+                        style={{ justifyContent: 'center', padding: '11px 10px', fontSize: '0.82rem', fontWeight: 700, borderRadius: '11px' }}
+                      >
+                        <ArrowRightLeft size={14} />
+                        <span>Reassign</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={closeDetail}
+                        className="golden-os-feedback-filter-btn"
+                        style={{ padding: '11px 12px', borderRadius: '11px', fontSize: '0.84rem' }}
+                      >
+                        Done
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <form onSubmit={handleReassignSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -409,12 +417,12 @@ export default function LowConfidenceReviewQueue({
                         style={{ resize: 'vertical' }}
                       />
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+                    <div className="golden-os-action-row">
                       <button
                         type="button"
                         onClick={() => setShowReassignForm(false)}
                         className="golden-os-feedback-filter-btn"
-                        style={{ padding: '9px 14px', borderRadius: '10px' }}
+                        style={{ padding: '10px 14px', borderRadius: '10px' }}
                       >
                         Cancel
                       </button>
@@ -422,6 +430,7 @@ export default function LowConfidenceReviewQueue({
                         type="submit"
                         disabled={isSubmittingReassign}
                         className="golden-os-action-pill"
+                        style={{ padding: '10px 14px', borderRadius: '10px' }}
                       >
                         <span>{isSubmittingReassign ? 'Saving...' : 'Confirm Reassignment'}</span>
                       </button>
@@ -429,18 +438,18 @@ export default function LowConfidenceReviewQueue({
                   </form>
                 )}
               </div>
+            ) : (
+              <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={closeDetail}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ padding: '10px 18px', borderRadius: '10px' }}
+                >
+                  Done
+                </button>
+              </div>
             )}
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button
-                type="button"
-                onClick={closeDetail}
-                className="golden-os-feedback-filter-btn"
-                style={{ padding: '9px 18px', borderRadius: '10px' }}
-              >
-                Done
-              </button>
-            </div>
       </div>
     );
   }

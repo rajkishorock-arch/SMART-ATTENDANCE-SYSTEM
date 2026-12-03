@@ -696,38 +696,51 @@ export default function AttendanceReportsView({
                 ))}
               </div>
 
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                  {selectedDetailStudent.email && (
-                    <a
-                      href={`mailto:${selectedDetailStudent.email}?subject=Attendance%20Report%20Notice%20-%20${encodeURIComponent(selectedDetailStudent.name)}&body=Dear%20${encodeURIComponent(selectedDetailStudent.name)},%0A%0AYour%20attendance%20rate%20for%20${encodeURIComponent(selectedDetailStudent.dep || 'your branch')}%20is%20currently%20${selectedDetailStudent.percentage}%25%20(${selectedDetailStudent.present_days}/${selectedDetailStudent.total_days}%20days).`}
-                      style={{
-                        ...secondaryBtnStyle,
-                        borderColor: isDetailLow ? '#fecaca' : '#dfd0ae',
-                        color: isDetailLow ? '#b91c1c' : '#4f3a18',
-                        background: isDetailLow ? '#fef2f2' : '#fffcf5',
-                        textDecoration: 'none',
-                      }}
-                    >
-                      <Mail size={14} />
-                      <span>{isDetailLow ? 'Warning Email' : 'Email Student'}</span>
-                    </a>
-                  )}
-                  <button
-                    type="button"
-                    style={secondaryBtnStyle}
-                    onClick={handleSendAbsenteeAlerts}
-                    disabled={isSendingAlerts}
+              <div className="golden-os-action-row">
+                {selectedDetailStudent.email && (
+                  <a
+                    href={`mailto:${selectedDetailStudent.email}?subject=Attendance%20Report%20Notice%20-%20${encodeURIComponent(selectedDetailStudent.name)}&body=Dear%20${encodeURIComponent(selectedDetailStudent.name)},%0A%0AYour%20attendance%20rate%20for%20${encodeURIComponent(selectedDetailStudent.dep || 'your branch')}%20is%20currently%20${selectedDetailStudent.percentage}%25%20(${selectedDetailStudent.present_days}/${selectedDetailStudent.total_days}%20days).`}
+                    className={isDetailLow ? 'golden-apple-btn-soft-danger' : 'golden-os-feedback-filter-btn'}
+                    style={{
+                      ...secondaryBtnStyle,
+                      borderColor: isDetailLow ? '#fecaca' : '#dfd0ae',
+                      color: isDetailLow ? '#b91c1c' : '#4f3a18',
+                      background: isDetailLow ? '#fef2f2' : '#fffcf5',
+                      textDecoration: 'none',
+                      padding: '10px 10px',
+                      borderRadius: '10px',
+                      fontSize: '0.8rem',
+                    }}
                   >
-                    <AlertTriangle size={14} />
-                    <span>{isSendingAlerts ? 'Sending...' : 'Queue Warning Alert'}</span>
-                  </button>
-                  <button type="button" style={secondaryBtnStyle} onClick={downloadReportPDF}>
-                    <FileDown size={14} />
-                    <span>PDF</span>
-                  </button>
-                </div>
-                <button type="button" style={secondaryBtnStyle} onClick={handleBack}>
+                    <Mail size={14} />
+                    <span>{isDetailLow ? 'Warning Email' : 'Email Student'}</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  style={{ ...secondaryBtnStyle, padding: '10px 10px', borderRadius: '10px', fontSize: '0.8rem' }}
+                  onClick={handleSendAbsenteeAlerts}
+                  disabled={isSendingAlerts}
+                >
+                  <AlertTriangle size={14} />
+                  <span>{isSendingAlerts ? 'Sending...' : 'Queue Warning Alert'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  style={{ ...secondaryBtnStyle, padding: '10px 10px', borderRadius: '10px', fontSize: '0.8rem' }}
+                  onClick={downloadReportPDF}
+                >
+                  <FileDown size={14} />
+                  <span>PDF</span>
+                </button>
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  style={{ ...secondaryBtnStyle, padding: '10px 10px', borderRadius: '10px', fontSize: '0.8rem' }}
+                  onClick={handleBack}
+                >
                   Done
                 </button>
               </div>
