@@ -177,17 +177,8 @@ export default function ControlCenterView({
     },
     {
       id: 'system_fleet',
-      title: 'Hardware, Integrations & Settings',
+      title: 'Integrations & Settings',
       items: [
-        {
-          id: 'devices',
-          label: 'External Hardware & Scanners',
-          icon: Monitor,
-          iconColor: '#80602c',
-          iconBg: '#f0f9ff',
-          iconBorder: '#bae6fd',
-          roles: ['admin'],
-        },
         {
           id: 'lms',
           label: 'SIS & Enterprise LMS Sync',

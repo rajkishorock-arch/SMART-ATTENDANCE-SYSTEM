@@ -103,14 +103,6 @@ export default function AdminPulseDashboard({
       onClick: () => onNavigateTab && onNavigateTab('face-review'),
     },
     {
-      key: 'devices',
-      label: lang === 'hi' ? 'बाहरी हार्डवेयर एवं स्कैनर' : 'External Hardware & Scanners',
-      icon: Smartphone,
-      tone: 'indigo',
-      highlight: false,
-      onClick: () => onNavigateTab && onNavigateTab('devices'),
-    },
-    {
       key: 'broadcast',
       label: lang === 'hi' ? 'कैंपस सूचनाएं एवं नोटिस' : 'Campus Broadcasts & Notices',
       icon: Calendar,
