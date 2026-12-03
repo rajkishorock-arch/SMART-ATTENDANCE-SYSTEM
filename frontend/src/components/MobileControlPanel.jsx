@@ -38,7 +38,6 @@ export default function MobileControlPanel({
     { id: 'calendar', label: 'Academic Calendar', icon: Calendar, roles: ['admin', 'teacher'] },
     { id: 'devices', label: 'Kiosk & Device Fleet', icon: Monitor, roles: ['admin'] },
     { id: 'lms', label: 'SIS & LMS Sync', icon: Globe, roles: ['admin'] },
-    { id: 'payroll', label: 'Staff & Payroll', icon: DollarSign, roles: ['admin', 'teacher'] },
     { id: 'reports', label: 'Reports & Alerts', icon: BarChart3, roles: ['admin', 'teacher'] },
     { id: 'session-history', label: 'Session History', icon: History, roles: ['admin', 'teacher'] },
     { id: 'logs', label: 'Attendance Logs', icon: FileSpreadsheet, roles: ['admin', 'teacher'] },

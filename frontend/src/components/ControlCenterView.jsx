@@ -189,15 +189,6 @@ export default function ControlCenterView({
           roles: ['admin'],
         },
         {
-          id: 'payroll',
-          label: 'Staff Attendance & Payroll',
-          icon: DollarSign,
-          iconColor: '#059669',
-          iconBg: '#ecfdf5',
-          iconBorder: '#a7f3d0',
-          roles: ['admin', 'teacher'],
-        },
-        {
           id: 'lms',
           label: 'SIS & Enterprise LMS Sync',
           icon: Globe,
