@@ -9052,15 +9052,15 @@ button:active:not(:disabled),
   place-items: center;
   flex-shrink: 0;
 }
-body.dark-mode .golden-os-signout-btn {
-  background: linear-gradient(135deg, rgba(255, 69, 58, 0.20) 0%, rgba(255, 69, 58, 0.11) 100%);
-  border-color: rgba(255, 99, 90, 0.34);
+html.dark-mode .golden-os-signout-btn {
+  background: linear-gradient(135deg, rgba(255, 69, 58, 0.22) 0%, rgba(255, 69, 58, 0.12) 100%);
+  border-color: rgba(255, 99, 90, 0.38);
   color: #ff6961 !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 22px rgba(255, 69, 58, 0.24), 0 8px 24px rgba(0, 0, 0, 0.35);
 }
-body.dark-mode .golden-os-signout-icon {
-  background: rgba(255, 69, 58, 0.22);
-  border-color: rgba(255, 99, 90, 0.30);
+html.dark-mode .golden-os-signout-icon {
+  background: rgba(255, 69, 58, 0.24);
+  border-color: rgba(255, 99, 90, 0.34);
   color: #ff6961;
 }
 
@@ -11678,4 +11678,132 @@ html.dark-mode .golden-os-form-section-title {
 html.dark-mode .golden-os-list-row.is-selected {
   background: linear-gradient(90deg, rgba(212, 168, 83, 0.18), rgba(120, 89, 39, 0.1)) !important;
   box-shadow: inset 3px 0 0 #e6b85c;
+}
+
+/* ===== Global Apple Liquid-Glass & Glossy Glow Buttons (Light & Dark Mode) ===== */
+.golden-os-primary-action,
+.golden-os-action-pill,
+.btn-primary {
+  position: relative;
+  overflow: hidden;
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12),
+    0 6px 20px rgba(138, 102, 42, 0.28),
+    0 0 14px rgba(212, 168, 83, 0.22);
+}
+.golden-os-primary-action:hover:not(:disabled),
+.golden-os-action-pill:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.62),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
+    0 10px 26px rgba(138, 102, 42, 0.36),
+    0 0 22px rgba(212, 168, 83, 0.38);
+  filter: brightness(1.04);
+}
+html.dark-mode .golden-os-primary-action,
+html.dark-mode .golden-os-action-pill,
+html.dark-mode .btn-primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 214, 0.38),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.35),
+    0 0 20px rgba(230, 184, 92, 0.34),
+    0 8px 24px rgba(0, 0, 0, 0.45);
+}
+html.dark-mode .golden-os-primary-action:hover:not(:disabled),
+html.dark-mode .golden-os-action-pill:hover:not(:disabled),
+html.dark-mode .btn-primary:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 226, 0.55),
+    0 0 28px rgba(230, 184, 92, 0.50),
+    0 10px 28px rgba(0, 0, 0, 0.55);
+}
+
+.golden-os-feedback-filter-btn,
+.golden-os-chip,
+.golden-os-segmented-btn,
+.btn-secondary,
+.desktop-topbar-pill,
+.desktop-nav-pill {
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(180deg, rgba(255, 253, 248, 0.86) 0%, rgba(247, 239, 222, 0.72) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 3px 12px rgba(110, 78, 28, 0.08);
+}
+.golden-os-feedback-filter-btn:hover:not(:disabled),
+.golden-os-chip:hover:not(:disabled),
+.golden-os-segmented-btn:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.desktop-topbar-pill:hover:not(:disabled),
+.desktop-nav-pill:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 6px 18px rgba(138, 102, 42, 0.16),
+    0 0 14px rgba(212, 168, 83, 0.20);
+}
+.golden-os-feedback-filter-btn.active,
+.golden-os-chip.active,
+.golden-os-segmented-btn.active {
+  background: linear-gradient(135deg, #8b6525 0%, #6e4e1c 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(212, 168, 83, 0.65) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 4px 16px rgba(120, 89, 39, 0.28),
+    0 0 14px rgba(212, 168, 83, 0.28) !important;
+}
+
+html.dark-mode .golden-os-feedback-filter-btn,
+html.dark-mode .golden-os-chip,
+html.dark-mode .golden-os-segmented-btn,
+html.dark-mode .btn-secondary,
+html.dark-mode .desktop-topbar-pill,
+html.dark-mode .desktop-nav-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 4px 14px rgba(0, 0, 0, 0.35),
+    0 0 10px rgba(230, 184, 92, 0.08);
+}
+html.dark-mode .golden-os-feedback-filter-btn:hover:not(:disabled),
+html.dark-mode .golden-os-chip:hover:not(:disabled),
+html.dark-mode .golden-os-segmented-btn:hover:not(:disabled),
+html.dark-mode .btn-secondary:hover:not(:disabled),
+html.dark-mode .desktop-topbar-pill:hover:not(:disabled),
+html.dark-mode .desktop-nav-pill:hover:not(:disabled) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    0 0 18px rgba(230, 184, 92, 0.26),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html.dark-mode .golden-os-feedback-filter-btn.active,
+html.dark-mode .golden-os-chip.active,
+html.dark-mode .golden-os-segmented-btn.active {
+  background: linear-gradient(135deg, #c6963d 0%, #8f6722 100%) !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 224, 150, 0.55) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 20px rgba(230, 184, 92, 0.40),
+    0 6px 18px rgba(0, 0, 0, 0.45) !important;
+}
+
+.golden-apple-btn-soft-danger {
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.14) 0%, rgba(255, 69, 58, 0.08) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 14px rgba(220, 38, 38, 0.12);
+}
+.golden-apple-btn-soft-danger:hover:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 6px 18px rgba(220, 38, 38, 0.22), 0 0 14px rgba(255, 59, 48, 0.22);
+}
+html.dark-mode .golden-apple-btn-soft-danger {
+  background: linear-gradient(135deg, rgba(255, 69, 58, 0.22) 0%, rgba(255, 69, 58, 0.12) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 0 16px rgba(255, 69, 58, 0.24);
 }
