@@ -295,17 +295,17 @@ export default function MonthlyAttendanceRegisterGrid({
     <div className="monthly-register-root" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
       {/* Organized Filter Box */}
       <div className="golden-os-form-section" style={{ gap: '8px', padding: '12px' }}>
-        {/* Row 1: Month Stepper + Export / Print */}
-        <div className="monthly-register-toolbar-top">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 190px', minWidth: 0 }}>
+        {/* Row 1: Month Stepper (50%) + Export & Print (50%) */}
+        <div className="students-half-row">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, width: '100%' }}>
             <button
               type="button"
               onClick={() => shiftMonth(-1)}
               className="golden-os-feedback-filter-btn"
-              style={{ width: '36px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px', flexShrink: 0 }}
+              style={{ width: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
               aria-label="Previous month"
             >
-              <ChevronLeft size={16} />
+              <ChevronLeft size={14} />
             </button>
             <input
               type="month"
@@ -313,34 +313,34 @@ export default function MonthlyAttendanceRegisterGrid({
               onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
               className="form-input"
               aria-label="Select month"
-              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 8px', fontSize: '0.82rem', fontWeight: 700, margin: 0 }}
+              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 4px', fontSize: '0.75rem', fontWeight: 700, margin: 0 }}
             />
             <button
               type="button"
               onClick={() => shiftMonth(1)}
               className="golden-os-feedback-filter-btn"
-              style={{ width: '36px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '10px', flexShrink: 0 }}
+              style={{ width: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
               aria-label="Next month"
             >
-              <ChevronRight size={16} />
+              <ChevronRight size={14} />
             </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, width: '100%' }}>
             <button
               type="button"
               onClick={exportRegisterCSV}
               className="golden-os-primary-action"
-              style={{ padding: '8px 12px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px', width: 'auto' }}
+              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 8px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px', justifyContent: 'center', whiteSpace: 'nowrap' }}
             >
-              <Download size={14} />
+              <Download size={14} style={{ flexShrink: 0 }} />
               <span>Export</span>
             </button>
             <button
               type="button"
               onClick={() => window.print()}
               className="golden-os-feedback-filter-btn"
-              style={{ width: '36px', height: '36px', padding: 0, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
+              style={{ width: '36px', height: '36px', padding: 0, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
               title="Print Register"
               aria-label="Print Register"
             >
