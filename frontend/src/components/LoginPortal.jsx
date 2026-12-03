@@ -68,6 +68,7 @@ export default function LoginPortal({
   onClearInitialResetToken,
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const [isLinkResetMode, setIsLinkResetMode] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isRegister, setIsRegister] = useState(false);
   const [regStep, setRegStep] = useState(1);
@@ -114,6 +115,7 @@ export default function LoginPortal({
       const urlResetToken = (initialResetToken || hashParams.get('reset_token') || searchParams.get('reset_token') || '').trim();
       if (urlResetToken) {
         setResetTokenInput(urlResetToken);
+        setIsLinkResetMode(true);
         setForgotSubmitted(true);
         setForgotError('');
         setResetCompletedMsg('');
@@ -1516,12 +1518,15 @@ export default function LoginPortal({
                 <div style={{ width: '34px', height: '34px', borderRadius: '9px', background: '#faf5ea', border: '1px solid #dfcfaf', color: '#785927', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Lock size={17} />
                 </div>
-                <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#25231f' }}>Password Recovery</h3>
+                <h3 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#25231f' }}>
+                  {isLinkResetMode ? 'Set Your Password' : 'Password Recovery'}
+                </h3>
               </div>
               <button
                 type="button"
                 onClick={() => {
                   setShowForgotPasswordModal(false);
+                  setIsLinkResetMode(false);
                   setForgotSubmitted(false);
                   setForgotEmail('');
                   setForgotError('');
@@ -1572,16 +1577,18 @@ export default function LoginPortal({
                   <CheckCircle2 size={16} style={{ flexShrink: 0 }} />
                   <span>{forgotServerMsg}</span>
                 </div>
-                <div>
-                  <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '4px' }}>Recovery Token</label>
-                  <input
-                    type="text"
-                    placeholder="Paste token from email"
-                    value={resetTokenInput}
-                    onChange={(e) => setResetTokenInput(e.target.value)}
-                    style={inputStyleBase}
-                  />
-                </div>
+                {!isLinkResetMode && (
+                  <div>
+                    <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '4px' }}>Setup / Recovery Code</label>
+                    <input
+                      type="text"
+                      placeholder="Enter 6-digit code from email"
+                      value={resetTokenInput}
+                      onChange={(e) => setResetTokenInput(e.target.value)}
+                      style={inputStyleBase}
+                    />
+                  </div>
+                )}
                 <div>
                   <label style={{ fontSize: '0.74rem', fontWeight: 700, color: '#46423b', display: 'block', marginBottom: '4px' }}>New Password</label>
                   <input
@@ -1607,7 +1614,7 @@ export default function LoginPortal({
                     className="golden-os-primary-action"
                     style={{ flex: 1.5, justifyContent: 'center', opacity: forgotLoading ? 0.7 : 1 }}
                   >
-                    {forgotLoading ? 'Updating...' : 'Reset Password'}
+                    {forgotLoading ? 'Updating...' : (isLinkResetMode ? 'Save Password' : 'Reset Password')}
                   </button>
                 </div>
               </form>
