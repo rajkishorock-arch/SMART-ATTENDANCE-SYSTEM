@@ -852,35 +852,12 @@ export default function AdminTeacherDashboardView({
                   return { label: 'PENDING', bg: 'rgba(217, 119, 6, 0.12)', color: '#b45309', border: '1px solid rgba(217, 119, 6, 0.3)' };
                 };
 
-                return (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0 }}>
-                        <MessageSquare size={18} style={{ color: '#8b6525', flexShrink: 0 }} />
-                        <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                          <h3 style={{ fontSize: '1.02rem', fontWeight: 800, margin: 0, color: '#2b2112' }}>
-                            User Feedback &amp; Reviews
-                          </h3>
-                          <span style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 500 }}>
-                            {counts.pending} pending • {counts.resolved} resolved
-                          </span>
-                        </div>
-                      </div>
-                      {fetchFeedbacks && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (playCyberSound) playCyberSound('click');
-                            fetchFeedbacks(token, userRole);
-                          }}
-                          className="golden-os-badge-muted"
-                          style={{ cursor: 'pointer', padding: '5px 11px' }}
-                        >
-                          {isLoadingFeedbacks ? 'Refreshing...' : 'Refresh'}
-                        </button>
-                      )}
-                    </div>
+                const activeReviewItem = reviewingId != null
+                  ? feedbacks.find((f) => f.id === reviewingId) || null
+                  : null;
 
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
                     <div className="golden-os-feedback-filters">
                       {[
                         { key: 'all', label: `All (${counts.all})` },
@@ -922,165 +899,151 @@ export default function AdminTeacherDashboardView({
                         <span style={{ fontSize: '0.9rem', fontWeight: 700, color: '#2b2112' }}>
                           {feedbackFilter === 'all' ? 'No feedback submitted yet' : `No ${feedbackFilter} feedback items`}
                         </span>
-                        <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>
-                          Submitted bug reports, suggestions, and reviews will appear here.
-                        </span>
                       </div>
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
-                        {filteredFeedbacks.map((item) => {
-                          const stBadge = statusBadgeStyle(item.status);
-                          const isEditing = reviewingId === item.id;
-                          const isSaving = savingReviewId === item.id;
+                      <div className="monthly-register-card">
+                        <div className="monthly-register-table-wrap" data-no-swipe="true">
+                          <table className="monthly-register-table student-master-register-table">
+                            <thead>
+                              <tr>
+                                <th className="monthly-register-sticky col-name" style={{ left: 0 }}>User / Email</th>
+                                <th>Type</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {filteredFeedbacks.map((item) => {
+                                const st = (item.status || 'pending').toLowerCase();
+                                const isResolved = st === 'resolved';
+                                const isSaving = savingReviewId === item.id;
+                                const isEditing = reviewingId === item.id;
+                                const dateStr = item.created_at
+                                  ? new Date(item.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+                                  : '—';
 
-                          return (
-                            <div key={item.id} className="golden-os-feedback-card" data-testid={`feedback-card-${item.id}`}>
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px', flexWrap: 'wrap' }}>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0, flex: '1 1 180px' }}>
-                                  <div style={{ fontSize: '0.73rem', fontWeight: 700, color: '#6b5b3e' }}>
-                                    #{item.user_id !== null && item.user_id !== undefined ? item.user_id : item.id} · {(item.role || 'user').toUpperCase()} · {(item.type || 'general').toUpperCase()}
-                                  </div>
-                                  <span style={{ fontSize: '0.86rem', fontWeight: 700, color: '#25231f', overflowWrap: 'anywhere' }}>
-                                    {item.user_email}
-                                  </span>
-                                </div>
-
-                                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', flexShrink: 0 }}>
-                                  <span style={{ fontSize: '0.72rem', fontWeight: 800, color: stBadge.color }}>
-                                    {stBadge.label}
-                                  </span>
-                                  <span style={{ fontSize: '0.72rem', color: '#6b5b3e', fontWeight: 600 }}>
-                                    {item.created_at ? new Date(item.created_at).toLocaleDateString() : ''}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
-                                {[1, 2, 3, 4, 5].map((star) => (
-                                  <svg
-                                    key={star}
-                                    width="14"
-                                    height="14"
-                                    viewBox="0 0 24 24"
-                                    fill={star <= item.rating ? '#d97706' : 'none'}
-                                    stroke={star <= item.rating ? '#b45309' : '#cfc8ba'}
-                                    strokeWidth="2.2"
-                                  >
-                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
-                                  </svg>
-                                ))}
-                                <span style={{ fontSize: '0.73rem', fontWeight: 700, color: '#6b5b3e', marginLeft: '5px' }}>
-                                  {item.rating}/5
-                                </span>
-                              </div>
-
-                              <div style={{ background: '#fcfaf4', border: '1px solid #ede2cb', borderRadius: '11px', padding: '10px 12px', fontSize: '0.86rem', color: '#25231f', lineHeight: 1.48, overflowWrap: 'anywhere' }}>
-                                {item.message}
-                              </div>
-
-                              {(item.admin_reply || item.reviewed_by) && !isEditing && (
-                                <div className="feedback-admin-reply-box" style={{ marginTop: 0 }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '4px' }}>
-                                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.72rem', fontWeight: 800, color: '#6e4e1c', textTransform: 'uppercase' }}>
-                                      <ShieldCheck size={13} />
-                                      Admin Reply {item.reviewed_by ? `• ${item.reviewed_by}` : ''}
-                                    </span>
-                                    {item.reviewed_at && (
-                                      <span style={{ fontSize: '0.68rem', color: '#6b5b3e' }}>
-                                        {new Date(item.reviewed_at).toLocaleDateString()}
-                                      </span>
-                                    )}
-                                  </div>
-                                  {item.admin_reply && (
-                                    <p style={{ margin: 0, fontSize: '0.83rem', color: '#25231f', lineHeight: 1.42, overflowWrap: 'anywhere' }}>
-                                      {item.admin_reply}
-                                    </p>
-                                  )}
-                                </div>
-                              )}
-
-                              {isEditing ? (
-                                <div style={{ background: '#faf5ea', border: '1px solid #dfd0ae', borderRadius: '12px', padding: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                                    <span style={{ fontSize: '0.74rem', fontWeight: 800, color: '#5c4b30', textTransform: 'uppercase' }}>
-                                      Update Review Status
-                                    </span>
-                                    <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                                      {['pending', 'reviewed', 'resolved'].map((stOpt) => (
-                                        <button
-                                          key={stOpt}
-                                          type="button"
-                                          onClick={() => setReviewStatusDraft(stOpt)}
-                                          className={`golden-os-feedback-filter-btn ${reviewStatusDraft === stOpt ? 'active' : ''}`}
-                                          style={{ padding: '4px 10px', fontSize: '0.72rem' }}
-                                        >
-                                          {stOpt.charAt(0).toUpperCase() + stOpt.slice(1)}
-                                        </button>
-                                      ))}
-                                    </div>
-                                  </div>
-
-                                  <textarea
-                                    className="feedback-textarea"
-                                    style={{ minHeight: '78px' }}
-                                    placeholder="Write your official review or resolution message for this user..."
-                                    value={reviewReplyDraft}
-                                    onChange={(e) => setReviewReplyDraft(e.target.value)}
-                                    maxLength={2000}
-                                    disabled={isSaving}
-                                  />
-
-                                  <div style={{ display: 'flex', gap: '8px', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                                    <button
-                                      type="button"
-                                      onClick={() => setReviewingId(null)}
-                                      disabled={isSaving}
-                                      className="golden-os-feedback-filter-btn"
-                                      style={{ padding: '7px 14px' }}
-                                    >
-                                      Cancel
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() => submitReview(item.id)}
-                                      disabled={isSaving}
-                                      className="golden-os-primary-action"
-                                      style={{ width: 'auto', padding: '8px 16px', fontSize: '0.8rem', borderRadius: '10px' }}
-                                    >
-                                      <span>{isSaving ? 'Saving...' : 'Save Review & Notify User'}</span>
-                                    </button>
-                                  </div>
-                                </div>
-                              ) : (
-                                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end' }}>
-                                  {(!item.status || item.status !== 'resolved') && reviewFeedback && (
-                                    <button
-                                      type="button"
-                                      onClick={() => submitReview(item.id, 'resolved', item.admin_reply || 'Marked as resolved by Admin.')}
-                                      disabled={isSaving}
-                                      className="golden-os-feedback-filter-btn"
-                                      style={{ borderColor: 'rgba(5, 150, 105, 0.35)', color: '#047857', background: 'rgba(5, 150, 105, 0.08)' }}
-                                    >
-                                      {isSaving ? 'Updating...' : 'Mark Resolved'}
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
+                                return (
+                                  <tr
+                                    key={item.id}
+                                    data-testid={`feedback-card-${item.id}`}
+                                    className={`student-reg-row ${isEditing ? 'is-selected' : ''}`}
                                     onClick={() => startEditReview(item)}
-                                    disabled={isSaving}
-                                    className="golden-os-primary-action"
-                                    style={{ width: 'auto', padding: '7px 14px', fontSize: '0.78rem', borderRadius: '10px', gap: '6px' }}
                                   >
-                                    <Edit size={13} />
-                                    <span>{item.admin_reply || item.reviewed_by ? 'Edit Review & Reply' : 'Review & Reply'}</span>
-                                  </button>
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
+                                    <td className="monthly-register-sticky col-name" style={{ left: 0 }}>
+                                      <button
+                                        type="button"
+                                        className="monthly-register-name-btn"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          startEditReview(item);
+                                        }}
+                                        title={`${item.user_email} · ${item.message}`}
+                                      >
+                                        {item.user_email || 'User'}
+                                      </button>
+                                    </td>
+                                    <td className="student-reg-cell-muted" style={{ textTransform: 'capitalize' }}>
+                                      {item.type || 'general'}
+                                    </td>
+                                    <td className="student-reg-cell-muted">{item.rating || 5} ★</td>
+                                    <td>
+                                      <span
+                                        className={`student-reg-face-pill ${isResolved ? 'is-enrolled' : 'is-pending'}`}
+                                        style={{ cursor: 'default', textTransform: 'capitalize' }}
+                                      >
+                                        {st}
+                                      </span>
+                                    </td>
+                                    <td className="student-reg-cell-muted">{dateStr}</td>
+                                    <td>
+                                      <button
+                                        type="button"
+                                        disabled={isSaving}
+                                        className="student-reg-edit-btn"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          startEditReview(item);
+                                        }}
+                                      >
+                                        {isResolved ? 'View' : 'Reply'}
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
                       </div>
                     )}
+
+                    {/* Selected Feedback Detail & Reply Panel */}
+                    {activeReviewItem && (() => {
+                      const isSaving = savingReviewId === activeReviewItem.id;
+                      return (
+                        <div className="golden-os-feedback-card" style={{ gap: '10px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                            <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#25231f', overflowWrap: 'anywhere' }}>
+                              {activeReviewItem.user_email} · {activeReviewItem.rating}/5 ★
+                            </span>
+                            <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#6b5b3e', textTransform: 'uppercase' }}>
+                              {(activeReviewItem.role || 'user')} · {(activeReviewItem.type || 'general')}
+                            </span>
+                          </div>
+
+                          <div style={{ background: '#fcfaf4', border: '1px solid #ede2cb', borderRadius: '10px', padding: '10px 12px', fontSize: '0.85rem', color: '#25231f', lineHeight: 1.45, overflowWrap: 'anywhere' }}>
+                            {activeReviewItem.message}
+                          </div>
+
+                          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                            {['pending', 'reviewed', 'resolved'].map((stOpt) => (
+                              <button
+                                key={stOpt}
+                                type="button"
+                                onClick={() => setReviewStatusDraft(stOpt)}
+                                className={`golden-os-feedback-filter-btn ${reviewStatusDraft === stOpt ? 'active' : ''}`}
+                                style={{ padding: '4px 10px', fontSize: '0.72rem' }}
+                              >
+                                {stOpt.charAt(0).toUpperCase() + stOpt.slice(1)}
+                              </button>
+                            ))}
+                          </div>
+
+                          <textarea
+                            className="feedback-textarea"
+                            style={{ minHeight: '72px' }}
+                            placeholder="Write your reply or resolution note..."
+                            value={reviewReplyDraft}
+                            onChange={(e) => setReviewReplyDraft(e.target.value)}
+                            maxLength={2000}
+                            disabled={isSaving}
+                          />
+
+                          <div className="students-half-row">
+                            <button
+                              type="button"
+                              onClick={() => setReviewingId(null)}
+                              disabled={isSaving}
+                              className="golden-os-feedback-filter-btn"
+                              style={{ width: '100%', minWidth: 0, padding: '9px 10px', borderRadius: '10px', justifyContent: 'center' }}
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => submitReview(activeReviewItem.id)}
+                              disabled={isSaving}
+                              className="golden-os-primary-action"
+                              style={{ width: '100%', minWidth: 0, padding: '9px 10px', fontSize: '0.8rem', borderRadius: '10px', justifyContent: 'center' }}
+                            >
+                              <span>{isSaving ? 'Saving...' : 'Save Review'}</span>
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 );
               })()}
