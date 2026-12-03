@@ -1374,6 +1374,7 @@ export default function App() {
 
   const tabHistoryRef = useRef([]);
   const dockSwipeRef = useRef(null);
+  const swipeOnlyNavRef = useRef(false);
   const prevActiveTabRef = useRef(activeTab);
   useEffect(() => {
     if (activeTab && !['login', 'signup'].includes(activeTab)) {
@@ -1581,6 +1582,13 @@ export default function App() {
         return;
       }
       setActiveDashboardSubTab(null);
+      return;
+    }
+    if (swipeOnlyNavRef.current) {
+      swipeOnlyNavRef.current = false;
+      tabHistoryRef.current = [];
+      suppressTabHistoryPushRef.current = true;
+      setActiveTab(userRoleRef.current === 'student' ? 'student-attendance' : 'dashboard');
       return;
     }
     if (tabHistoryRef.current.length > 0) {
@@ -10705,6 +10713,11 @@ export default function App() {
       {/* Main Panel */}
       <main
         className="main-content"
+        onClickCapture={(e) => {
+          if (!e.target?.closest?.('.back-icon-btn')) {
+            swipeOnlyNavRef.current = false;
+          }
+        }}
         onTouchStart={(e) => {
           if (typeof window === 'undefined' || window.innerWidth > 1024 || !token || !userRole) return;
           if (e.touches.length !== 1) return;
@@ -10733,6 +10746,7 @@ export default function App() {
 
           const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
           if (nextIdx >= 0 && nextIdx < dockOrder.length) {
+            swipeOnlyNavRef.current = true;
             playCyberSound('click');
             navigateToTab(dockOrder[nextIdx]);
           }
@@ -12764,9 +12778,16 @@ export default function App() {
         <BottomNav
           userRole={userRole}
           activeTab={activeTab}
-          onNavigate={navigateToTab}
-          onScanPress={handleBottomScan}
+          onNavigate={(tab) => {
+            swipeOnlyNavRef.current = false;
+            navigateToTab(tab);
+          }}
+          onScanPress={() => {
+            swipeOnlyNavRef.current = false;
+            handleBottomScan();
+          }}
           onMorePress={() => {
+            swipeOnlyNavRef.current = false;
             navigateToTab('control');
           }}
         />
