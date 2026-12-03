@@ -6,7 +6,6 @@ import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import {
   normalizeToIsoDate,
   formatFriendlyDateHeading,
-  getInitials,
   getLogUniqueKey,
   findLogByRouteId,
   extractPeriodNumber,

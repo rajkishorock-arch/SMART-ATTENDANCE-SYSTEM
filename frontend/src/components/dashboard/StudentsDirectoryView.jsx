@@ -390,6 +390,7 @@ export default function StudentsDirectoryView({
       teacher: activeDetailStudent.teacher || '',
       password: '',
     };
+    const updateTargetStudent = (patch) => setEditingStudent?.({ ...targetStudent, ...patch });
 
     return (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
@@ -462,7 +463,10 @@ export default function StudentsDirectoryView({
             <div className="golden-os-form-section">
               <button
                 type="button"
-                onClick={() => setOpenDetailSection(prev => (prev === 'identity' ? null : 'identity'))}
+                onClick={() => {
+                  if (!isSyncedEditing) setEditingStudent?.(targetStudent);
+                  setOpenDetailSection(prev => (prev === 'identity' ? null : 'identity'));
+                }}
                 style={{
                   width: '100%',
                   background: 'transparent',
@@ -485,7 +489,7 @@ export default function StudentsDirectoryView({
                       Identity &amp; Academics
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      Roll {editingStudent.roll} · {editingStudent.dep} · {editingStudent.course || 'B.Tech'} · Sem {editingStudent.semester || '1st'}
+                      Roll {targetStudent.roll} · {targetStudent.dep} · {targetStudent.course || 'B.Tech'} · Sem {targetStudent.semester || '1st'}
                     </div>
                   </div>
                 </div>
@@ -500,15 +504,15 @@ export default function StudentsDirectoryView({
                 <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Student ID</label>
-                  <input type="number" className="form-input" value={editingStudent.id} disabled />
+                  <input type="number" className="form-input" value={targetStudent.id} disabled />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Roll Number *</label>
                   <input
                     type="text"
                     className="form-input"
-                    value={editingStudent.roll}
-                    onChange={e => setEditingStudent({ ...editingStudent, roll: e.target.value })}
+                    value={targetStudent.roll}
+                    onChange={e => updateTargetStudent({ roll: e.target.value })}
                     required
                   />
                 </div>
@@ -519,8 +523,8 @@ export default function StudentsDirectoryView({
                 <input
                   type="text"
                   className="form-input"
-                  value={editingStudent.name}
-                  onChange={e => setEditingStudent({ ...editingStudent, name: e.target.value })}
+                  value={targetStudent.name}
+                  onChange={e => updateTargetStudent({ name: e.target.value })}
                   required
                 />
               </div>
@@ -530,11 +534,11 @@ export default function StudentsDirectoryView({
                   <label className="form-label">Department</label>
                   <select
                     className="form-input"
-                    value={editingStudent.dep || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, dep: e.target.value })}
+                    value={targetStudent.dep || ''}
+                    onChange={e => updateTargetStudent({ dep: e.target.value })}
                   >
-                    {editingStudent.dep && !departments.includes(editingStudent.dep) && (
-                      <option value={editingStudent.dep}>{editingStudent.dep}</option>
+                    {targetStudent.dep && !departments.includes(targetStudent.dep) && (
+                      <option value={targetStudent.dep}>{targetStudent.dep}</option>
                     )}
                     {departments.map(dept => (
                       <option key={dept} value={dept}>{dept}</option>
@@ -546,8 +550,8 @@ export default function StudentsDirectoryView({
                   <input
                     type="text"
                     className="form-input"
-                    value={editingStudent.course || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, course: e.target.value })}
+                    value={targetStudent.course || ''}
+                    onChange={e => updateTargetStudent({ course: e.target.value })}
                   />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
@@ -555,16 +559,16 @@ export default function StudentsDirectoryView({
                   <input
                     type="text"
                     className="form-input"
-                    value={editingStudent.year || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, year: e.target.value })}
+                    value={targetStudent.year || ''}
+                    onChange={e => updateTargetStudent({ year: e.target.value })}
                   />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Semester</label>
                   <select
                     className="form-input"
-                    value={editingStudent.semester || '1st'}
-                    onChange={e => setEditingStudent({ ...editingStudent, semester: e.target.value })}
+                    value={targetStudent.semester || '1st'}
+                    onChange={e => updateTargetStudent({ semester: e.target.value })}
                   >
                     {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
                       <option key={sem} value={sem}>{sem}</option>
@@ -579,7 +583,10 @@ export default function StudentsDirectoryView({
             <div className="golden-os-form-section">
               <button
                 type="button"
-                onClick={() => setOpenDetailSection(prev => (prev === 'contact' ? null : 'contact'))}
+                onClick={() => {
+                  if (!isSyncedEditing) setEditingStudent?.(targetStudent);
+                  setOpenDetailSection(prev => (prev === 'contact' ? null : 'contact'));
+                }}
                 style={{
                   width: '100%',
                   background: 'transparent',
@@ -602,7 +609,7 @@ export default function StudentsDirectoryView({
                       Contact, Guidance &amp; Credentials
                     </div>
                     <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {editingStudent.email || 'No email'} · {editingStudent.phone || 'No phone'}
+                      {targetStudent.email || 'No email'} · {targetStudent.phone || 'No phone'}
                     </div>
                   </div>
                 </div>
@@ -620,8 +627,8 @@ export default function StudentsDirectoryView({
                   <input
                     type="email"
                     className="form-input"
-                    value={editingStudent.email}
-                    onChange={e => setEditingStudent({ ...editingStudent, email: e.target.value })}
+                    value={targetStudent.email}
+                    onChange={e => updateTargetStudent({ email: e.target.value })}
                     required
                   />
                 </div>
@@ -630,16 +637,16 @@ export default function StudentsDirectoryView({
                   <input
                     type="text"
                     className="form-input"
-                    value={editingStudent.phone || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, phone: e.target.value })}
+                    value={targetStudent.phone || ''}
+                    onChange={e => updateTargetStudent({ phone: e.target.value })}
                   />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label className="form-label">Gender</label>
                   <select
                     className="form-input"
-                    value={editingStudent.gender || 'Male'}
-                    onChange={e => setEditingStudent({ ...editingStudent, gender: e.target.value })}
+                    value={targetStudent.gender || 'Male'}
+                    onChange={e => updateTargetStudent({ gender: e.target.value })}
                   >
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -652,8 +659,8 @@ export default function StudentsDirectoryView({
                     type="text"
                     className="form-input"
                     placeholder="e.g. 15/08/2005"
-                    value={editingStudent.dob || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, dob: e.target.value })}
+                    value={targetStudent.dob || ''}
+                    onChange={e => updateTargetStudent({ dob: e.target.value })}
                   />
                 </div>
               </div>
@@ -663,8 +670,8 @@ export default function StudentsDirectoryView({
                 <input
                   type="text"
                   className="form-input"
-                  value={editingStudent.address || ''}
-                  onChange={e => setEditingStudent({ ...editingStudent, address: e.target.value })}
+                  value={targetStudent.address || ''}
+                  onChange={e => updateTargetStudent({ address: e.target.value })}
                 />
               </div>
 
@@ -674,8 +681,8 @@ export default function StudentsDirectoryView({
                   <input
                     type="text"
                     className="form-input"
-                    value={editingStudent.teacher || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, teacher: e.target.value })}
+                    value={targetStudent.teacher || ''}
+                    onChange={e => updateTargetStudent({ teacher: e.target.value })}
                   />
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
@@ -685,8 +692,8 @@ export default function StudentsDirectoryView({
                     className="form-input"
                     placeholder="Leave blank to keep current"
                     autoComplete="new-password"
-                    value={editingStudent.password || ''}
-                    onChange={e => setEditingStudent({ ...editingStudent, password: e.target.value })}
+                    value={targetStudent.password || ''}
+                    onChange={e => updateTargetStudent({ password: e.target.value })}
                   />
                 </div>
               </div>
@@ -718,7 +725,7 @@ export default function StudentsDirectoryView({
               <button
                 type="button"
                 onClick={() => {
-                  setCaptureStudent(editingStudent);
+                  setCaptureStudent(targetStudent);
                   setShowWebcamModal(true);
                 }}
                 className="active-haptic"

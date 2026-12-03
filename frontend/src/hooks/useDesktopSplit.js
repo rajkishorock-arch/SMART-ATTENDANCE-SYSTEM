@@ -11,7 +11,6 @@ export function useDesktopSplit() {
     if (typeof window === 'undefined') return undefined;
     const mq = window.matchMedia(DESKTOP_SPLIT_QUERY);
     const onChange = (e) => setIsDesktopSplit(e.matches);
-    setIsDesktopSplit(mq.matches);
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
   }, []);

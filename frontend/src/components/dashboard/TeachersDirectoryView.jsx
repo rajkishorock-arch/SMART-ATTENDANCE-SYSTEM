@@ -217,11 +217,11 @@ export default function TeachersDirectoryView({
     }
   };
 
+  const isDesktopSplit = useDesktopSplit();
   if (userRole !== 'admin') {
     return null;
   }
 
-  const isDesktopSplit = useDesktopSplit();
   const isDetailMode = teacherView === 'detail' && Boolean(editingTeacher);
   const showTeacherFormPage = teacherView === 'register' || isDetailMode;
   const isInDedicatedSubPage =

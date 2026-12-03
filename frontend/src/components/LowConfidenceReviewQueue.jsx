@@ -10,7 +10,6 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
-import { getInitials } from '../utils/attendanceDateUtils';
 import UserAvatar from './common/UserAvatar';
 import { useDesktopSplit } from '../hooks/useDesktopSplit';
 
