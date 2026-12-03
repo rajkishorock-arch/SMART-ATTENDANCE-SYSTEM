@@ -1098,10 +1098,8 @@ export default function StudentAttendanceDashboardView({
               </span>
             </div>
           </div>
-          </div>
 
-          <div className="student-home-col student-home-right">
-            {/* Recent Check-in History */}
+            {/* Recent Check-in History (below Student ID Pass on desktop) */}
             <div className="student-home-history-wrap">
               <StudentTodayView
                 section="history"
@@ -1112,7 +1110,9 @@ export default function StudentAttendanceDashboardView({
                 lang={appLang}
               />
             </div>
+          </div>
 
+          <div className="student-home-col student-home-right">
             {/* Clean Portal Hub Sections (matches Admin Campus Operations & Insights list) */}
             <div className="golden-os-list-shell student-home-portals-wrap" style={{ borderRadius: '18px', boxShadow: '0 4px 14px rgba(89, 64, 25, 0.05)' }}>
               <div

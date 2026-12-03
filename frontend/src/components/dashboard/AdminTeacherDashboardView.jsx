@@ -119,7 +119,15 @@ export default function AdminTeacherDashboardView({
         {activeDashboardSubTab === null ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', maxWidth: '100%', overflowX: 'hidden' }}>
             {userRole === 'teacher' ? (
-              <>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: isMobileView ? '1fr' : 'minmax(0, 1.1fr) minmax(0, 1fr)',
+                  gap: '16px',
+                  alignItems: 'start',
+                }}
+              >
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
                 {Array.isArray(subjects) && subjects.length > 0 && setSelectedTeacherSubjectId && (
                   <div
                     className="golden-os-window"
@@ -265,8 +273,9 @@ export default function AdminTeacherDashboardView({
                   lang={appLang}
                   onNavigateTab={setActiveTab}
                 />
+                </div>
 
-                {/* Faculty Portals & Quick Navigation Directory (Clean Single-Line Headings) */}
+                {/* Column 2: Faculty Portals & Quick Navigation Directory */}
                 <div className="golden-os-list-shell">
                   <div className="golden-os-list-head">
                     <span>Faculty Tools &amp; Portals</span>
@@ -346,7 +355,7 @@ export default function AdminTeacherDashboardView({
                       );
                     })}
                 </div>
-              </>
+              </div>
             ) : (
               <>
                 <div
@@ -357,7 +366,8 @@ export default function AdminTeacherDashboardView({
                     alignItems: 'start',
                   }}
                 >
-                  {/* Column 1: Today's Attendance Hero & Priority Action Required */}
+                  {/* Column 1: Today's Attendance Hero, Action Required & Recent Live Activity */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
                   <AdminPulseDashboard
                     stats={stats}
                     token={token}
@@ -374,77 +384,78 @@ export default function AdminTeacherDashboardView({
                     lang={appLang}
                   />
 
-                  {/* Column 2: Recent Live Activity (Compact Golden Gate List) + Campus Portals */}
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
-                    {/* Compact Recent Live Activity Preview */}
-                    <div className="golden-os-list-shell">
-                      <div className="golden-os-list-head">
-                        <span>Recent Live Activity</span>
-                        <button
-                          type="button"
-                          onClick={() => { if (playCyberSound) playCyberSound('click'); setActiveTab('logs'); }}
-                          style={{ background: 'none', border: 'none', color: '#785927', fontSize: '0.76rem', fontWeight: 800, cursor: 'pointer', padding: 0 }}
-                        >
-                          View Full Logs →
-                        </button>
-                      </div>
+                  {/* Compact Recent Live Activity Preview (below Action Required) */}
+                  <div className="golden-os-list-shell">
+                    <div className="golden-os-list-head">
+                      <span>Recent Live Activity</span>
+                      <button
+                        type="button"
+                        onClick={() => { if (playCyberSound) playCyberSound('click'); setActiveTab('logs'); }}
+                        style={{ background: 'none', border: 'none', color: '#785927', fontSize: '0.76rem', fontWeight: 800, cursor: 'pointer', padding: 0 }}
+                      >
+                        View Full Logs →
+                      </button>
+                    </div>
 
-                      {dashboardRecentLogs && dashboardRecentLogs.length > 0 ? (
-                        dashboardRecentLogs.slice(0, 4).map((log, idx) => {
-                          const periodInfo = log.period || log.time || '';
-                          const subMetaParts = [
-                            log.roll ? `Roll ${log.roll}` : '',
-                            periodInfo,
-                            log.subject_name || '',
-                          ].filter(Boolean);
-                          return (
-                            <button
-                              key={log.id || idx}
-                              type="button"
-                              onClick={() => {
-                                if (playCyberSound) playCyberSound('click');
-                                setSelectedAuditLog(log);
-                              }}
-                              className="golden-os-list-row"
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                                <UserAvatar user={log} name={log.name} fallback="ST" />
-                                <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'left' }}>
+                    {dashboardRecentLogs && dashboardRecentLogs.length > 0 ? (
+                      dashboardRecentLogs.slice(0, 4).map((log, idx) => {
+                        const periodInfo = log.period || log.time || '';
+                        const subMetaParts = [
+                          log.roll ? `Roll ${log.roll}` : '',
+                          periodInfo,
+                          log.subject_name || '',
+                        ].filter(Boolean);
+                        return (
+                          <button
+                            key={log.id || idx}
+                            type="button"
+                            onClick={() => {
+                              if (playCyberSound) playCyberSound('click');
+                              setSelectedAuditLog(log);
+                            }}
+                            className="golden-os-list-row"
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
+                              <UserAvatar user={log} name={log.name} fallback="ST" />
+                              <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'left' }}>
+                                <span style={{
+                                  fontSize: '0.88rem',
+                                  fontWeight: 700,
+                                  color: '#25231f',
+                                  whiteSpace: 'nowrap',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                }}>
+                                  {log.name || 'Student'}
+                                </span>
+                                {subMetaParts.length > 0 && (
                                   <span style={{
-                                    fontSize: '0.88rem',
-                                    fontWeight: 700,
-                                    color: '#25231f',
+                                    fontSize: '0.73rem',
+                                    color: '#6b5b3e',
+                                    fontWeight: 500,
                                     whiteSpace: 'nowrap',
                                     overflow: 'hidden',
                                     textOverflow: 'ellipsis',
                                   }}>
-                                    {log.name || 'Student'}
+                                    {subMetaParts.join(' · ')}
                                   </span>
-                                  {subMetaParts.length > 0 && (
-                                    <span style={{
-                                      fontSize: '0.73rem',
-                                      color: '#6b5b3e',
-                                      fontWeight: 500,
-                                      whiteSpace: 'nowrap',
-                                      overflow: 'hidden',
-                                      textOverflow: 'ellipsis',
-                                    }}>
-                                      {subMetaParts.join(' · ')}
-                                    </span>
-                                  )}
-                                </div>
+                                )}
                               </div>
-                              <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                            </button>
-                          );
-                        })
-                      ) : (
-                        <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.8rem', color: '#6b5b3e' }}>
-                          No scans recorded yet today. Start a session to capture live attendance.
-                        </div>
-                      )}
-                    </div>
+                            </div>
+                            <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.8rem', color: '#6b5b3e' }}>
+                        No scans recorded yet today. Start a session to capture live attendance.
+                      </div>
+                    )}
+                  </div>
+                  </div>
 
+                  {/* Column 2: Campus Operations & Insights */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', minWidth: 0 }}>
                     {/* Operations, Analytics & Administration (Organized by Usage) */}
                     <div className="golden-os-list-shell">
                       <div className="golden-os-list-head">
