@@ -719,9 +719,9 @@ export default function CampusBroadcastCenterView({
           </div>
         )}
 
-        {/* Top Bar: Search + New Notice + Refresh/CSV */}
-        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: '1 1 170px', minWidth: '140px' }}>
+        {/* Top Bar: 50-50 Search + New Notice */}
+        <div className={`students-half-row ${!canDispatch ? 'is-single' : ''}`}>
+          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
             <input
               type="search"
               className="form-input"
@@ -729,50 +729,19 @@ export default function CampusBroadcastCenterView({
               placeholder="Search notices..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              style={{ paddingLeft: '36px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
+              style={{ paddingLeft: '32px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box', height: '38px', fontSize: '0.78rem' }}
             />
-            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
-
-          <button
-            type="button"
-            title="Refresh Notices"
-            onClick={() => {
-              playCyberSound('click');
-              fetchBroadcastHistory();
-            }}
-            disabled={refreshing}
-            className="golden-os-feedback-filter-btn"
-            style={{ padding: '10px 12px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem' }}
-          >
-            <RefreshCw size={14} className={refreshing ? 'spin-anim' : ''} />
-            <span className="hide-on-compact">Refresh</span>
-          </button>
-
-          {broadcasts.length > 0 && (
-            <button
-              type="button"
-              title="Export CSV"
-              onClick={() => {
-                playCyberSound('click');
-                exportAllAsCSV();
-              }}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '10px 12px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.8rem' }}
-            >
-              <Download size={14} />
-              <span className="hide-on-compact">CSV</span>
-            </button>
-          )}
 
           {canDispatch && (
             <button
               type="button"
               onClick={openCreatePage}
               className="golden-os-primary-action"
-              style={{ width: 'auto', justifyContent: 'center', padding: '10px 16px', borderRadius: '11px', fontSize: '0.84rem', gap: '6px', flexShrink: 0 }}
+              style={{ width: '100%', minWidth: 0, justifyContent: 'center', padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', whiteSpace: 'nowrap' }}
             >
-              <Plus size={16} />
+              <Plus size={14} style={{ flexShrink: 0 }} />
               <span>New Notice</span>
             </button>
           )}
@@ -818,68 +787,71 @@ export default function CampusBroadcastCenterView({
             </span>
           </div>
         ) : (
-          <div className="golden-os-list-shell">
-            {filteredBroadcasts.map(notice => {
-              const badge = getCategoryBadge(notice.category);
-              const dateLabel = notice.effective_date
-                || (notice.created_at
-                  ? new Date(notice.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
-                  : '');
-              const metaParts = [dateLabel, notice.target_audience ? String(notice.target_audience) : ''].filter(Boolean);
-              return (
-                <button
-                  key={notice.id}
-                  type="button"
-                  className={`golden-os-list-row ${isDesktopSplit && !createEditViewContent && selectedNoticeForDetail && String(selectedNoticeForDetail.id) === String(notice.id) ? 'is-selected' : ''}`}
-                  onClick={() => openDetailPage(notice)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <div className="golden-os-avatar" style={{ background: badge.bg, borderColor: badge.border, color: badge.text }}>
-                      {getNoticeInitials(notice.category)}
-                    </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{
-                        fontSize: '0.92rem',
-                        fontWeight: 700,
-                        color: '#25231f',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {notice.title}
-                      </div>
-                      {metaParts.length > 0 && (
-                        <div style={{
-                          fontSize: '0.75rem',
-                          color: '#6b5b3e',
-                          fontWeight: 600,
-                          marginTop: '2px',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}>
-                          {metaParts.join(' · ')}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                    <span style={{
-                      padding: '3px 9px',
-                      borderRadius: '999px',
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      background: badge.bg,
-                      color: badge.text,
-                      border: `1px solid ${badge.border}`,
-                    }}>
-                      {badge.label}
-                    </span>
-                    <ChevronRight size={16} color="#8c734b" />
-                  </div>
-                </button>
-              );
-            })}
+          <div className="monthly-register-card">
+            <div className="monthly-register-table-wrap" data-no-swipe="true">
+              <table className="monthly-register-table student-master-register-table">
+                <thead>
+                  <tr>
+                    <th className="monthly-register-sticky col-roll" style={{ minWidth: '64px', maxWidth: '72px' }}>Date</th>
+                    <th className="monthly-register-sticky col-name" style={{ left: '64px' }}>Notice Title</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredBroadcasts.map(notice => {
+                    const badge = getCategoryBadge(notice.category);
+                    const dateLabel = notice.effective_date
+                      || (notice.created_at
+                        ? new Date(notice.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })
+                        : '—');
+                    const isSelected = isDesktopSplit && !createEditViewContent && selectedNoticeForDetail && String(selectedNoticeForDetail.id) === String(notice.id);
+                    const isUrgent = String(notice.category || '').toUpperCase().includes('URGENT') || String(notice.category || '').toUpperCase().includes('ALERT');
+                    return (
+                      <tr
+                        key={notice.id}
+                        className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                        onClick={() => openDetailPage(notice)}
+                      >
+                        <td className="monthly-register-sticky col-roll" style={{ minWidth: '64px', maxWidth: '72px', fontSize: '0.72rem' }}>
+                          {dateLabel}
+                        </td>
+                        <td className="monthly-register-sticky col-name" style={{ left: '64px' }}>
+                          <button
+                            type="button"
+                            className="monthly-register-name-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(notice);
+                            }}
+                            title={notice.title}
+                          >
+                            {notice.title}
+                          </button>
+                        </td>
+                        <td>
+                          <span className={`student-reg-face-pill ${isUrgent ? 'is-pending' : 'is-enrolled'}`} style={{ cursor: 'default' }}>
+                            {badge.label}
+                          </span>
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="student-reg-edit-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(notice);
+                            }}
+                          >
+                            View
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
     </div>
