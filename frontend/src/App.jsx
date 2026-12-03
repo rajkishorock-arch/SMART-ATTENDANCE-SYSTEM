@@ -1373,6 +1373,7 @@ export default function App() {
   }, [activeTab, activeSubSetting]);
 
   const tabHistoryRef = useRef([]);
+  const dockSwipeRef = useRef(null);
   const prevActiveTabRef = useRef(activeTab);
   useEffect(() => {
     if (activeTab && !['login', 'signup'].includes(activeTab)) {
@@ -10702,7 +10703,41 @@ export default function App() {
       </aside>
 
       {/* Main Panel */}
-      <main className="main-content">
+      <main
+        className="main-content"
+        onTouchStart={(e) => {
+          if (typeof window === 'undefined' || window.innerWidth > 1024 || !token || !userRole) return;
+          if (e.touches.length !== 1) return;
+          const target = e.target;
+          if (target?.closest?.('input, textarea, select, [contenteditable="true"], [data-no-swipe], table, .weekly-timetable-scroll')) return;
+          dockSwipeRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+        }}
+        onTouchEnd={(e) => {
+          const start = dockSwipeRef.current;
+          dockSwipeRef.current = null;
+          if (!start || !e.changedTouches?.[0]) return;
+          const dx = e.changedTouches[0].clientX - start.x;
+          const dy = e.changedTouches[0].clientY - start.y;
+          const dt = Date.now() - start.t;
+          if (dt > 600 || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.55) return;
+
+          const dockOrder = userRole === 'student'
+            ? ['student-attendance', 'settings', 'ai-assistant', 'student-profile']
+            : ['dashboard', 'students', 'attendance', 'settings', 'control'];
+          const normalizedTab =
+            userRole !== 'student' && ['all-features', 'reports', 'session-history', 'teachers'].includes(activeTab)
+              ? 'control'
+              : activeTab;
+          const currentIdx = dockOrder.indexOf(normalizedTab);
+          if (currentIdx === -1) return;
+
+          const nextIdx = dx < 0 ? currentIdx + 1 : currentIdx - 1;
+          if (nextIdx >= 0 && nextIdx < dockOrder.length) {
+            playCyberSound('click');
+            navigateToTab(dockOrder[nextIdx]);
+          }
+        }}
+      >
         {/* Header */}
         <header className={`flex-between header-container ${activeTab === 'ai-assistant' ? 'hide-on-mobile' : ''}`} style={{ marginBottom: activeTab === 'ai-assistant' ? '8px' : '16px' }}>
           <div className="header-title-area" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
