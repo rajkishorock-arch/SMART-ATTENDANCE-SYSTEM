@@ -12,6 +12,7 @@ export default function SmtpSettings({ token }) {
     try {
       const apiBaseUrl = getApiBaseUrl();
       const res = await fetch(`${apiBaseUrl}/health/test-smtp?recipient_email=${encodeURIComponent(smtpTestEmail)}`, {
+        method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
         }

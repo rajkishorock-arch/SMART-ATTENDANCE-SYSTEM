@@ -703,27 +703,6 @@ export default function AdminTeacherDashboardView({
 
               return (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
-                    <h3 style={{ fontSize: '1.05rem', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '8px', color: '#2b2112' }}>
-                      <ShieldCheck size={19} style={{ color: '#8b6525', flexShrink: 0 }} />
-                      <span>System Health &amp; Diagnostics</span>
-                    </h3>
-                    {systemHealth && (
-                      <span style={{
-                        fontSize: '0.72rem',
-                        padding: '4px 11px',
-                        borderRadius: '999px',
-                        background: systemHealth.status === 'HEALTHY' ? 'rgba(5, 150, 105, 0.12)' : 'rgba(220, 38, 38, 0.12)',
-                        color: systemHealth.status === 'HEALTHY' ? '#047857' : '#b91c1c',
-                        border: `1px solid ${systemHealth.status === 'HEALTHY' ? 'rgba(5, 150, 105, 0.28)' : 'rgba(220, 38, 38, 0.28)'}`,
-                        fontWeight: 800,
-                        letterSpacing: '0.04em'
-                      }}>
-                        {systemHealth.status}
-                      </span>
-                    )}
-                  </div>
-
                   <div className="golden-os-diag-grid">
                     {/* Column 1: System Health & Core Specs */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
