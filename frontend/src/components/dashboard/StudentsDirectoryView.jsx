@@ -159,7 +159,7 @@ export default function StudentsDirectoryView({
   /* ===== DEDICATED REGISTER STUDENT PAGE (Golden Gate macOS) ===== */
   const registerFormContent = (showAddModal && newStudent) ? (
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          <div style={{ display: 'flex', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: '12px', borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
+          <div className="register-header-inline" style={{ borderBottom: '1px solid #e7dac0', paddingBottom: '12px' }}>
             <div className="golden-os-avatar" style={{ flexShrink: 0 }}>
               <UserPlus size={18} />
             </div>
@@ -798,7 +798,7 @@ export default function StudentsDirectoryView({
           <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: (userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? 'minmax(0, 1fr) minmax(0, 1fr)' : 'minmax(0, 1fr)', gap: '8px', flex: '1 1 280px', width: '100%' }}>
+        <div className={`students-half-row ${(userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? '' : 'is-single'}`} style={{ flex: '1 1 280px' }}>
           {userRole === 'admin' ? (
             <select
               className="form-input"

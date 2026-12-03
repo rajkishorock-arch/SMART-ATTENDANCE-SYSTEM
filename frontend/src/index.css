@@ -11879,3 +11879,21 @@ html.dark-mode button[style*="#fef2f2"] {
     inset 0 1px 1px rgba(255, 255, 255, 0.14),
     0 0 10px rgba(255, 69, 58, 0.16) !important;
 }
+
+.students-half-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  align-items: center !important;
+}
+.students-half-row.is-single {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+.register-header-inline {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
