@@ -10934,8 +10934,8 @@ export default function App() {
               </div>
             </div>
 
-            {/* Web-only App Download Icon + Notification Bell + Dark Mode Toggle + Sidebar Menu — shown ONLY on main Home page */}
-            {activeTab === 'dashboard' && activeDashboardSubTab === null && (userRole !== 'student' || studentRoute === null) && (
+            {/* Web-only App Download Icon + Notification Bell + Dark Mode Toggle + Sidebar Menu — shown ONLY on main Home page (Admin/Teacher & Student) */}
+            {((activeTab === 'dashboard' && activeDashboardSubTab === null) || (activeTab === 'student-attendance' && studentRoute === null)) && (
               <>
                 {!isAppInstalled && (
                   <button
