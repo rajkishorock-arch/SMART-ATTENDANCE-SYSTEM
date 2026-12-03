@@ -468,7 +468,7 @@ export default function LowConfidenceReviewQueue({
   /* ===== MAIN PAGE: CLEAN SINGLE-LINE FACE REVIEW DIRECTORY ===== */
   const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {/* Clean Filter Strip & Refresh */}
+          {/* Clean Filter Strip */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div className="golden-os-feedback-filters golden-os-mobile-hide" style={{ flex: 1, minWidth: 0 }}>
               {STATUS_TABS.map(tab => (
@@ -485,19 +485,6 @@ export default function LowConfidenceReviewQueue({
                 </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                playCyberSound('click');
-                fetchQueue({ showSpinner: false });
-              }}
-              className="golden-os-feedback-filter-btn"
-              style={{ flexShrink: 0 }}
-            >
-              <RefreshCw size={14} className={isLoading ? 'spin-icon' : ''} />
-              <span>{isLoading ? 'Loading' : 'Refresh'}</span>
-            </button>
           </div>
 
           {successMsg && (

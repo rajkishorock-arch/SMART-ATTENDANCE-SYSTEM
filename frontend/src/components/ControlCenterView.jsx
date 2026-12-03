@@ -131,15 +131,6 @@ export default function ControlCenterView({
           iconBorder: '#dfcfaf',
           roles: ['admin', 'teacher', 'student', 'parent'],
         },
-        {
-          id: 'interventions',
-          label: 'Attendance Interventions',
-          icon: AlertOctagon,
-          iconColor: '#d97706',
-          iconBg: '#fffbeb',
-          iconBorder: '#fde68a',
-          roles: ['admin', 'teacher'],
-        },
       ],
     },
     {

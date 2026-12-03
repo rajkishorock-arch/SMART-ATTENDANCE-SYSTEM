@@ -581,24 +581,14 @@ export default function SessionHistoryView({
             </div>
           </div>
         ) : (
-          <>
-            <div className="golden-os-kpi-strip">
-              <div className="golden-os-kpi-tile">
-                <span className="golden-os-kpi-value" style={{ color: '#6e4e1c' }}>{filteredSessions.length}</span>
-                <span className="golden-os-kpi-label">Sessions</span>
-              </div>
-              <div className="golden-os-kpi-tile">
-                <span className="golden-os-kpi-value" style={{ color: '#047857' }}>{avgPresence}%</span>
-                <span className="golden-os-kpi-label">Avg Presence</span>
-              </div>
-              <div className="golden-os-kpi-tile">
-                <span className="golden-os-kpi-value" style={{ color: '#4a3d28' }}>{busiestSlot}</span>
-                <span className="golden-os-kpi-label">Peak Slot</span>
-              </div>
+          <div className="monthly-register-card">
+            <div className="monthly-register-meta-bar" style={{ padding: '7px 12px' }}>
+              <span style={{ fontWeight: 800, fontSize: '0.8rem' }}>
+                {historyFilterDate ? isoToDmyDate(historyFilterDate) : 'All Dates'} · {filteredSessions.length} {filteredSessions.length === 1 ? 'Session' : 'Sessions'}
+              </span>
+              <span className="monthly-register-swipe-hint">Swipe ↔</span>
             </div>
-
-            <div className="monthly-register-card">
-              <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <div className="monthly-register-table-wrap" data-no-swipe="true">
                 <table className="monthly-register-table student-master-register-table">
                   <thead>
                     <tr>
@@ -666,7 +656,6 @@ export default function SessionHistoryView({
                 </table>
               </div>
             </div>
-          </>
         )}
     </div>
   );

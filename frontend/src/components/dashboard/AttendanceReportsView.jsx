@@ -342,38 +342,28 @@ export default function AttendanceReportsView({
         {!isDesktopSplit && renderPrintOnlyBlock()}
 
         {/* Minimal Search & Controls Header Bar */}
-        <div className="hide-on-print" style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: '1 1 190px' }}>
+        <div className="hide-on-print students-half-row">
+          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
             <Search
-              size={15}
-              style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8c734b' }}
+              size={14}
+              style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c734b', pointerEvents: 'none' }}
             />
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search student, roll, or branch..."
+              placeholder="Search student..."
               aria-label="Search report students"
-              style={{ ...inputStyle, paddingLeft: '36px' }}
+              style={{ ...inputStyle, paddingLeft: '32px', height: '38px', fontSize: '0.78rem', width: '100%', minWidth: 0, boxSizing: 'border-box' }}
             />
           </div>
           <button
             type="button"
-            style={secondaryBtnStyle}
-            onClick={() => { if (playCyberSound) playCyberSound('click'); fetchReport(true); }}
-            disabled={isLoadingReport}
-            title="Refresh report from server"
-          >
-            <RefreshCw size={14} className={isLoadingReport ? 'spin' : ''} />
-            <span>{isLoadingReport ? 'Syncing' : 'Refresh'}</span>
-          </button>
-          <button
-            type="button"
-            style={primaryGoldBtnStyle}
+            style={{ ...primaryGoldBtnStyle, width: '100%', minWidth: 0, height: '38px', padding: '0 8px', justifyContent: 'center', fontSize: '0.78rem', whiteSpace: 'nowrap' }}
             onClick={() => navigateRoute({ mode: 'controls' })}
           >
-            <SlidersHorizontal size={14} />
-            <span>Controls & Export</span>
+            <SlidersHorizontal size={13} style={{ flexShrink: 0 }} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Controls & Export</span>
           </button>
         </div>
 

@@ -861,10 +861,7 @@ export default function StudentProfileView({
             </div>
 
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: '0.72rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#785927' }}>
-                {roleLabel} · {instName}
-              </div>
-              <h2 style={{ fontSize: '1.22rem', fontWeight: 800, color: '#25231f', margin: '2px 0 0', overflowWrap: 'anywhere' }}>
+              <h2 style={{ fontSize: '1.22rem', fontWeight: 800, color: '#25231f', margin: 0, overflowWrap: 'anywhere' }}>
                 {currentUser?.name || 'User Profile'}
               </h2>
               <div style={{ fontSize: '0.82rem', color: '#6b5b3e', fontWeight: 500, marginTop: '2px', overflowWrap: 'anywhere' }}>

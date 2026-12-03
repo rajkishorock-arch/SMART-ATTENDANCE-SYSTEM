@@ -381,10 +381,6 @@ export default function LmsSyncIntegrationView({
       <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <span style={{ fontSize: '0.82rem', fontWeight: 700, color: '#696358' }}>{logs.length} sync cycles recorded</span>
-              <button type="button" className="golden-os-feedback-filter-btn" onClick={fetchData} disabled={isLoading}>
-                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                <span>Refresh</span>
-              </button>
             </div>
 
             <div className="golden-os-list-shell">
@@ -451,15 +447,6 @@ export default function LmsSyncIntegrationView({
               </span>
               <span>• {logs.length} Cycles</span>
             </div>
-            <button
-              type="button"
-              onClick={() => { playCyberSound('click'); fetchData(); }}
-              disabled={isLoading}
-              className="golden-os-feedback-filter-btn"
-            >
-              <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-              <span>Refresh</span>
-            </button>
           </div>
 
           {successMsg && (

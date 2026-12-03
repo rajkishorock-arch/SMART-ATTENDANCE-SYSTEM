@@ -554,19 +554,6 @@ export default function CampusBroadcastCenterView({
             <h3 style={{ margin: 0, fontSize: '1.08rem', fontWeight: 800, color: '#25231f', lineHeight: 1.35 }}>
               {selectedNotice.title}
             </h3>
-
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                {roles.map(r => (
-                  <span key={r} style={{ padding: '2px 8px', borderRadius: '6px', fontSize: '0.7rem', fontWeight: 700, background: '#faf5ea', border: '1px solid #e7dac0', color: '#6e4e1c', textTransform: 'uppercase' }}>
-                    {r}
-                  </span>
-                ))}
-              </div>
-              <span style={{ fontSize: '0.72rem', color: '#8c7a5b', fontFamily: 'monospace', fontWeight: 700 }}>
-                REF: INST-BRD-{String(selectedNotice.id).padStart(4, '0')}
-              </span>
-            </div>
           </div>
 
           {/* Full Circular Message */}
