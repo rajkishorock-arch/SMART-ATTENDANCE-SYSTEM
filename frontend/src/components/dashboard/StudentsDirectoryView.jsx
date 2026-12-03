@@ -466,7 +466,7 @@ export default function StudentsDirectoryView({
                   {targetStudent.name}
                 </h3>
                 <div style={{ fontSize: '0.78rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px' }}>
-                  Roll {targetStudent.roll} · {targetStudent.dep} · ID #{targetStudent.id}
+                  Roll {targetStudent.roll} · {targetStudent.dep}
                 </div>
               </div>
             </div>
@@ -564,12 +564,7 @@ export default function StudentsDirectoryView({
               </button>
               {openDetailSection === 'identity' && (
                 <>
-                <div className="golden-os-fields-2" style={{ marginTop: '10px' }}>
-                <div className="form-group" style={{ margin: 0 }}>
-                  <label className="form-label">Student ID</label>
-                  <input type="number" className="form-input" value={targetStudent.id} disabled />
-                </div>
-                <div className="form-group" style={{ margin: 0 }}>
+                <div className="form-group" style={{ margin: '10px 0 0' }}>
                   <label className="form-label">Roll Number *</label>
                   <input
                     type="text"
@@ -579,7 +574,6 @@ export default function StudentsDirectoryView({
                     required
                   />
                 </div>
-              </div>
 
               <div className="form-group" style={{ margin: 0 }}>
                 <label className="form-label">Full Name *</label>
@@ -922,60 +916,14 @@ export default function StudentsDirectoryView({
         </div>
       </div>
 
-      {/* View Mode (Register | Cards) & Export / Print */}
-      <div className="students-half-row">
-        <div className="golden-os-segmented" style={{ width: '100%', minWidth: 0, padding: '3px', borderRadius: '12px' }}>
-          <button
-            type="button"
-            className={`golden-os-segmented-btn ${studentViewMode === 'register' ? 'active' : ''}`}
-            onClick={() => setStudentViewMode('register')}
-            style={{ flex: 1, justifyContent: 'center', gap: '5px', padding: '7px 8px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
-          >
-            <Table2 size={13} style={{ flexShrink: 0 }} />
-            <span>Register</span>
-          </button>
-          <button
-            type="button"
-            className={`golden-os-segmented-btn ${studentViewMode === 'cards' ? 'active' : ''}`}
-            onClick={() => setStudentViewMode('cards')}
-            style={{ flex: 1, justifyContent: 'center', gap: '5px', padding: '7px 8px', borderRadius: '9px', fontSize: '0.78rem', fontWeight: 700 }}
-          >
-            <LayoutGrid size={13} style={{ flexShrink: 0 }} />
-            <span>Cards</span>
-          </button>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, width: '100%' }}>
-          <button
-            type="button"
-            onClick={exportStudentsCSV}
-            className="golden-os-primary-action"
-            style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: '10px', fontSize: '0.76rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
-          >
-            <Download size={13} style={{ flexShrink: 0 }} />
-            <span>Export</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="golden-os-feedback-filter-btn"
-            style={{ flex: 1, minWidth: 0, padding: '7px 8px', borderRadius: '10px', fontSize: '0.76rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '4px', whiteSpace: 'nowrap' }}
-            title="Print Student Register"
-          >
-            <Printer size={13} style={{ flexShrink: 0 }} />
-            <span>Print</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Student Master Register or Cards View */}
+      {/* Student Master Register */}
       {visibleStudents.length === 0 ? (
         <div className="golden-os-inset-card" style={{ padding: '36px 16px', alignItems: 'center', textAlign: 'center', gap: '10px' }}>
           <BookOpen size={30} style={{ color: '#9c8b6e' }} />
           <span style={{ fontWeight: 700, color: '#2b2112', fontSize: '0.92rem' }}>No registered students found</span>
           <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>Tap Register Student to enroll a new student profile.</span>
         </div>
-      ) : studentViewMode === 'register' ? (
+      ) : (
         <div className="monthly-register-card">
           <div className="monthly-register-table-wrap">
             <table className="monthly-register-table student-master-register-table">
@@ -989,7 +937,6 @@ export default function StudentsDirectoryView({
                   <th>Face ID</th>
                   <th>Phone</th>
                   <th>Email</th>
-                  <th>ID</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -1042,7 +989,6 @@ export default function StudentsDirectoryView({
                       <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {student.email || '—'}
                       </td>
-                      <td className="student-reg-cell-muted">#{student.id}</td>
                       <td>
                         <button
                           type="button"
@@ -1061,34 +1007,6 @@ export default function StudentsDirectoryView({
               </tbody>
             </table>
           </div>
-        </div>
-      ) : (
-        <div className="golden-os-list-shell">
-          {visibleStudents.map(student => {
-            const isSelected = isDesktopSplit && !showAddModal && activeDetailStudent?.id === student.id;
-            return (
-              <button
-                key={student.id}
-                type="button"
-                className={`golden-os-list-row ${isSelected ? 'is-selected' : ''}`}
-                onClick={() => handleOpenStudentDetail(student)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <UserAvatar user={student} name={student.name} fallback="ST" />
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {student.name}
-                    </div>
-                    <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      Roll {student.roll} · {student.dep || 'Unassigned'}
-                    </div>
-                  </div>
-                </div>
-
-                <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
-              </button>
-            );
-          })}
         </div>
       )}
     </div>

@@ -618,14 +618,14 @@ export default function CampusBroadcastCenterView({
             </div>
           )}
 
-          {/* Action Controls */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          {/* Action Controls (2x2 Half-Half Grid) */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
+            <div className="students-half-row">
               <button
                 type="button"
                 onClick={() => copyNotice(selectedNotice)}
                 className="golden-os-feedback-filter-btn"
-                style={{ padding: '9px 14px', borderRadius: '10px', fontSize: '0.82rem', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                style={{ width: '100%', minWidth: 0, padding: '9px 8px', borderRadius: '10px', fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '5px', whiteSpace: 'nowrap' }}
               >
                 {copiedId === selectedNotice.id ? <Check size={14} color="#047857" /> : <Copy size={14} />}
                 <span>{copiedId === selectedNotice.id ? 'Copied' : 'Copy Text'}</span>
@@ -639,17 +639,21 @@ export default function CampusBroadcastCenterView({
                   generateNoticePdf(selectedNotice, institutionName);
                 }}
                 style={{
-                  padding: '9px 14px',
+                  width: '100%',
+                  minWidth: 0,
+                  padding: '9px 8px',
                   borderRadius: '10px',
                   background: '#faf5ea',
                   border: '1px solid #dfcfaf',
                   color: '#6e4e1c',
-                  fontSize: '0.82rem',
+                  fontSize: '0.8rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '6px',
+                  justifyContent: 'center',
+                  gap: '5px',
+                  whiteSpace: 'nowrap',
                 }}
               >
                 <Download size={14} />
@@ -658,12 +662,12 @@ export default function CampusBroadcastCenterView({
             </div>
 
             {canDispatch && (
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <div className="students-half-row">
                 <button
                   type="button"
                   onClick={() => openEditPage(selectedNotice)}
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', justifyContent: 'center', padding: '9px 16px', borderRadius: '10px', fontSize: '0.82rem', fontWeight: 700, gap: '6px' }}
+                  style={{ width: '100%', minWidth: 0, justifyContent: 'center', padding: '9px 8px', borderRadius: '10px', fontSize: '0.8rem', fontWeight: 700, gap: '5px', whiteSpace: 'nowrap' }}
                 >
                   <Edit3 size={14} />
                   <span>Edit Notice</span>
@@ -672,17 +676,21 @@ export default function CampusBroadcastCenterView({
                   type="button"
                   onClick={() => setConfirmWithdrawId(selectedNotice.id)}
                   style={{
-                    padding: '9px 14px',
+                    width: '100%',
+                    minWidth: 0,
+                    padding: '9px 8px',
                     borderRadius: '10px',
                     background: '#fef2f2',
                     border: '1px solid #fecaca',
                     color: '#dc2626',
-                    fontSize: '0.82rem',
+                    fontSize: '0.8rem',
                     fontWeight: 700,
                     cursor: 'pointer',
                     display: 'inline-flex',
                     alignItems: 'center',
+                    justifyContent: 'center',
                     gap: '5px',
+                    whiteSpace: 'nowrap',
                   }}
                 >
                   <Trash2 size={14} />
@@ -690,7 +698,7 @@ export default function CampusBroadcastCenterView({
                 </button>
               </div>
             )}
-        </div>
+          </div>
       </div>
     );
     }

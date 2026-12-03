@@ -694,7 +694,6 @@ export default function AttendanceReportsView({
 
               <div className="golden-os-list-shell">
                 {[
-                  { label: 'Student ID', value: `#${activeReportStudent.id}` },
                   { label: 'Roll Number', value: activeReportStudent.roll || '—' },
                   { label: 'Department', value: activeReportStudent.dep || 'Unassigned' },
                   { label: 'Report Period', value: `${formatPeriodDate(reportStartDate)} – ${formatPeriodDate(reportEndDate)}` },

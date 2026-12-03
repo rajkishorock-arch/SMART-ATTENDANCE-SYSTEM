@@ -482,7 +482,6 @@ export default function DepartmentSettings({
                 <tr>
                   <th className="monthly-register-sticky col-roll">Code</th>
                   <th className="monthly-register-sticky col-name">Branch Name</th>
-                  <th>ID</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -511,7 +510,6 @@ export default function DepartmentSettings({
                           {dept.name}
                         </button>
                       </td>
-                      <td className="student-reg-cell-muted">#{dept.id}</td>
                       <td>
                         <button
                           type="button"
