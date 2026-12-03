@@ -181,7 +181,7 @@ export default function ControlCenterView({
       items: [
         {
           id: 'devices',
-          label: 'Kiosk & Sensor Fleet',
+          label: 'External Hardware & Scanners',
           icon: Monitor,
           iconColor: '#80602c',
           iconBg: '#f0f9ff',

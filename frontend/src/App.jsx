@@ -10859,7 +10859,7 @@ export default function App() {
                   {activeTab === 'devices' && (() => {
                     if (deviceRoute?.mode === 'register') return 'Onboard Attendance Kiosk';
                     if (deviceRoute?.mode === 'detail') return deviceRoute.item?.name || `Device #${deviceRoute.id}`;
-                    return 'Kiosk & Sensor Fleet';
+                    return 'External Hardware & Scanners';
                   })()}
                   {activeTab === 'interventions' && (() => {
                     if (interventionRoute?.mode === 'detail') return interventionRoute.item?.student_name || `Intervention #${interventionRoute.id}`;

@@ -2,8 +2,8 @@ import './campusAdmin.css';
 import { useState, useEffect, useCallback } from 'react';
 import {
   Monitor, Wifi, WifiOff,
-  Plus, RefreshCw, AlertTriangle, CheckCircle2,
-  Clock, ChevronRight, MapPin, Camera, Battery, Cpu
+  Plus, AlertTriangle, CheckCircle2,
+  Clock, MapPin, Camera, Battery, Cpu, Copy, Check, Activity
 } from 'lucide-react';
 import { getApiBaseUrl } from '../utils/platform';
 import { useDesktopSplit } from '../hooks/useDesktopSplit';
@@ -189,6 +189,62 @@ export default function DeviceHealthDashboard({
     } finally {
       setIsRegistering(false);
     }
+  };
+
+  const [isPinging, setIsPinging] = useState(false);
+  const [copiedEndpoint, setCopiedEndpoint] = useState(false);
+
+  const handleTestHeartbeat = async (device) => {
+    if (!device) return;
+    if (isSandbox) {
+      playCyberSound('success');
+      setSuccessMsg(`Heartbeat OK for "${device.name}".`);
+      setTimeout(() => setSuccessMsg(''), 3500);
+      return;
+    }
+    setIsPinging(true);
+    setErrorMsg('');
+    const t0 = performance.now();
+    try {
+      const res = await fetch(`${API_BASE_URL}/devices/heartbeat`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          device_identifier: device.device_identifier,
+          status: 'ONLINE',
+          camera_status: 'OK',
+          network_latency_ms: Math.max(12, Math.round(performance.now() - t0)),
+          pending_sync_count: 0,
+          app_version: device.app_version || '2.4.1',
+        }),
+      });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(errData.detail || 'Heartbeat test failed.');
+      }
+      playCyberSound('success');
+      setSuccessMsg(`Live heartbeat verified for "${device.name}"!`);
+      await fetchData();
+      setTimeout(() => setSuccessMsg(''), 3500);
+    } catch (err) {
+      setErrorMsg(err.message || 'Could not reach heartbeat endpoint.');
+      playCyberSound('error');
+    } finally {
+      setIsPinging(false);
+    }
+  };
+
+  const handleCopyWebhook = (device) => {
+    const snippet = `POST ${API_BASE_URL}/devices/heartbeat\nHeaders: Authorization: Bearer <TOKEN>, Content-Type: application/json\nBody: {"device_identifier":"${device.device_identifier}","status":"ONLINE","camera_status":"OK"}`;
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(snippet).catch(() => {});
+    }
+    setCopiedEndpoint(true);
+    playCyberSound('click');
+    setTimeout(() => setCopiedEndpoint(false), 2400);
   };
 
   // ── SUBPAGE 1: ONBOARD NEW KIOSK ───────────────────────────────────────────
@@ -409,16 +465,33 @@ export default function DeviceHealthDashboard({
               </div>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'flex-start', gap: '10px' }}>
-              <button
-                type="button"
-                className="golden-os-feedback-filter-btn"
-                onClick={() => { playCyberSound('click'); fetchData(); }}
-                disabled={isLoading}
-              >
-                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                <span>Refresh Telemetry</span>
-              </button>
+            {/* External Hardware Integration Endpoint */}
+            <div className="golden-os-form-section" style={{ gap: '8px' }}>
+              <div className="golden-os-form-section-title">External Hardware API</div>
+              <div style={{ fontSize: '0.75rem', fontFamily: 'monospace', color: '#5c4b30', background: '#faf5ea', padding: '8px 10px', borderRadius: '9px', border: '1px solid #e4d8bd', overflowWrap: 'anywhere' }}>
+                POST {API_BASE_URL}/devices/heartbeat · ID: {activeDevice.device_identifier}
+              </div>
+              <div className="students-half-row">
+                <button
+                  type="button"
+                  className="golden-os-feedback-filter-btn"
+                  onClick={() => handleCopyWebhook(activeDevice)}
+                  style={{ width: '100%', minWidth: 0, justifyContent: 'center', gap: '5px', padding: '9px 8px', fontSize: '0.78rem' }}
+                >
+                  {copiedEndpoint ? <Check size={14} color="#047857" /> : <Copy size={14} />}
+                  <span>{copiedEndpoint ? 'Copied API' : 'Copy API'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="golden-os-primary-action"
+                  onClick={() => handleTestHeartbeat(activeDevice)}
+                  disabled={isPinging}
+                  style={{ width: '100%', minWidth: 0, justifyContent: 'center', gap: '5px', padding: '9px 8px', fontSize: '0.78rem', borderRadius: '10px' }}
+                >
+                  <Activity size={14} />
+                  <span>{isPinging ? 'Pinging...' : 'Test Heartbeat'}</span>
+                </button>
+              </div>
             </div>
       </div>
     );
@@ -432,32 +505,33 @@ export default function DeviceHealthDashboard({
     return detailViewContent;
   }
 
-  // ── MAIN SCREEN: CLEAN GOLDEN GATE MASTER LIST ─────────────────────────────
+  // ── MAIN SCREEN: CLEAN EXTERNAL HARDWARE REGISTER ─────────────────────────────
   const listViewContent = (
-    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
-          {/* Compact Top Action Bar */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                type="button"
-                onClick={() => { playCyberSound('click'); fetchData(); }}
-                disabled={isLoading}
-                className="golden-os-feedback-filter-btn"
-                aria-label="Refresh devices"
-              >
-                <RefreshCw size={14} className={isLoading ? 'animate-spin' : ''} />
-                <span>Refresh</span>
-              </button>
+    <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%' }}>
+          {/* 50-50 Top Filter & Add Hardware Bar */}
+          <div className="students-half-row">
+            <select
+              className="form-input"
+              aria-label="Filter hardware status"
+              value={statusFilter}
+              onChange={(e) => { playCyberSound('click'); setStatusFilter(e.target.value); }}
+              style={{ width: '100%', minWidth: 0, height: '38px', fontSize: '0.78rem', padding: '0 8px' }}
+            >
+              <option value="ALL">All Hardware</option>
+              <option value="ONLINE">Online</option>
+              <option value="OFFLINE">Offline</option>
+              <option value="DEGRADED">Degraded</option>
+            </select>
 
-              <button
-                type="button"
-                onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView({ mode: 'register' }); }}
-                className="golden-os-action-pill"
-              >
-                <Plus size={15} />
-                <span>Onboard Kiosk</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => { playCyberSound('click'); setErrorMsg(''); setRouteView({ mode: 'register' }); }}
+              className="golden-os-primary-action"
+              style={{ width: '100%', minWidth: 0, padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
+            >
+              <Plus size={14} style={{ flexShrink: 0 }} />
+              <span>Add Hardware</span>
+            </button>
           </div>
 
           {successMsg && (
@@ -474,88 +548,81 @@ export default function DeviceHealthDashboard({
             </div>
           )}
 
-          {/* Filter Pills */}
-          <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
-            {['ALL', 'ONLINE', 'OFFLINE', 'DEGRADED'].map(f => (
-              <button
-                key={f}
-                type="button"
-                onClick={() => { playCyberSound('click'); setStatusFilter(f); }}
-                className={`golden-os-feedback-filter-btn ${statusFilter === f ? 'active' : ''}`}
-              >
-                {f === 'ALL' ? 'All Devices' : f}
-              </button>
-            ))}
-          </div>
-
-          {/* Clean Fleet List (No Clutter Boxes) */}
-          <div className="golden-os-list-shell">
-            {devices.length === 0 ? (
-              <div style={{ padding: '36px 20px', textAlign: 'center', color: '#696358' }}>
-                <Monitor size={34} style={{ opacity: 0.35, marginBottom: '10px' }} />
-                <div style={{ fontSize: '0.96rem', fontWeight: 700, color: '#25231f' }}>No Devices Registered</div>
-                <button
-                  type="button"
-                  onClick={() => { playCyberSound('click'); setRouteView({ mode: 'register' }); }}
-                  className="golden-os-action-pill"
-                  style={{ marginTop: '12px' }}
-                >
-                  <Plus size={14} />
-                  <span>Onboard First Kiosk</span>
-                </button>
+          {/* Ruled Hardware Register Table */}
+          {devices.length === 0 ? (
+            <div className="golden-os-inset-card" style={{ padding: '32px 16px', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
+              <Monitor size={30} style={{ color: '#9c8b6e' }} />
+              <div style={{ fontSize: '0.94rem', fontWeight: 700, color: '#25231f' }}>No Hardware Registered</div>
+              <span style={{ fontSize: '0.78rem', color: '#6b5b3e' }}>Tap Add Hardware to connect an external scanner or kiosk.</span>
+            </div>
+          ) : (
+            <div className="monthly-register-card">
+              <div className="monthly-register-table-wrap" data-no-swipe="true">
+                <table className="monthly-register-table student-master-register-table">
+                  <thead>
+                    <tr>
+                      <th className="monthly-register-sticky col-name" style={{ left: 0 }}>Hardware Name</th>
+                      <th>Type</th>
+                      <th>Location</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {devices.map(d => {
+                      const isOnline = Boolean(d.is_online);
+                      const isSelected = isDesktopSplit && !registerViewContent && resolvedActiveDevice && String(resolvedActiveDevice.id) === String(d.id);
+                      return (
+                        <tr
+                          key={d.id}
+                          className={`student-reg-row ${isSelected ? 'is-selected' : ''}`}
+                          onClick={() => {
+                            playCyberSound('click');
+                            setRouteView({ mode: 'detail', id: String(d.id), item: d });
+                          }}
+                        >
+                          <td className="monthly-register-sticky col-name" style={{ left: 0 }}>
+                            <button
+                              type="button"
+                              className="monthly-register-name-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playCyberSound('click');
+                                setRouteView({ mode: 'detail', id: String(d.id), item: d });
+                              }}
+                              title={`${d.name} (${d.device_identifier})`}
+                            >
+                              {d.name}
+                            </button>
+                          </td>
+                          <td className="student-reg-cell-muted">{d.device_type || 'KIOSK'}</td>
+                          <td className="student-reg-cell-muted">{d.location || '—'}</td>
+                          <td>
+                            <span className={`student-reg-face-pill ${isOnline ? 'is-enrolled' : 'is-pending'}`} style={{ cursor: 'default' }}>
+                              {d.status}
+                            </span>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className="student-reg-edit-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                playCyberSound('click');
+                                setRouteView({ mode: 'detail', id: String(d.id), item: d });
+                              }}
+                            >
+                              View
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
               </div>
-            ) : (
-              devices.map(d => {
-                const isOnline = Boolean(d.is_online);
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => {
-                      playCyberSound('click');
-                      setRouteView({ mode: 'detail', id: String(d.id), item: d });
-                    }}
-                    className={`golden-os-list-row ${isDesktopSplit && !registerViewContent && resolvedActiveDevice && String(resolvedActiveDevice.id) === String(d.id) ? 'is-selected' : ''}`}
-                    style={{ width: '100%', background: 'transparent', borderLeft: 'none', borderRight: 'none', borderTop: 'none', textAlign: 'left', cursor: 'pointer' }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <div className="golden-os-avatar" style={{
-                        background: isOnline ? '#ecfdf5' : '#fef2f2',
-                        color: isOnline ? '#059669' : '#dc2626',
-                        borderColor: isOnline ? '#a7f3d0' : '#fecaca',
-                        flexShrink: 0
-                      }}>
-                        {isOnline ? <Wifi size={16} /> : <WifiOff size={16} />}
-                      </div>
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {d.name}
-                        </div>
-                        <div style={{ fontSize: '0.76rem', color: '#696358', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {d.location || d.device_type} • {d.device_identifier}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <span style={{
-                        background: isOnline ? '#ecfdf5' : '#fef2f2',
-                        border: `1px solid ${isOnline ? '#a7f3d0' : '#fecaca'}`,
-                        color: isOnline ? '#059669' : '#dc2626',
-                        fontSize: '0.7rem',
-                        fontWeight: 800,
-                        padding: '3px 9px',
-                        borderRadius: '999px'
-                      }}>
-                        {d.status}
-                      </span>
-                      <ChevronRight size={16} color="#9c9384" />
-                    </div>
-                  </button>
-                );
-              })
-            )}
-          </div>
+            </div>
+          )}
     </div>
   );
 

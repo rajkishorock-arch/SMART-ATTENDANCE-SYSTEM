@@ -104,7 +104,7 @@ export default function AdminPulseDashboard({
     },
     {
       key: 'devices',
-      label: lang === 'hi' ? 'कियोस्क एवं कैमरा फ्लीट' : 'Scanner Kiosk Fleet',
+      label: lang === 'hi' ? 'बाहरी हार्डवेयर एवं स्कैनर' : 'External Hardware & Scanners',
       icon: Smartphone,
       tone: 'indigo',
       highlight: false,
