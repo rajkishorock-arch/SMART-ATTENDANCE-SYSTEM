@@ -1005,20 +1005,17 @@ export default function StudentsDirectoryView({
                     >
                       <td className="monthly-register-sticky col-roll">{student.roll || '—'}</td>
                       <td className="monthly-register-sticky col-name">
-                        <div className="student-reg-name-cell">
-                          <UserAvatar user={student} name={student.name} fallback="ST" size={24} style={{ fontSize: '0.62rem', flexShrink: 0 }} />
-                          <button
-                            type="button"
-                            className="monthly-register-name-btn"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleOpenStudentDetail(student);
-                            }}
-                            title={student.name}
-                          >
-                            {student.name}
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          className="monthly-register-name-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenStudentDetail(student);
+                          }}
+                          title={student.name}
+                        >
+                          {student.name}
+                        </button>
                       </td>
                       <td className="student-reg-cell-muted">{student.dep || '—'}</td>
                       <td className="student-reg-cell-muted">{formatSemLabel(student.semester)}</td>

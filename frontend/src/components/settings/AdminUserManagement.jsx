@@ -495,8 +495,8 @@ export default function AdminUserManagement({
   /* ===== MAIN GOLDEN GATE ADMINISTRATOR DIRECTORY (Clean 1-Line Rows, Form Hidden) ===== */
   const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-        <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
+        <div className="students-half-row">
+          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
             <input
               type="search"
               className="form-input"
@@ -504,19 +504,19 @@ export default function AdminUserManagement({
               placeholder="Search admin..."
               value={search}
               onChange={e => setSearch(e.target.value)}
-              style={{ paddingLeft: '38px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
+              style={{ paddingLeft: '32px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box', height: '38px', fontSize: '0.78rem' }}
             />
-            <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+            <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
 
           <button
             type="button"
             onClick={openRegisterPage}
             className="golden-os-primary-action"
-            style={{ width: 'auto', padding: '10px 16px', borderRadius: '11px', fontSize: '0.84rem', gap: '6px', flexShrink: 0 }}
+            style={{ width: '100%', minWidth: 0, padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
           >
-            <Plus size={16} />
-            <span>Register Admin</span>
+            <Plus size={14} style={{ flexShrink: 0 }} />
+            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Register Admin</span>
           </button>
         </div>
 
@@ -552,22 +552,17 @@ export default function AdminUserManagement({
                       >
                         <td className="monthly-register-sticky col-roll">{idx + 1}</td>
                         <td className="monthly-register-sticky col-name">
-                          <div className="student-reg-name-cell">
-                            <div className="golden-os-avatar" style={{ width: '24px', height: '24px', fontSize: '0.62rem', flexShrink: 0 }}>
-                              {getInitials(adminUser.name)}
-                            </div>
-                            <button
-                              type="button"
-                              className="monthly-register-name-btn"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openDetailPage(adminUser);
-                              }}
-                              title={adminUser.name}
-                            >
-                              {adminUser.name}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            className="monthly-register-name-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(adminUser);
+                            }}
+                            title={adminUser.name}
+                          >
+                            {adminUser.name}
+                          </button>
                         </td>
                         <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {adminUser.email || '—'}

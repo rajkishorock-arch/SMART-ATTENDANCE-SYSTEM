@@ -265,28 +265,28 @@ export default function TeachersDirectoryView({
       {timetableSubTab === 'directory' && (() => {
         const teacherListPanel = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
+            <div className="students-half-row">
+              <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
                 <input
                   className="form-input"
                   type="search"
                   aria-label="Search teachers"
-                  placeholder="Search teacher by name or email..."
+                  placeholder="Search teacher..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  style={{ paddingLeft: '38px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
+                  style={{ paddingLeft: '32px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box', height: '38px', fontSize: '0.78rem' }}
                 />
-                <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
               </div>
 
               <button
                 type="button"
                 onClick={openTeacherRegister}
                 className="golden-os-primary-action"
-                style={{ width: 'auto', padding: '10px 16px', borderRadius: '11px', fontSize: '0.84rem', gap: '6px', flexShrink: 0 }}
+                style={{ width: '100%', minWidth: 0, padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
               >
-                <Plus size={16} />
-                <span>Register Teacher</span>
+                <Plus size={14} style={{ flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Register Teacher</span>
               </button>
             </div>
 
@@ -344,20 +344,17 @@ export default function TeachersDirectoryView({
                           >
                             <td className="monthly-register-sticky col-roll">{idx + 1}</td>
                             <td className="monthly-register-sticky col-name">
-                              <div className="student-reg-name-cell">
-                                <UserAvatar user={t} name={t.name} fallback="TR" size={24} style={{ fontSize: '0.62rem', flexShrink: 0 }} />
-                                <button
-                                  type="button"
-                                  className="monthly-register-name-btn"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    openTeacherDetail(t);
-                                  }}
-                                  title={t.name}
-                                >
-                                  {t.name}
-                                </button>
-                              </div>
+                              <button
+                                type="button"
+                                className="monthly-register-name-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openTeacherDetail(t);
+                                }}
+                                title={t.name}
+                              >
+                                {t.name}
+                              </button>
                             </td>
                             <td className="student-reg-cell-muted">{subjectSummary}</td>
                             <td className="student-reg-cell-muted" style={{ maxWidth: '170px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -860,28 +857,28 @@ export default function TeachersDirectoryView({
         const activeSubjectForDetail = selectedSubjectDetail || (isDesktopSplit && subjectView !== 'register' && visibleSubjects.length > 0 ? visibleSubjects[0] : null);
         const subjectListPanel = (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-              <div style={{ position: 'relative', flex: '1 1 200px', minWidth: '160px' }}>
+            <div className="students-half-row">
+              <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
                 <input
                   type="search"
                   className="form-input"
                   aria-label="Search subjects"
-                  placeholder="Search subject, code, branch or teacher..."
+                  placeholder="Search subject..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  style={{ paddingLeft: '38px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
+                  style={{ paddingLeft: '32px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box', height: '38px', fontSize: '0.78rem' }}
                 />
-                <Search size={15} style={{ position: 'absolute', left: '13px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+                <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
               </div>
 
               <button
                 type="button"
                 onClick={openSubjectRegister}
                 className="golden-os-primary-action"
-                style={{ width: 'auto', padding: '10px 16px', borderRadius: '11px', fontSize: '0.84rem', gap: '6px', flexShrink: 0 }}
+                style={{ width: '100%', minWidth: 0, padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap' }}
               >
-                <Plus size={16} />
-                <span>Register Subject</span>
+                <Plus size={14} style={{ flexShrink: 0 }} />
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>Register Subject</span>
               </button>
             </div>
 
