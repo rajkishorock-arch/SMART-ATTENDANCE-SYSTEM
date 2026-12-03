@@ -61,7 +61,7 @@ export default function SessionHistoryView({
   const { userRole, currentUser } = useAuth();
   const { playCyberSound } = useUI();
   const isDesktopSplit = useDesktopSplit();
-  const [historyViewMode, setHistoryViewMode] = useState('register'); // 'register' | 'sessions'
+  const [historyViewMode, setHistoryViewMode] = useState('sessions'); // 'sessions' | 'register'
 
   const [localSessionKey, setLocalSessionKey] = useState(null);
   const activeSessionKey = setRouteSessionKey ? routeSessionKey : localSessionKey;

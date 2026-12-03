@@ -10793,7 +10793,7 @@ export default function App() {
                     if (activeDashboardSubTab === 'feedback' || activeDashboardSubTab === 'share-feedback') {
                       return dashboardFeedbackDetail ? 'Feedback Details' : 'Feedback & Reviews';
                     }
-                    return userRole === 'teacher' ? 'Teacher Dashboard' : 'Admin Dashboard';
+                    return 'Dashboard';
                   })()}
                   {activeTab === 'students' && (
                     showAddModal ? 'Register Student' : (showEditStudentModal && editingStudent ? editingStudent.name : 'Student Directory')

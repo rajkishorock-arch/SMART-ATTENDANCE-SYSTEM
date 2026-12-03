@@ -177,17 +177,8 @@ export default function ControlCenterView({
     },
     {
       id: 'system_fleet',
-      title: 'Integrations & Settings',
+      title: 'Settings',
       items: [
-        {
-          id: 'lms',
-          label: 'SIS & Enterprise LMS Sync',
-          icon: Globe,
-          iconColor: '#8b5cf6',
-          iconBg: '#f5f3ff',
-          iconBorder: '#ddd6fe',
-          roles: ['admin'],
-        },
         {
           id: 'settings',
           label: 'Security & System Settings Hub',
