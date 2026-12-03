@@ -298,7 +298,7 @@ export default function AttendanceRegistersView({
           </div>
 
           {/* Correct Attendance Status Control (Admin / Teacher) */}
-          {(userRole === 'admin' || userRole === 'teacher') && onUpdateLogStatus && (
+          {(userRole === 'admin' || userRole === 'teacher') && onUpdateLogStatus ? (
             <div className="golden-os-form-section" style={{ gap: '10px' }}>
               <div className="golden-os-form-section-title">
                 <span>Change Attendance Status</span>
@@ -321,39 +321,30 @@ export default function AttendanceRegistersView({
                 </div>
               )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '8px' }}>
+              <div className="golden-os-action-row">
                 {[
                   {
                     status: 'Present',
-                    label: 'Mark Present',
+                    label: 'Present',
                     Icon: CheckCircle2,
-                    activeBg: 'linear-gradient(135deg, #059669, #047857)',
-                    activeBorder: '#047857',
-                    idleBg: '#ecfdf5',
-                    idleColor: '#047857',
-                    idleBorder: '#a7f3d0',
+                    activeClass: 'golden-apple-btn-emerald',
+                    idleClass: 'golden-apple-btn-soft-emerald',
                   },
                   {
                     status: 'Late',
-                    label: 'Mark Late',
+                    label: 'Late',
                     Icon: Clock,
-                    activeBg: 'linear-gradient(135deg, #d97706, #b45309)',
-                    activeBorder: '#b45309',
-                    idleBg: '#fffbeb',
-                    idleColor: '#b45309',
-                    idleBorder: '#fde68a',
+                    activeClass: 'golden-apple-btn-amber',
+                    idleClass: 'golden-apple-btn-soft-amber',
                   },
                   {
                     status: 'Absent',
-                    label: 'Mark Absent',
+                    label: 'Absent',
                     Icon: XCircle,
-                    activeBg: 'linear-gradient(135deg, #dc2626, #b91c1c)',
-                    activeBorder: '#b91c1c',
-                    idleBg: '#fef2f2',
-                    idleColor: '#dc2626',
-                    idleBorder: '#fecaca',
+                    activeClass: 'golden-apple-btn-danger',
+                    idleClass: 'golden-apple-btn-soft-danger',
                   },
-                ].map(({ status: targetStatus, label, Icon: StatusIcon, activeBg, activeBorder, idleBg, idleColor, idleBorder }) => {
+                ].map(({ status: targetStatus, label, Icon: StatusIcon, activeClass, idleClass }) => {
                   const isCurrent = statusLower === targetStatus.toLowerCase();
                   const isBusy = updatingStatus === targetStatus;
                   const isDisabled = Boolean(updatingStatus) || (isCurrent && targetStatus !== 'Absent');
@@ -363,21 +354,18 @@ export default function AttendanceRegistersView({
                       type="button"
                       disabled={isDisabled}
                       onClick={() => handleStatusChange(targetStatus)}
+                      className={isCurrent ? activeClass : idleClass}
                       style={{
-                        padding: '10px 8px',
+                        padding: '10px 12px',
                         borderRadius: '11px',
-                        fontSize: '0.78rem',
-                        fontWeight: 800,
+                        fontSize: '0.84rem',
+                        fontWeight: 700,
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
                         gap: '6px',
                         cursor: isDisabled ? 'default' : 'pointer',
-                        background: isCurrent ? activeBg : idleBg,
-                        color: isCurrent ? '#ffffff' : idleColor,
-                        border: `1.5px solid ${isCurrent ? activeBorder : idleBorder}`,
                         opacity: updatingStatus && !isBusy ? 0.6 : 1,
-                        boxShadow: isCurrent ? '0 3px 10px rgba(0,0,0,0.12)' : 'none',
                       }}
                     >
                       <StatusIcon size={15} style={{ flexShrink: 0 }} />
@@ -385,20 +373,29 @@ export default function AttendanceRegistersView({
                     </button>
                   );
                 })}
+
+                <button
+                  type="button"
+                  onClick={closeDetail}
+                  className="golden-os-feedback-filter-btn"
+                  style={{ padding: '10px 12px', borderRadius: '11px', fontSize: '0.84rem' }}
+                >
+                  Done
+                </button>
               </div>
             </div>
+          ) : (
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={closeDetail}
+                className="golden-os-feedback-filter-btn"
+                style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
+              >
+                Done
+              </button>
+            </div>
           )}
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={closeDetail}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '10px 18px', borderRadius: '10px', fontSize: '0.85rem' }}
-            >
-              Done
-            </button>
-          </div>
       </div>
     );
   }
