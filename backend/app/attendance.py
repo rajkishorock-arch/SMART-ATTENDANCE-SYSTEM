@@ -1321,12 +1321,7 @@ def get_attendance_sessions_history(
         models.AttendanceModel.institution_id == current_user.institution_id
     )
     if subject_id:
-        query = query.filter(
-            or_(
-                models.AttendanceModel.subject_id == subject_id,
-                models.AttendanceModel.subject_id == None
-            )
-        )
+        query = query.filter(models.AttendanceModel.subject_id == subject_id)
     if date_str:
         query = query.filter(models.AttendanceModel.date == date_str)
         
@@ -1346,17 +1341,19 @@ def get_attendance_sessions_history(
     active_ids = {str(s.id) for s in inst_students}
     active_rolls = {str(s.roll).strip().casefold() for s in inst_students if s.roll and str(s.roll).strip()}
 
-    # Fetch students from DB matching the subject's department
+    # Fetch students from DB matching the subject's department (and semester if scoped)
     dept_students = []
     if subject and subject.department:
         dept_aliases = crud.get_department_aliases(db, current_user.institution_id, subject.department)
+        subj_sem_tok = crud._normalize_semester_token(subject.semester) if subject.semester else ""
         dept_students = [
             s for s in inst_students
             if (s.dep or "").strip().casefold() in dept_aliases
+            and (not subj_sem_tok or crud._normalize_semester_token(s.semester) == subj_sem_tok)
         ]
     dept_student_ids = set(str(s.id) for s in dept_students)
     
-    # Students in active logs but not in dept list (department mismatch case)
+    # Students in active logs for this exact subject (in case of manual cross-dept enrollment)
     active_logs = []
     for log in logs:
         raw_id = str(log.id or "").strip()
@@ -1371,8 +1368,8 @@ def get_attendance_sessions_history(
     
     students = dept_students + extra_students
     
-    # If no department students found, fall back to ALL active students
-    if not students:
+    # Only fall back to ALL active students if subject has no department scope
+    if not students and not (subject and subject.department):
         students = inst_students
     
     # Group logs by (date, resolved_period)
