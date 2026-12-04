@@ -11531,6 +11531,7 @@ export default function App() {
             students={students}
             departments={departments}
             subjects={subjects}
+            selectedSubjectId={selectedSubjectId}
             exportToCSV={exportToCSV}
             shiftDate={shiftDate}
             getPeriodSlotLabel={getPeriodSlotLabel}
@@ -11630,6 +11631,7 @@ export default function App() {
             allLogs={logs}
             students={students}
             departments={departments}
+            selectedSubjectId={selectedSubjectId}
             logDeptFilter={logDeptFilter}
             setLogDeptFilter={setLogDeptFilter}
             logSearch={logSearch}

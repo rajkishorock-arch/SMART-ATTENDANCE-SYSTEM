@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, Search, Calendar, Printer } from 'lucide-react';
 import { normalizeToIsoDate } from '../../utils/attendanceDateUtils';
 
@@ -44,6 +44,7 @@ export default function MonthlyAttendanceRegisterGrid({
   students = [],
   departments = [],
   subjects = [],
+  selectedSubjectId = '',
   logDeptFilter = '',
   setLogDeptFilter,
   logSearch = '',
@@ -57,8 +58,29 @@ export default function MonthlyAttendanceRegisterGrid({
     const d = new Date();
     return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
   });
-  const [semesterFilter, setSemesterFilter] = useState('');
-  const [subjectFilter, setSubjectFilter] = useState('');
+  const [semesterFilter, setSemesterFilter] = useState(() => {
+    if (!selectedSubjectId) return '';
+    const sub = (subjects || []).find((s) => String(s.id) === String(selectedSubjectId));
+    if (!sub?.semester) return '';
+    const n = parseInt(normSem(sub.semester), 10);
+    return Number.isNaN(n) ? '' : SEMESTER_OPTIONS[n - 1] || '';
+  });
+  const [subjectFilter, setSubjectFilter] = useState(() => (selectedSubjectId ? String(selectedSubjectId) : ''));
+
+  useEffect(() => {
+    if (!selectedSubjectId) return;
+    const sub = (subjects || []).find((s) => String(s.id) === String(selectedSubjectId));
+    setSubjectFilter(String(selectedSubjectId));
+    if (sub?.department && setLogDeptFilter) {
+      setLogDeptFilter(sub.department);
+    }
+    if (sub?.semester) {
+      const n = parseInt(normSem(sub.semester), 10);
+      if (!Number.isNaN(n) && SEMESTER_OPTIONS[n - 1]) {
+        setSemesterFilter(SEMESTER_OPTIONS[n - 1]);
+      }
+    }
+  }, [selectedSubjectId, subjects, setLogDeptFilter]);
   const [selectedStudentSummary, setSelectedStudentSummary] = useState(null);
   const [selectedCell, setSelectedCell] = useState(null);
   const [updatingCellStatus, setUpdatingCellStatus] = useState(false);

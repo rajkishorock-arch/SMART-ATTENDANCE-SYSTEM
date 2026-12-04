@@ -102,6 +102,7 @@ export default function AttendanceRegistersView({
   students = [],
   departments = [],
   subjects = [],
+  selectedSubjectId = '',
   exportToCSV,
   shiftDate,
   getPeriodSlotLabel,
@@ -730,6 +731,7 @@ export default function AttendanceRegistersView({
           students={students}
           departments={departments}
           subjects={subjects}
+          selectedSubjectId={selectedSubjectId}
           logDeptFilter={logDeptFilter}
           setLogDeptFilter={setLogDeptFilter}
           logSearch={logSearch}

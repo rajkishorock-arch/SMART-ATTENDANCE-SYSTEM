@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { BookOpen, Calendar, ChevronLeft, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import useUI from '../../hooks/useUI';
@@ -34,6 +34,7 @@ export default function SessionHistoryView({
   allLogs = [],
   students = [],
   departments = [],
+  selectedSubjectId = '',
   logDeptFilter = '',
   setLogDeptFilter,
   logSearch = '',
@@ -62,6 +63,17 @@ export default function SessionHistoryView({
   const { playCyberSound } = useUI();
   const isDesktopSplit = useDesktopSplit();
   const [historyViewMode, setHistoryViewMode] = useState('sessions'); // 'sessions' | 'register'
+
+  useEffect(() => {
+    if (!selectedSubjectId) return;
+    const sub = (subjects || []).find(s => String(s.id) === String(selectedSubjectId));
+    if (setSelectedHistorySubjectId) {
+      setSelectedHistorySubjectId(String(selectedSubjectId));
+    }
+    if (sub?.department && setSelectedHistoryDept) {
+      setSelectedHistoryDept(sub.department);
+    }
+  }, [selectedSubjectId, subjects, setSelectedHistorySubjectId, setSelectedHistoryDept]);
 
   const [localSessionKey, setLocalSessionKey] = useState(null);
   const activeSessionKey = setRouteSessionKey ? routeSessionKey : localSessionKey;
@@ -698,6 +710,7 @@ export default function SessionHistoryView({
           students={students}
           departments={departments}
           subjects={subjects}
+          selectedSubjectId={selectedSubjectId}
           logDeptFilter={logDeptFilter}
           setLogDeptFilter={setLogDeptFilter}
           logSearch={logSearch}
