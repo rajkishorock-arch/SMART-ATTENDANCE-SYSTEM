@@ -94,6 +94,11 @@ export default function SessionHistoryView({
     [subjects, selectedHistoryDept]
   );
 
+  const activeTeacherSubject = useMemo(() => {
+    const targetId = String(selectedHistorySubjectId || selectedSubjectId || '');
+    return subjects.find(s => String(s.id) === targetId) || null;
+  }, [subjects, selectedHistorySubjectId, selectedSubjectId]);
+
   // Instant 0ms client-side filtering across dates and periods (newest date first, P1..P8 within date)
   const filteredSessions = useMemo(() => {
     const targetIso = normalizeToIsoDate(historyFilterDate);
@@ -501,6 +506,31 @@ export default function SessionHistoryView({
                     <option key={d} value={d}>{d}</option>
                   ))}
                 </select>
+              ) : subjects.length > 1 ? (
+                <select
+                  className="form-input"
+                  aria-label="Filter by subject"
+                  value={selectedHistorySubjectId || String(selectedSubjectId || '')}
+                  onChange={e => setSelectedHistorySubjectId(e.target.value)}
+                  style={{
+                    background: '#faf5ea',
+                    border: '1px solid #e7dac0',
+                    borderRadius: '10px',
+                    color: '#6e4e1c',
+                    height: '36px',
+                    fontSize: '0.76rem',
+                    fontWeight: 700,
+                    padding: '0 8px',
+                    width: '100%',
+                    minWidth: 0,
+                  }}
+                >
+                  {subjects.map(s => (
+                    <option key={s.id} value={s.id.toString()}>
+                      {s.name}{s.code ? ` (${s.code})` : ''}
+                    </option>
+                  ))}
+                </select>
               ) : (
                 <div style={{
                   height: '36px',
@@ -521,7 +551,9 @@ export default function SessionHistoryView({
                 }}>
                   <BookOpen size={13} style={{ flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {currentUser?.details?.subject_name || 'Assigned Subject'}
+                    {activeTeacherSubject
+                      ? `${activeTeacherSubject.name}${activeTeacherSubject.code ? ` (${activeTeacherSubject.code})` : ''}`
+                      : (currentUser?.details?.subject_name || 'Assigned Subject')}
                   </span>
                 </div>
               )}
