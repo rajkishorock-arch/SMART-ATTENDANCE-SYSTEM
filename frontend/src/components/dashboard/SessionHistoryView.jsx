@@ -99,12 +99,45 @@ export default function SessionHistoryView({
     return subjects.find(s => String(s.id) === targetId) || null;
   }, [subjects, selectedHistorySubjectId, selectedSubjectId]);
 
+  const scopedSessionHistory = useMemo(() => {
+    if (selectedHistorySubjectId === 'all' || !activeTeacherSubject || !Array.isArray(students) || students.length === 0) {
+      return sessionHistory;
+    }
+    const normDept = (v) => String(v || '').trim().toLowerCase();
+    const normSem = (v) => String(v || '').trim().toLowerCase().replace(/^sem(?:ester)?\s*/i, '').replace(/[^a-z0-9]/g, '');
+    const subjDept = normDept(activeTeacherSubject.department);
+    const subjSem = normSem(activeTeacherSubject.semester);
+
+    const enrolled = students.filter((st) => {
+      if (subjDept && normDept(st.dep) !== subjDept) return false;
+      if (subjSem && normSem(st.semester) !== subjSem) return false;
+      return true;
+    });
+    if (enrolled.length === 0) return sessionHistory;
+
+    const enrolledIdSet = new Set(enrolled.map((st) => String(st.id)));
+    return sessionHistory.map((sess) => {
+      if (!Array.isArray(sess.students) || sess.students.length === 0) return sess;
+      const scopedStudents = sess.students.filter((st) => enrolledIdSet.has(String(st.id)));
+      const presentCount = scopedStudents.filter((st) => {
+        const s = String(st.status || '').toLowerCase();
+        return s === 'present' || s === 'late';
+      }).length;
+      return {
+        ...sess,
+        students: scopedStudents,
+        present_count: presentCount,
+        absent_count: scopedStudents.length - presentCount,
+      };
+    });
+  }, [sessionHistory, students, activeTeacherSubject, selectedHistorySubjectId]);
+
   // Instant 0ms client-side filtering across dates and periods (newest date first, P1..P8 within date)
   const filteredSessions = useMemo(() => {
     const targetIso = normalizeToIsoDate(historyFilterDate);
     const targetPeriodNum = historyFilterPeriod ? extractPeriodNumber(historyFilterPeriod) : null;
 
-    return [...sessionHistory]
+    return [...scopedSessionHistory]
       .filter(sess => {
         const matchesDate = !targetIso || normalizeToIsoDate(sess.date) === targetIso;
         const matchesPeriod =
@@ -114,13 +147,13 @@ export default function SessionHistoryView({
         return matchesDate && matchesPeriod;
       })
       .sort(compareSessionsNewestFirst);
-  }, [sessionHistory, historyFilterDate, historyFilterPeriod]);
+  }, [scopedSessionHistory, historyFilterDate, historyFilterPeriod]);
 
   // Distinct periods recorded on the currently selected date (so quick period pills highlight active slots)
   const sessionsOnSelectedDate = useMemo(() => {
     const targetIso = normalizeToIsoDate(historyFilterDate);
-    return sessionHistory.filter(sess => !targetIso || normalizeToIsoDate(sess.date) === targetIso);
-  }, [sessionHistory, historyFilterDate]);
+    return scopedSessionHistory.filter(sess => !targetIso || normalizeToIsoDate(sess.date) === targetIso);
+  }, [scopedSessionHistory, historyFilterDate]);
 
   const recordedPeriodSet = useMemo(
     () => new Set(sessionsOnSelectedDate.map(s => extractPeriodNumber(s.period)).filter(n => n < 99)),
@@ -130,11 +163,11 @@ export default function SessionHistoryView({
   const selectedSession = useMemo(() => {
     if (!activeSessionKey) return null;
     return (
-      sessionHistory.find(
+      scopedSessionHistory.find(
         s => buildSessionKey(s) === activeSessionKey || `${s.date}|${s.period}` === activeSessionKey
       ) || null
     );
-  }, [sessionHistory, activeSessionKey]);
+  }, [scopedSessionHistory, activeSessionKey]);
 
   const openSessionDetail = (session) => {
     if (playCyberSound) playCyberSound('click');
