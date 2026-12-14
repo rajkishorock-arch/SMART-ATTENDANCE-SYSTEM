@@ -201,6 +201,7 @@ export default function StudentTodayView({
           {/* Compact 3-Column Attendance Standing Strip */}
           {totalClasses > 0 && (
             <div
+              className="golden-os-inset-card"
               style={{
                 display: 'grid',
                 gridTemplateColumns: 'repeat(3, 1fr)',
@@ -208,8 +209,6 @@ export default function StudentTodayView({
                 textAlign: 'center',
                 padding: '7px 6px',
                 borderRadius: '11px',
-                background: '#fffdf8',
-                border: '1px solid #ebe0c9',
               }}
             >
               <div>

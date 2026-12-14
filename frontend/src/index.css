@@ -9285,6 +9285,33 @@ html.dark-mode .sidebar .nav-links .nav-item.active svg {
   color: #ffffff !important;
 }
 
+/* Dark-mode surface fixes for inline cream/paper cards & metadata strips */
+html.dark-mode [style*="background: #fffdf8"],
+html.dark-mode [style*="background:#fffdf8"],
+html.dark-mode [style*="background: rgb(255, 253, 248)"],
+html.dark-mode [style*="background: #fffefb"],
+html.dark-mode [style*="background:#fffefb"],
+html.dark-mode [style*="background: rgb(255, 254, 251)"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode [style*="background: #fffbeb"],
+html.dark-mode [style*="background:#fffbeb"] {
+  background: rgba(217, 119, 6, 0.16) !important;
+  border-color: rgba(251, 191, 36, 0.35) !important;
+}
+html.dark-mode [style*="background: #ecfdf5"],
+html.dark-mode [style*="background:#ecfdf5"] {
+  background: rgba(16, 185, 129, 0.16) !important;
+  border-color: rgba(110, 231, 183, 0.35) !important;
+}
+html.dark-mode [style*="border-color: #eadfcb"],
+html.dark-mode [style*="border-left: 1px solid #eadfcb"],
+html.dark-mode [style*="border-right: 1px solid #eadfcb"] {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 .golden-sidebar-icon {
   width: 26px;
   height: 26px;
