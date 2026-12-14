@@ -204,15 +204,15 @@ export default function StudentTodayView({
       </div>
       )}
 
-      {/* ── Recent Check-in History (Clean Single-Line Golden Gate List, Zero Status Pill Boxes) ── */}
+      {/* ── Recent Check-in History (Compact Register Table Format) ── */}
       {section !== 'today' && (
-      <div className="student-home-history-wrap" style={goldenCardStyle}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-            <Calendar size={17} color="#785927" />
-            <h3 style={{ margin: 0, fontSize: '0.92rem', fontWeight: 800, color: '#25231f' }}>
+      <div className="student-home-history-wrap golden-os-list-shell" style={{ width: '100%', maxWidth: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+        <div className="golden-os-list-head" style={{ flexWrap: 'wrap', gap: '8px', padding: '10px 12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0 }}>
+            <Calendar size={15} color="#785927" style={{ flexShrink: 0 }} />
+            <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#25231f', whiteSpace: 'nowrap' }}>
               {lang === 'hi' ? 'हालिया उपस्थिति रिकॉर्ड' : 'Recent Check-in History'}
-            </h3>
+            </span>
           </div>
 
           <div className="golden-os-segmented">
@@ -220,7 +220,7 @@ export default function StudentTodayView({
               type="button"
               className={`golden-os-segmented-btn ${historyScope === 'all' ? 'active' : ''}`}
               onClick={() => setHistoryScope('all')}
-              style={{ padding: '4px 10px', fontSize: '0.73rem' }}
+              style={{ padding: '4px 9px', fontSize: '0.7rem' }}
             >
               All ({sortedLogs.length})
             </button>
@@ -228,7 +228,7 @@ export default function StudentTodayView({
               type="button"
               className={`golden-os-segmented-btn ${historyScope === 'today' ? 'active' : ''}`}
               onClick={() => setHistoryScope('today')}
-              style={{ padding: '4px 10px', fontSize: '0.73rem' }}
+              style={{ padding: '4px 9px', fontSize: '0.7rem' }}
             >
               Today ({todayStudentLogs.length})
             </button>
@@ -236,7 +236,7 @@ export default function StudentTodayView({
         </div>
 
         {displayLogs.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '20px 8px', fontSize: '0.8rem', color: '#6b5b3e', borderTop: '1px solid #f2ead9' }}>
+          <div style={{ textAlign: 'center', padding: '20px 10px', fontSize: '0.8rem', color: '#6b5b3e' }}>
             {historyScope === 'today'
               ? lang === 'hi'
                 ? 'आज का कोई उपस्थिति रिकॉर्ड उपलब्ध नहीं है।'
@@ -246,85 +246,73 @@ export default function StudentTodayView({
                 : 'No attendance records logged yet.'}
           </div>
         ) : (
-          <div style={{ maxHeight: '260px', overflowY: 'auto', display: 'flex', flexDirection: 'column', borderTop: '1px solid #f2ead9' }}>
-            {displayLogs.slice(0, 8).map((log, idx) => {
-              const rawStatus = String(log.attendance || 'Present');
-              const isExempt = rawStatus.toUpperCase() === 'CLASS_CANCELLED';
-              const isPresent = ['Present', 'Late', 'Excused'].includes(rawStatus);
-              const isToday = isLogToday(log);
-              const subjectLabel = log.subject_name || (log.subject_code ? `${log.subject_code}` : log.department || 'General Attendance');
-              const compactPeriod = log.period_label
-                ? String(log.period_label).replace(/\s*\([^)]*\)/, '').trim()
-                : '';
-              const metaParts = [
-                isToday ? 'Today' : log.date,
-                formatStudentStatusLabel(rawStatus),
-                compactPeriod || log.time || '',
-              ].filter(Boolean);
+          <div className="monthly-register-table-wrap" data-no-swipe="true" style={{ maxHeight: '260px', overflowY: 'auto' }}>
+            <table className="monthly-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll" style={{ minWidth: '82px', maxWidth: '96px' }}>Date</th>
+                  <th style={{ textAlign: 'left', paddingLeft: '8px', paddingRight: '8px' }}>Subject</th>
+                  <th>Period</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {displayLogs.slice(0, 12).map((log, idx) => {
+                  const rawStatus = String(log.attendance || 'Present');
+                  const statusLower = rawStatus.toLowerCase();
+                  const isExempt = rawStatus.toUpperCase() === 'CLASS_CANCELLED';
+                  const isPresent = statusLower === 'present' || statusLower === 'excused';
+                  const isLate = statusLower === 'late';
+                  const isToday = isLogToday(log);
+                  const subjectLabel = log.subject_name || (log.subject_code ? `${log.subject_code}` : log.department || 'General');
+                  const compactPeriod = log.period_label
+                    ? String(log.period_label).replace(/\s*\([^)]*\)/, '').trim()
+                    : (log.period || log.time || '—');
+                  const badgeCode = isExempt ? 'C' : isLate ? 'L' : isPresent ? 'P' : 'A';
+                  const badgeCls = isExempt ? 'is-sunday' : isLate ? 'is-late' : isPresent ? 'is-present' : 'is-absent';
 
-              return (
-                <div key={log.record_id || log.id || `${log.date}-${log.time}-${idx}`} className="golden-os-list-row" style={{ cursor: 'default' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                    <div
-                      className="golden-os-avatar"
-                      style={{
-                        width: '36px',
-                        height: '36px',
-                        fontSize: '0.72rem',
-                        ...(!isPresent && !isExempt ? { background: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c' } : undefined),
-                      }}
-                    >
-                      {getInitials(subjectLabel, 'AT')}
-                    </div>
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div
-                        style={{
-                          fontWeight: 700,
-                          fontSize: '0.88rem',
-                          color: '#25231f',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
+                  return (
+                    <tr key={log.record_id || log.id || `${log.date}-${log.time}-${idx}`}>
+                      <td className="monthly-register-sticky col-roll" style={{ minWidth: '82px', maxWidth: '96px', fontSize: '0.72rem' }}>
+                        {isToday ? 'Today' : (log.date || '—')}
+                      </td>
+                      <td className="monthly-register-col-meta" style={{ textAlign: 'left', maxWidth: '130px', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: 700, color: '#25231f' }}>
                         {subjectLabel}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.74rem',
-                          color: isPresent || isExempt ? '#6b5b3e' : '#b91c1c',
-                          fontWeight: 500,
-                          marginTop: '2px',
-                          whiteSpace: 'nowrap',
-                          overflow: 'hidden',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        {metaParts.join(' · ')}
-                      </div>
-                    </div>
-                  </div>
-                  {!isPresent && !isExempt && onRequestDispute && (
-                    <button
-                      type="button"
-                      onClick={() => onRequestDispute(log)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#80602c',
-                        fontSize: '0.74rem',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        textDecoration: 'underline',
-                        flexShrink: 0,
-                      }}
-                    >
-                      {t('dispute', lang)}
-                    </button>
-                  )}
-                </div>
-              );
-            })}
+                      </td>
+                      <td className="monthly-register-col-meta">{compactPeriod}</td>
+                      <td>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                          <span
+                            className={`monthly-register-badge ${badgeCls}`}
+                            title={formatStudentStatusLabel(rawStatus)}
+                          >
+                            {badgeCode}
+                          </span>
+                          {!isPresent && !isLate && !isExempt && onRequestDispute && (
+                            <button
+                              type="button"
+                              onClick={() => onRequestDispute(log)}
+                              style={{
+                                background: 'none',
+                                border: 'none',
+                                color: '#80602c',
+                                fontSize: '0.68rem',
+                                fontWeight: 700,
+                                cursor: 'pointer',
+                                textDecoration: 'underline',
+                                padding: 0,
+                              }}
+                            >
+                              {t('dispute', lang)}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

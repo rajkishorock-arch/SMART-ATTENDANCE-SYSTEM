@@ -11667,10 +11667,24 @@ html.dark-mode .golden-os-form-section-title {
   .student-home-desktop-grid {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow-x: hidden;
   }
   .student-home-col {
     display: contents;
+  }
+  .student-home-today-wrap,
+  .student-home-history-wrap,
+  .student-home-id-wrap,
+  .student-home-portals-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
   }
   .student-home-today-wrap { order: 1; }
   .student-home-history-wrap { order: 2; }

@@ -972,39 +972,44 @@ export default function StudentAttendanceDashboardView({
               cursor: 'pointer',
               display: 'flex',
               flexDirection: 'column',
+              width: '100%',
+              maxWidth: '100%',
+              minWidth: 0,
+              boxSizing: 'border-box',
             }}
           >
             {/* Card Lanyard Header Ribbon */}
             <div
               style={{
                 background: 'linear-gradient(135deg, #785927 0%, #5e441b 100%)',
-                padding: '10px 16px',
+                padding: '9px 12px',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                gap: '8px',
+                gap: '6px',
                 color: '#fffdf8',
+                minWidth: 0,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-                <CreditCard size={15} />
-                <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.9px', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  {currentUser?.institution_name || 'Smart Campus'} · Student ID Pass
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, flex: 1 }}>
+                <CreditCard size={14} style={{ flexShrink: 0 }} />
+                <span style={{ fontSize: '0.65rem', fontWeight: 800, letterSpacing: '0.6px', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {currentUser?.institution_name || 'Smart Campus'} · Student ID
                 </span>
               </div>
-              <span style={{ fontSize: '0.66rem', fontWeight: 700, color: '#fde68a', letterSpacing: '0.4px', whiteSpace: 'nowrap' }}>
-                ACTIVE PASS
+              <span style={{ fontSize: '0.62rem', fontWeight: 700, color: '#fde68a', letterSpacing: '0.3px', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                ACTIVE
               </span>
             </div>
 
             {/* Authentic ID Card Body: Photo/Monogram + Identity Fields + Live QR Preview */}
-            <div style={{ padding: '14px 16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
+            <div style={{ padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', minWidth: 0 }}>
               {/* Photo / Initials Frame */}
               <div
                 style={{
-                  width: '54px',
-                  height: '62px',
-                  borderRadius: '12px',
+                  width: '46px',
+                  height: '54px',
+                  borderRadius: '11px',
                   background: 'linear-gradient(145deg, #fbf3df, #ead7aa)',
                   border: '1.5px solid #cbb179',
                   display: 'flex',
@@ -1013,7 +1018,7 @@ export default function StudentAttendanceDashboardView({
                   justifyContent: 'center',
                   color: '#5c4218',
                   fontWeight: 900,
-                  fontSize: '1.1rem',
+                  fontSize: '0.96rem',
                   flexShrink: 0,
                   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.8)',
                 }}
@@ -1054,23 +1059,23 @@ export default function StudentAttendanceDashboardView({
               {/* Scannable QR Preview Trigger */}
               <div
                 style={{
-                  padding: '8px',
-                  borderRadius: '12px',
+                  padding: '6px 7px',
+                  borderRadius: '10px',
                   background: '#ffffff',
                   border: '1px solid #d9c496',
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: '3px',
+                  gap: '2px',
                   flexShrink: 0,
                   color: '#5c4218',
                   boxShadow: '0 2px 8px rgba(89, 64, 25, 0.08)',
                 }}
               >
-                <QrCode size={28} strokeWidth={2.1} />
-                <span style={{ fontSize: '0.58rem', fontWeight: 800, letterSpacing: '0.4px', textTransform: 'uppercase' }}>
-                  Scan QR
+                <QrCode size={22} strokeWidth={2.1} />
+                <span style={{ fontSize: '0.54rem', fontWeight: 800, letterSpacing: '0.3px', textTransform: 'uppercase' }}>
+                  QR
                 </span>
               </div>
             </div>
@@ -1078,21 +1083,22 @@ export default function StudentAttendanceDashboardView({
             {/* Footer Tap Guidance Bar */}
             <div
               style={{
-                padding: '9px 16px',
+                padding: '8px 12px',
                 background: 'rgba(255, 253, 248, 0.72)',
                 borderTop: '1px solid #e7dac0',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: '8px',
+                minWidth: 0,
               }}
             >
-              <span style={{ fontSize: '0.73rem', fontWeight: 600, color: '#5c4b30' }}>
-                Present live QR at kiosk or classroom scanner
+              <span style={{ fontSize: '0.7rem', fontWeight: 600, color: '#5c4b30', minWidth: 0, flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                Tap to open live QR pass
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', fontSize: '0.76rem', fontWeight: 800, color: '#785927', flexShrink: 0 }}>
-                <span>Open Pass</span>
-                <ChevronRight size={15} />
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', fontSize: '0.74rem', fontWeight: 800, color: '#785927', flexShrink: 0 }}>
+                <span>Open</span>
+                <ChevronRight size={14} />
               </span>
             </div>
           </div>
