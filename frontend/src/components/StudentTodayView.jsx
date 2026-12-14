@@ -131,73 +131,146 @@ export default function StudentTodayView({
       className="student-today-view"
       style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}
     >
-      {/* ── Today's Check-in Status Card ── */}
+      {/* ── Professional Compact Student Today & Attendance Summary Card ── */}
       {section !== 'history' && (
       <div className="student-home-today-wrap" style={{ width: '100%', minWidth: 0 }}>
-        {/* Card 1: Today's Check-in Status */}
-        <div className="student-today-card" style={{ ...goldenCardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '12px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <div
-              className="golden-os-avatar"
-              style={
-                todayCheckIn
-                  ? { background: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }
-                  : undefined
-              }
-            >
-              {todayCheckIn ? <CheckCircle2 size={18} /> : <Clock size={18} />}
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontWeight: 800, fontSize: '0.92rem', color: '#25231f' }}>
-                {todayCheckIn
-                  ? lang === 'hi'
-                    ? 'आज की उपस्थिति दर्ज है'
-                    : "Today's Attendance Recorded"
-                  : isSundayHolidayToday
-                    ? lang === 'hi'
-                      ? 'रविवार अवकाश'
-                      : 'Sunday Holiday'
-                    : lang === 'hi'
-                      ? 'आज अभी तक चेक-इन नहीं किया'
-                      : 'Not Checked In Yet Today'}
-              </div>
-              <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 500, marginTop: '2px' }}>
-                {todayCheckIn
-                  ? `${lang === 'hi' ? 'चेक-इन:' : 'Checked in at'} ${todayCheckIn.time || 'Class Session'}${todayCheckIn.department ? ` · ${todayCheckIn.department}` : ''}`
-                  : isSundayHolidayToday
-                    ? lang === 'hi'
-                      ? 'रविवार को नियमित कक्षाएं बंद हैं (केवल आपातकालीन मोड में खुली)'
-                      : 'Campus is closed for Sunday weekly holiday'
-                    : lang === 'hi'
-                      ? 'वर्चुअल QR पास या फेस स्कैनर से चेक-इन करें'
-                      : 'Use Virtual QR Pass or Face Scanner to check in'}
-              </div>
-            </div>
-          </div>
-
-          {!todayCheckIn && onRequestDispute && (
-            <div style={{ display: 'flex', justifyContent: 'flex-end', borderTop: '1px solid rgba(140, 122, 91, 0.22)', paddingTop: '10px' }}>
-              <button
-                type="button"
-                className="student-correction-btn"
-                onClick={() => onRequestDispute({ attendance: 'Absent', date: new Date().toISOString().split('T')[0] })}
+        <div
+          className="student-today-card"
+          style={{
+            ...goldenCardStyle,
+            padding: '12px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '10px',
+          }}
+        >
+          {/* Top Status Row */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '9px', minWidth: 0, flex: 1 }}>
+              <div
                 style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '7px 13px',
-                  fontSize: '0.77rem',
-                  fontWeight: 700,
+                  width: '34px',
+                  height: '34px',
                   borderRadius: '10px',
-                  border: '1px solid #d4be8e',
-                  background: '#fffdf8',
-                  color: '#5c4218',
-                  cursor: 'pointer',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                  background: todayCheckIn ? '#ecfdf5' : isSundayHolidayToday ? '#f3f4f6' : '#fffbeb',
+                  border: `1px solid ${todayCheckIn ? '#a7f3d0' : isSundayHolidayToday ? '#e5e7eb' : '#fde68a'}`,
+                  color: todayCheckIn ? '#047857' : isSundayHolidayToday ? '#6b7280' : '#b45309',
                 }}
               >
-                <FileText size={13} />
-                <span>{lang === 'hi' ? 'सुधार अनुरोध' : 'Request Correction'}</span>
-              </button>
+                {todayCheckIn ? <CheckCircle2 size={17} /> : <Clock size={17} />}
+              </div>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontWeight: 800, fontSize: '0.9rem', color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {todayCheckIn
+                    ? (lang === 'hi' ? 'आज की उपस्थिति दर्ज है' : "Today's Attendance")
+                    : isSundayHolidayToday
+                      ? (lang === 'hi' ? 'रविवार अवकाश' : 'Sunday Holiday')
+                      : (lang === 'hi' ? 'आज चेक-इन बाकी है' : 'Not Checked In Today')}
+                </div>
+                <div style={{ fontSize: '0.7rem', color: '#6b5b3e', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {todayCheckIn
+                    ? `${todayCheckIn.time || 'Class Session'}${todayCheckIn.department ? ` · ${todayCheckIn.department}` : ''}`
+                    : isSundayHolidayToday
+                      ? (lang === 'hi' ? 'साप्ताहिक अवकाश' : 'Weekly holiday')
+                      : (lang === 'hi' ? 'QR या फेस स्कैनर से चेक-इन करें' : 'Check in via QR or Face Scanner')}
+                </div>
+              </div>
+            </div>
+
+            <span
+              style={{
+                padding: '3px 9px',
+                borderRadius: '999px',
+                fontSize: '0.66rem',
+                fontWeight: 800,
+                background: todayCheckIn ? '#ecfdf5' : isSundayHolidayToday ? '#f3f4f6' : '#fffbeb',
+                color: todayCheckIn ? '#047857' : isSundayHolidayToday ? '#6b7280' : '#b45309',
+                border: `1px solid ${todayCheckIn ? '#a7f3d0' : isSundayHolidayToday ? '#e5e7eb' : '#fde68a'}`,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              {todayCheckIn ? (lang === 'hi' ? 'उपस्थित' : 'Present') : isSundayHolidayToday ? 'Off' : (lang === 'hi' ? 'लंबित' : 'Pending')}
+            </span>
+          </div>
+
+          {/* Compact 3-Column Attendance Standing Strip */}
+          {totalClasses > 0 && (
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: '4px',
+                textAlign: 'center',
+                padding: '7px 6px',
+                borderRadius: '11px',
+                background: '#fffdf8',
+                border: '1px solid #ebe0c9',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '1.02rem', fontWeight: 800, color: isSafe ? '#047857' : '#b91c1c', lineHeight: 1.2 }}>
+                  {attendanceRate}%
+                </div>
+                <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>
+                  {lang === 'hi' ? 'दर' : 'Overall'}
+                </div>
+              </div>
+              <div style={{ borderLeft: '1px solid #eadfcb', borderRight: '1px solid #eadfcb' }}>
+                <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#047857', lineHeight: 1.2 }}>
+                  {attendedClasses}
+                </div>
+                <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>
+                  {lang === 'hi' ? 'उपस्थित' : 'Attended'}
+                </div>
+              </div>
+              <div>
+                <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#684c20', lineHeight: 1.2 }}>
+                  {totalClasses}
+                </div>
+                <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>
+                  {lang === 'hi' ? 'कुल' : 'Total'}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Subtle Advice or Request Correction Action */}
+          {(statusAdvice || (!todayCheckIn && onRequestDispute)) && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
+              {statusAdvice && (
+                <span style={{ fontSize: '0.7rem', fontWeight: 700, color: statusAdvice.safe ? '#047857' : '#b91c1c', minWidth: 0, flex: 1 }}>
+                  {statusAdvice.text}
+                </span>
+              )}
+              {!todayCheckIn && onRequestDispute && (
+                <button
+                  type="button"
+                  className="student-correction-btn"
+                  onClick={() => onRequestDispute({ attendance: 'Absent', date: new Date().toISOString().split('T')[0] })}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '5px 10px',
+                    fontSize: '0.7rem',
+                    fontWeight: 700,
+                    borderRadius: '8px',
+                    border: '1px solid #d4be8e',
+                    background: '#fffdf8',
+                    color: '#5c4218',
+                    cursor: 'pointer',
+                    flexShrink: 0,
+                  }}
+                >
+                  <FileText size={12} />
+                  <span>{lang === 'hi' ? 'सुधार अनुरोध' : 'Correction'}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
