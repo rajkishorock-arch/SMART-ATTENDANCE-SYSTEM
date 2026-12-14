@@ -800,17 +800,8 @@ export default function StudentAttendanceDashboardView({
   const overallRate = totalClasses > 0 ? ((presentClasses / totalClasses) * 100).toFixed(1) : (scopedStudentLogs.length > 0 ? '100.0' : '0.0');
   const hasShortage = Number(overallRate) < 75.0 && totalClasses > 0;
 
-  // Navigation Hub items
+  // Navigation Hub items (ordered by daily student usage priority, clear non-truncated titles)
   const hubSections = [
-    {
-      id: 'broadcast',
-      title: 'Campus notices',
-      subtitle: 'Official academic circulars, emergency announcements & PDF notices',
-      icon: Megaphone,
-      iconColor: '#785927',
-      iconBg: '#faf5ea',
-      isDirectTab: 'broadcast',
-    },
     {
       id: 'subjects',
       title: 'Subject-wise Attendance',
@@ -831,15 +822,40 @@ export default function StudentAttendanceDashboardView({
     },
     {
       id: 'blueprint',
-      title: 'Attendance calendar',
+      title: 'Attendance Calendar',
       subtitle: 'Select a day to see your attendance.',
       icon: Calendar,
       iconColor: '#7c3aed',
       iconBg: '#f5f3ff',
     },
     {
+      id: 'disputes',
+      title: 'Leave & Disputes',
+      subtitle: `${safeLeaveRequests.length} leave requests • ${myDisputes.length} disputes`,
+      icon: FileText,
+      iconColor: '#89662e',
+      iconBg: '#f8f3e8',
+    },
+    {
+      id: 'broadcast',
+      title: 'Campus Notices',
+      subtitle: 'Official academic circulars, emergency announcements & PDF notices',
+      icon: Megaphone,
+      iconColor: '#785927',
+      iconBg: '#faf5ea',
+      isDirectTab: 'broadcast',
+    },
+    {
+      id: 'planner',
+      title: '75% Target Planner',
+      subtitle: 'Calculate upcoming classes needed to hit 75%',
+      icon: Target,
+      iconColor: '#f59e0b',
+      iconBg: '#fffbeb',
+    },
+    {
       id: 'calendar',
-      title: 'Academic Calendar & Notices',
+      title: 'Holidays & Exam Calendar',
       subtitle: 'Official holidays, exam sessions, and schedule alerts',
       icon: Bell,
       iconColor: '#80602c',
@@ -847,23 +863,15 @@ export default function StudentAttendanceDashboardView({
     },
     {
       id: 'compliance',
-      title: 'Attendance Compliance & Grievance Complaints Desk',
+      title: 'Attendance Compliance',
       subtitle: 'Regulatory safety buffer & mentor guidance',
       icon: ShieldCheck,
       iconColor: '#10b981',
       iconBg: '#ecfdf5',
     },
     {
-      id: 'planner',
-      title: 'Attendance Planner & Target 75%',
-      subtitle: 'Calculate upcoming classes needed to hit 75%',
-      icon: Target,
-      iconColor: '#f59e0b',
-      iconBg: '#fffbeb',
-    },
-    {
       id: 'wallet',
-      title: 'Attendance Wallet & Streaks',
+      title: 'Attendance Streaks & Wallet',
       subtitle: 'Track your attendance records and course passes',
       icon: Award,
       iconColor: '#ec4899',
@@ -871,19 +879,11 @@ export default function StudentAttendanceDashboardView({
     },
     {
       id: 'geofence',
-      title: 'Campus Geofence Location',
+      title: 'Campus Location Check',
       subtitle: geofenceStatus.checked ? (geofenceStatus.inside ? 'Inside authorized zone' : 'Outside authorized zone') : 'Tap to check location',
       icon: MapPin,
       iconColor: geofenceStatus.checked ? (geofenceStatus.inside ? '#059669' : '#dc2626') : '#696358',
       iconBg: geofenceStatus.checked ? (geofenceStatus.inside ? '#ecfdf5' : '#fef2f2') : '#f4f1eb',
-    },
-    {
-      id: 'disputes',
-      title: 'Leave Applications & Disputes',
-      subtitle: `${safeLeaveRequests.length} leave requests • ${myDisputes.length} disputes`,
-      icon: FileText,
-      iconColor: '#89662e',
-      iconBg: '#f8f3e8',
     },
   ];
 
