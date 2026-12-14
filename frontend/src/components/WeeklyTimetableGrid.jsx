@@ -93,7 +93,7 @@ export default function WeeklyTimetableGrid({
                               if (hasSlots) {
                                 onSelectScheduleCell?.(slotSchedules[0]);
                               } else {
-                                onSelectEmptyCell?.(day, col.startTime, col.endTime);
+                                onSelectEmptyCell?.(day, col.start_time, col.end_time);
                               }
                             }}
                             title={hasSlots ? 'Edit timetable slot' : `Add class on ${day} (${col.label})`}

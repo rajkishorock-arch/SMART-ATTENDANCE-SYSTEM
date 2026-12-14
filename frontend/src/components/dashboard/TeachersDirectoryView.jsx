@@ -93,6 +93,8 @@ export default function TeachersDirectoryView({
   const [assignSubjectId, setAssignSubjectId] = useState('');
   const [subjectBranchFilter, setSubjectBranchFilter] = useState('');
   const [subjectSemesterFilter, setSubjectSemesterFilter] = useState('');
+  const [ttBranchFilter, setTtBranchFilter] = useState('');
+  const [ttSemesterFilter, setTtSemesterFilter] = useState('');
   const [teacherFormSemesterFilter, setTeacherFormSemesterFilter] = useState('');
   const [isSubmittingSchedule, setIsSubmittingSchedule] = useState(false);
 
@@ -1497,23 +1499,51 @@ export default function TeachersDirectoryView({
                 </form>
             </div>
           ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%', boxSizing: 'border-box' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-                <h3 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#2b2112', margin: 0 }}>
-                  Weekly Class Schedule
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '100%', boxSizing: 'border-box' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                <h3 style={{ fontSize: '1.02rem', fontWeight: 800, color: '#2b2112', margin: 0 }}>
+                  {ttBranchFilter ? `${ttBranchFilter}${ttSemesterFilter ? ` · Sem ${ttSemesterFilter}` : ''}` : 'Weekly Class Schedule'}
                 </h3>
                 <button
                   type="button"
                   onClick={() => {
-                    handleCellClick('Monday', '10:00', '11:00');
+                    handleCellClick('Monday', '09:00', '10:00');
                     setShowScheduleForm(true);
                   }}
                   className="golden-os-primary-action"
-                  style={{ width: 'auto', padding: '9px 15px', borderRadius: '10px', fontSize: '0.82rem', gap: '6px' }}
+                  style={{ width: 'auto', height: '34px', padding: '0 13px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px' }}
                 >
-                  <Plus size={15} />
-                  <span>New Schedule</span>
+                  <Plus size={14} />
+                  <span>New Slot</span>
                 </button>
+              </div>
+
+              {/* Multi-Branch & Semester Sheet Selector */}
+              <div className="students-half-row">
+                <select
+                  aria-label="Filter timetable by branch"
+                  className="form-input"
+                  style={{ height: '34px', fontSize: '0.76rem', margin: 0, width: '100%' }}
+                  value={ttBranchFilter}
+                  onChange={(e) => setTtBranchFilter(e.target.value)}
+                >
+                  <option value="">All Branches</option>
+                  {Array.from(new Set((subjects || []).map(s => s.department).filter(Boolean))).sort().map(br => (
+                    <option key={br} value={br}>{br}</option>
+                  ))}
+                </select>
+                <select
+                  aria-label="Filter timetable by semester"
+                  className="form-input"
+                  style={{ height: '34px', fontSize: '0.76rem', margin: 0, width: '100%' }}
+                  value={ttSemesterFilter}
+                  onChange={(e) => setTtSemesterFilter(e.target.value)}
+                >
+                  <option value="">All Semesters</option>
+                  {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                    <option key={sem} value={sem}>Sem {sem}</option>
+                  ))}
+                </select>
               </div>
 
               {scheduleError && (
@@ -1531,7 +1561,21 @@ export default function TeachersDirectoryView({
 
               <WeeklyTimetableGrid
                 editable
-                schedules={schedules}
+                schedules={(schedules || []).filter((sch) => {
+                  const isRecess = (sch.slot_type || 'class') === 'recess' || !sch.subject_id;
+                  if (isRecess) return true; // shared break slots appear on every branch sheet
+                  const sub = (subjects || []).find((s) => String(s.id) === String(sch.subject_id));
+                  if (ttBranchFilter) {
+                    const dep = String(sch.department || sub?.department || '').trim();
+                    if (dep !== ttBranchFilter) return false;
+                  }
+                  if (ttSemesterFilter) {
+                    const semRaw = String(sch.semester || sub?.semester || '').match(/(\d+)/)?.[1] || '';
+                    const targetRaw = String(ttSemesterFilter).match(/(\d+)/)?.[1] || '';
+                    if (semRaw && targetRaw && semRaw !== targetRaw) return false;
+                  }
+                  return true;
+                })}
                 subjects={subjects}
                 teachers={teachers}
                 onSelectEmptyCell={(day, st, et) => {
