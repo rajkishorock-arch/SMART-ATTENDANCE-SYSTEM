@@ -11238,6 +11238,7 @@ export default function App() {
             {activeTab === 'disputes' && disputeRoute?.mode !== 'detail' && (
               <button
                 type="button"
+                className={`golden-os-feedback-filter-btn ${disputeSearchOpen ? 'active' : ''}`}
                 aria-label={disputeSearchOpen ? 'Close search' : 'Search disputes'}
                 title={disputeSearchOpen ? 'Close search' : 'Search disputes'}
                 onClick={() => {
@@ -11251,9 +11252,6 @@ export default function App() {
                   width: '36px',
                   height: '36px',
                   borderRadius: '10px',
-                  border: disputeSearchOpen ? '1px solid #785927' : '1px solid rgba(120, 89, 39, 0.22)',
-                  background: disputeSearchOpen ? '#785927' : 'rgba(255, 253, 248, 0.9)',
-                  color: disputeSearchOpen ? '#ffffff' : '#5c4b30',
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -11262,7 +11260,7 @@ export default function App() {
                   flexShrink: 0,
                 }}
               >
-                {disputeSearchOpen ? <X size={17} /> : <Search size={17} />}
+                {disputeSearchOpen ? <X size={17} strokeWidth={2.5} color="#ffffff" /> : <Search size={17} />}
               </button>
             )}
             {activeTab === 'logs' && (

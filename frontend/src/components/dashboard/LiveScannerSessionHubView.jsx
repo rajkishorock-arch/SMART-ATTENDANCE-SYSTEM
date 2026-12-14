@@ -210,214 +210,198 @@ export default function LiveScannerSessionHubView({
       {!sessionActive ? (
         <div className="golden-os-page-bottom-safe student-home-desktop-grid" style={{ width: '100%' }}>
           <div className="student-home-col">
-              {/* Clean Class & Period Setup */}
-              <div className="golden-os-form-section" style={{ padding: '12px', boxSizing: 'border-box', width: '100%' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-                  <label className="golden-os-field-label" style={{ margin: 0, display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                    <BookOpen size={14} style={{ color: '#8b6525' }} />
-                    <span>{userRole === 'admin' ? 'Subject' : 'Assigned Subject'}</span>
-                  </label>
-                </div>
-
+              {/* Compact Class & Period Setup */}
+              <div className="golden-os-form-section" style={{ padding: '10px', gap: '8px', boxSizing: 'border-box', width: '100%' }}>
                 {!isTeacherSubjectLocked && selectableSubjects.length > 1 && (
-                  <div style={{ display: 'flex', flexDirection: 'row', gap: '8px', width: '100%', marginBottom: '8px' }}>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <select
-                        aria-label="Filter subjects by branch"
-                        className="golden-os-input"
-                        value={branchFilter}
-                        onChange={e => {
-                          setBranchFilter(e.target.value);
-                          setSelectedSubjectId('');
-                          setValidationError('');
-                        }}
-                        style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
-                      >
-                        <option value="">All Branches</option>
-                        {availableBranches.map(b => (
-                          <option key={b} value={b}>{b}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <select
-                        aria-label="Filter subjects by semester"
-                        className="golden-os-input"
-                        value={semesterFilter}
-                        onChange={e => {
-                          setSemesterFilter(e.target.value);
-                          setSelectedSubjectId('');
-                          setValidationError('');
-                        }}
-                        style={{ width: '100%', fontSize: '0.78rem', padding: '7px 10px' }}
-                      >
-                        <option value="">All Semesters</option>
-                        {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
-                          <option key={sem} value={sem}>Sem {sem}</option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                )}
-
-                {isTeacherSubjectLocked && selectedSubjectObj ? (
-                  <div
-                    className="golden-os-input"
-                    style={{
-                      borderColor: '#86c9a2',
-                      boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.08)',
-                      fontWeight: 600,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      gap: '8px'
-                    }}
-                  >
-                    <span>
-                      {selectedSubjectObj.name} ({selectedSubjectObj.code})
-                      {selectedSubjectObj.semester ? ` · Sem ${selectedSubjectObj.semester}` : ''}
-                    </span>
-                  </div>
-                ) : selectableSubjects.length > 0 ? (
-                  <select
-                    aria-label="Select Subject"
-                    className="golden-os-input"
-                    value={effectiveSelectedSubjectId}
-                    onChange={e => { setSelectedSubjectId(e.target.value); setValidationError(''); }}
-                    required
-                    style={{
-                      borderColor: effectiveSelectedSubjectId ? '#86c9a2' : '#c9973b',
-                      boxShadow: effectiveSelectedSubjectId
-                        ? '0 0 0 2px rgba(16, 185, 129, 0.08)'
-                        : '0 0 0 2px rgba(201, 151, 59, 0.14)',
-                      fontWeight: 600
-                    }}
-                  >
-                    {userRole === 'admin' && (
-                      <option value="">
-                        {filteredSelectableSubjects.length > 0
-                          ? `Select Subject (${filteredSelectableSubjects.length})`
-                          : 'No matching subjects'}
-                      </option>
-                    )}
-                    {filteredSelectableSubjects.map(s => (
-                      <option key={s.id} value={s.id.toString()}>
-                        {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <div style={{ fontSize: '0.84rem', color: '#6b5b3e', padding: '10px 12px', background: '#faf6ec', border: '1px solid #e4d9be', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap' }}>
-                    <span>
-                      {subjectLoadState === 'loading' ? 'Loading subjects… (Slow network? Tap Retry)' :
-                        subjectLoadState === 'error' ? 'Could not load subjects.' :
-                        userRole === 'admin' ? 'No subjects configured yet.' : 'No subjects assigned to this account.'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => reloadSubjects && reloadSubjects()}
-                      className="golden-os-feedback-filter-btn"
-                    >
-                      {subjectLoadState === 'loading' ? 'Retry' : 'Refresh'}
-                    </button>
-                  </div>
-                )}
-
-                <div className="golden-os-grid-2">
-                  <div>
-                    <label className="golden-os-field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <Calendar size={13} style={{ color: '#8b6525' }} />
-                      <span>Date</span>
-                    </label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
-                      <button
-                        type="button"
-                        onClick={() => { playCyberSound('click'); shiftDate(sessionDate, -1, setSessionDate); }}
-                        style={{
-                          background: '#faf5e8',
-                          border: '1px solid #dfd1b1',
-                          borderRadius: '10px',
-                          color: '#5a431b',
-                          width: '38px',
-                          minWidth: '38px',
-                          height: '42px',
-                          flexShrink: 0,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                        title="Previous Day"
-                        aria-label="Previous Day"
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <input
-                        type="date"
-                        max={todayYmd}
-                        className="golden-os-input"
-                        value={sessionDate}
-                        onChange={e => handleDateChange(e.target.value)}
-                        required
-                        style={{ height: '42px', flex: 1, minWidth: 0, fontWeight: 600 }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (!sessionDate || sessionDate >= todayYmd) {
-                            setValidationError('Future dates cannot be selected — this date has not arrived yet.');
-                            if (playCyberSound) playCyberSound('error');
-                            return;
-                          }
-                          setValidationError('');
-                          playCyberSound('click');
-                          shiftDate(sessionDate, 1, setSessionDate, todayYmd);
-                        }}
-                        style={{
-                          background: '#faf5e8',
-                          border: '1px solid #dfd1b1',
-                          borderRadius: '10px',
-                          color: '#5a431b',
-                          opacity: sessionDate >= todayYmd ? 0.55 : 1,
-                          width: '38px',
-                          minWidth: '38px',
-                          height: '42px',
-                          flexShrink: 0,
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
-                        title="Next Day"
-                        aria-label="Next Day"
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="golden-os-field-label" style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                      <Clock size={13} style={{ color: '#8b6525' }} />
-                      <span>Period</span>
-                    </label>
+                  <div className="students-half-row">
                     <select
+                      aria-label="Filter subjects by branch"
                       className="golden-os-input"
-                      value={sessionPeriod}
-                      onChange={e => setSessionPeriod(e.target.value)}
-                      required
-                      style={{ height: '42px', fontWeight: 600 }}
+                      value={branchFilter}
+                      onChange={e => {
+                        setBranchFilter(e.target.value);
+                        setSelectedSubjectId('');
+                        setValidationError('');
+                      }}
+                      style={{ height: '36px', width: '100%', fontSize: '0.76rem', padding: '0 8px' }}
                     >
-                      <option value="Period 1">Period 1 (09:00 - 10:00 AM)</option>
-                      <option value="Period 2">Period 2 (10:00 - 11:00 AM)</option>
-                      <option value="Period 3">Period 3 (11:00 - 12:00 PM)</option>
-                      <option value="Period 4">Period 4 (12:00 - 01:00 PM)</option>
-                      <option value="Period 5">Period 5 (01:00 - 02:00 PM)</option>
-                      <option value="Period 6">Period 6 (02:00 - 03:00 PM)</option>
-                      <option value="Period 7">Period 7 (03:00 - 04:00 PM)</option>
-                      <option value="Period 8">Period 8 (04:00 - 05:00 PM)</option>
+                      <option value="">All Branches</option>
+                      {availableBranches.map(b => (
+                        <option key={b} value={b}>{b}</option>
+                      ))}
+                    </select>
+                    <select
+                      aria-label="Filter subjects by semester"
+                      className="golden-os-input"
+                      value={semesterFilter}
+                      onChange={e => {
+                        setSemesterFilter(e.target.value);
+                        setSelectedSubjectId('');
+                        setValidationError('');
+                      }}
+                      style={{ height: '36px', width: '100%', fontSize: '0.76rem', padding: '0 8px' }}
+                    >
+                      <option value="">All Semesters</option>
+                      {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                        <option key={sem} value={sem}>Sem {sem}</option>
+                      ))}
                     </select>
                   </div>
+                )}
+
+                <div className="students-half-row">
+                  {isTeacherSubjectLocked && selectedSubjectObj ? (
+                    <div
+                      className="golden-os-input"
+                      style={{
+                        height: '36px',
+                        padding: '0 8px',
+                        fontSize: '0.76rem',
+                        borderColor: '#86c9a2',
+                        boxShadow: '0 0 0 2px rgba(16, 185, 129, 0.08)',
+                        fontWeight: 600,
+                        display: 'flex',
+                        alignItems: 'center',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {selectedSubjectObj.name} ({selectedSubjectObj.code})
+                      </span>
+                    </div>
+                  ) : selectableSubjects.length > 0 ? (
+                    <select
+                      aria-label="Select Subject"
+                      className="golden-os-input"
+                      value={effectiveSelectedSubjectId}
+                      onChange={e => { setSelectedSubjectId(e.target.value); setValidationError(''); }}
+                      required
+                      style={{
+                        height: '36px',
+                        padding: '0 8px',
+                        fontSize: '0.76rem',
+                        borderColor: effectiveSelectedSubjectId ? '#86c9a2' : '#c9973b',
+                        boxShadow: effectiveSelectedSubjectId
+                          ? '0 0 0 2px rgba(16, 185, 129, 0.08)'
+                          : '0 0 0 2px rgba(201, 151, 59, 0.14)',
+                        fontWeight: 600
+                      }}
+                    >
+                      {userRole === 'admin' && (
+                        <option value="">
+                          {filteredSelectableSubjects.length > 0
+                            ? `Select Subject (${filteredSelectableSubjects.length})`
+                            : 'No matching subjects'}
+                        </option>
+                      )}
+                      {filteredSelectableSubjects.map(s => (
+                        <option key={s.id} value={s.id.toString()}>
+                          {s.name} ({s.code}){s.semester ? ` · Sem ${s.semester}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div style={{ fontSize: '0.74rem', color: '#6b5b3e', padding: '0 8px', height: '36px', background: '#faf6ec', border: '1px solid #e4d9be', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                      <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {subjectLoadState === 'loading' ? 'Loading…' : 'No subjects'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => reloadSubjects && reloadSubjects()}
+                        className="golden-os-feedback-filter-btn"
+                        style={{ padding: '2px 7px', fontSize: '0.7rem' }}
+                      >
+                        Retry
+                      </button>
+                    </div>
+                  )}
+
+                  <select
+                    aria-label="Period"
+                    className="golden-os-input"
+                    value={sessionPeriod}
+                    onChange={e => setSessionPeriod(e.target.value)}
+                    required
+                    style={{ height: '36px', fontSize: '0.76rem', padding: '0 8px', fontWeight: 600 }}
+                  >
+                    <option value="Period 1">Period 1 (09:00)</option>
+                    <option value="Period 2">Period 2 (10:00)</option>
+                    <option value="Period 3">Period 3 (11:00)</option>
+                    <option value="Period 4">Period 4 (12:00)</option>
+                    <option value="Period 5">Period 5 (01:00)</option>
+                    <option value="Period 6">Period 6 (02:00)</option>
+                    <option value="Period 7">Period 7 (03:00)</option>
+                    <option value="Period 8">Period 8 (04:00)</option>
+                  </select>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%' }}>
+                  <button
+                    type="button"
+                    onClick={() => { playCyberSound('click'); shiftDate(sessionDate, -1, setSessionDate); }}
+                    style={{
+                      background: '#faf5e8',
+                      border: '1px solid #dfd1b1',
+                      borderRadius: '10px',
+                      color: '#5a431b',
+                      width: '36px',
+                      minWidth: '36px',
+                      height: '36px',
+                      flexShrink: 0,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    title="Previous Day"
+                    aria-label="Previous Day"
+                  >
+                    <ChevronLeft size={15} />
+                  </button>
+                  <input
+                    type="date"
+                    aria-label="Session date"
+                    max={todayYmd}
+                    className="golden-os-input"
+                    value={sessionDate}
+                    onChange={e => handleDateChange(e.target.value)}
+                    required
+                    style={{ height: '36px', flex: 1, minWidth: 0, fontSize: '0.78rem', fontWeight: 600 }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!sessionDate || sessionDate >= todayYmd) {
+                        setValidationError('Future dates cannot be selected — this date has not arrived yet.');
+                        if (playCyberSound) playCyberSound('error');
+                        return;
+                      }
+                      setValidationError('');
+                      playCyberSound('click');
+                      shiftDate(sessionDate, 1, setSessionDate, todayYmd);
+                    }}
+                    style={{
+                      background: '#faf5e8',
+                      border: '1px solid #dfd1b1',
+                      borderRadius: '10px',
+                      color: '#5a431b',
+                      opacity: sessionDate >= todayYmd ? 0.55 : 1,
+                      width: '36px',
+                      minWidth: '36px',
+                      height: '36px',
+                      flexShrink: 0,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}
+                    title="Next Day"
+                    aria-label="Next Day"
+                  >
+                    <ChevronRight size={15} />
+                  </button>
                 </div>
               </div>
 

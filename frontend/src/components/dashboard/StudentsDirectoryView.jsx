@@ -864,7 +864,7 @@ export default function StudentsDirectoryView({
             aria-expanded={filtersOpen}
             aria-label="Toggle student filters"
             title="Filters"
-            className="golden-os-feedback-filter-btn"
+            className={`golden-os-feedback-filter-btn ${filtersOpen ? 'active' : ''}`}
             style={{
               height: '36px',
               padding: '0 10px',
@@ -874,12 +874,9 @@ export default function StudentsDirectoryView({
               justifyContent: 'center',
               gap: '5px',
               flexShrink: 0,
-              background: filtersOpen ? '#785927' : undefined,
-              color: filtersOpen ? '#ffffff' : undefined,
-              borderColor: filtersOpen ? '#785927' : undefined,
             }}
           >
-            {filtersOpen ? <X size={14} /> : <SlidersHorizontal size={14} />}
+            {filtersOpen ? <X size={15} strokeWidth={2.5} color="#ffffff" /> : <SlidersHorizontal size={15} />}
             {activeFilterCount > 0 && !filtersOpen && (
               <span
                 style={{

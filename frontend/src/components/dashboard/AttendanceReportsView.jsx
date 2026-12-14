@@ -500,81 +500,74 @@ export default function AttendanceReportsView({
               </div>
             </div>
 
-            {/* Organized Parameters Form */}
-            <div className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Report Parameters</div>
-              <div className="golden-os-fields-2">
-                <div>
-                  <label style={labelStyle} htmlFor="rep-start-date">Start Date</label>
-                  <input
-                    id="rep-start-date"
-                    type="date"
-                    value={reportStartDate}
-                    onChange={(e) => setReportStartDate(e.target.value)}
-                    style={inputStyle}
-                  />
-                </div>
-                <div>
-                  <label style={labelStyle} htmlFor="rep-end-date">End Date</label>
-                  <input
-                    id="rep-end-date"
-                    type="date"
-                    value={reportEndDate}
-                    onChange={(e) => setReportEndDate(e.target.value)}
-                    style={inputStyle}
-                  />
-                </div>
+            {/* Compact 2-Line Report Parameters */}
+            <div className="golden-os-form-section" style={{ padding: '10px', gap: '8px' }}>
+              <div className="students-half-row">
+                <input
+                  id="rep-start-date"
+                  aria-label="Start Date"
+                  title="Start Date"
+                  type="date"
+                  value={reportStartDate}
+                  onChange={(e) => setReportStartDate(e.target.value)}
+                  style={{ ...inputStyle, height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
+                />
+                <input
+                  id="rep-end-date"
+                  aria-label="End Date"
+                  title="End Date"
+                  type="date"
+                  value={reportEndDate}
+                  onChange={(e) => setReportEndDate(e.target.value)}
+                  style={{ ...inputStyle, height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
+                />
+              </div>
+              <div className={`students-half-row ${userRole === 'admin' ? '' : 'is-single'}`}>
                 {userRole === 'admin' && (
-                  <div>
-                    <label style={labelStyle} htmlFor="rep-dept-filter">Department / Branch</label>
-                    <select
-                      id="rep-dept-filter"
-                      value={reportDeptFilter}
-                      onChange={(e) => {
-                        setReportDeptFilter(e.target.value);
-                        setSelectedReportSubjectId('');
-                      }}
-                      style={inputStyle}
-                    >
-                      <option value="">All Departments</option>
-                      {departments.map((d) => (
-                        <option key={d} value={d}>{d}</option>
-                      ))}
-                    </select>
-                  </div>
-                )}
-                <div>
-                  <label style={labelStyle} htmlFor="rep-subject-filter">Subject</label>
                   <select
-                    id="rep-subject-filter"
-                    value={selectedReportSubjectId}
-                    onChange={(e) => setSelectedReportSubjectId(e.target.value)}
-                    disabled={userRole === 'teacher' && availableSubjects.length <= 1}
-                    style={inputStyle}
+                    id="rep-dept-filter"
+                    aria-label="Department"
+                    value={reportDeptFilter}
+                    onChange={(e) => {
+                      setReportDeptFilter(e.target.value);
+                      setSelectedReportSubjectId('');
+                    }}
+                    style={{ ...inputStyle, height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                   >
-                    {userRole === 'admin' && <option value="">All Subjects</option>}
-                    {availableSubjects.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.name} ({s.code})
-                      </option>
+                    <option value="">All Departments</option>
+                    {departments.map((d) => (
+                      <option key={d} value={d}>{d}</option>
                     ))}
                   </select>
-                </div>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  style={primaryGoldBtnStyle}
-                  onClick={async () => {
-                    if (playCyberSound) playCyberSound('click');
-                    await fetchReport(true);
-                    handleBack();
-                  }}
+                )}
+                <select
+                  id="rep-subject-filter"
+                  aria-label="Subject"
+                  value={selectedReportSubjectId}
+                  onChange={(e) => setSelectedReportSubjectId(e.target.value)}
+                  disabled={userRole === 'teacher' && availableSubjects.length <= 1}
+                  style={{ ...inputStyle, height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                 >
-                  <RefreshCw size={14} className={isLoadingReport ? 'spin' : ''} />
-                  <span>{isLoadingReport ? 'Updating...' : 'Apply & View List'}</span>
-                </button>
+                  {userRole === 'admin' && <option value="">All Subjects</option>}
+                  {availableSubjects.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.code})
+                    </option>
+                  ))}
+                </select>
               </div>
+              <button
+                type="button"
+                style={{ ...primaryGoldBtnStyle, width: '100%', height: '36px', justifyContent: 'center', fontSize: '0.8rem', padding: '0 12px' }}
+                onClick={async () => {
+                  if (playCyberSound) playCyberSound('click');
+                  await fetchReport(true);
+                  handleBack();
+                }}
+              >
+                <RefreshCw size={14} className={isLoadingReport ? 'spin' : ''} />
+                <span>{isLoadingReport ? 'Updating...' : 'Apply & View List'}</span>
+              </button>
             </div>
 
             {/* Institutional Insights */}

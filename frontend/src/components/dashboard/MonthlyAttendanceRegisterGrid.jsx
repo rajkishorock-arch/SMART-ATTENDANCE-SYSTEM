@@ -394,7 +394,7 @@ export default function MonthlyAttendanceRegisterGrid({
           aria-expanded={filtersOpen}
           aria-label="Toggle filters"
           title="Filters"
-          className="golden-os-feedback-filter-btn"
+          className={`golden-os-feedback-filter-btn ${filtersOpen ? 'active' : ''}`}
           style={{
             position: 'relative',
             height: '36px',
@@ -406,12 +406,9 @@ export default function MonthlyAttendanceRegisterGrid({
             gap: '5px',
             fontSize: '0.76rem',
             flexShrink: 0,
-            background: filtersOpen ? '#785927' : undefined,
-            color: filtersOpen ? '#ffffff' : undefined,
-            borderColor: filtersOpen ? '#785927' : undefined,
           }}
         >
-          {filtersOpen ? <X size={14} /> : <SlidersHorizontal size={14} />}
+          {filtersOpen ? <X size={15} strokeWidth={2.5} color="#ffffff" /> : <SlidersHorizontal size={15} />}
           {activeFilterCount > 0 && !filtersOpen && (
             <span
               style={{
