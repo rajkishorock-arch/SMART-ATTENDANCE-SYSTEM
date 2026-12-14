@@ -20,7 +20,7 @@ export default function StudentVirtualIdHub({
   API_BASE_URL,
   playCyberSound = () => {},
 }) {
-  const [pass, setPass] = useState(() => getCachedStudentQrPass(token));
+  const [pass, setPass] = useState(null);
   const [now, setNow] = useState(Date.now);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState('');
@@ -101,17 +101,8 @@ export default function StudentVirtualIdHub({
     let active = true;
 
     const initialBootstrap = async () => {
-      const cached = getCachedStudentQrPass(token);
-      if (cached) {
-        applyPass(cached);
-        // Replenish rolling queue silently if close to expiry
-        if (cached.expiresAt - Date.now() <= 20000) {
-          syncFromServer({ force: false, silent: true });
-        }
-        return;
-      }
-
-      // Check if an upcoming queued token is ready locally even if active pass aged out
+      // On every open of Virtual ID Card, immediately try a fresh queued QR pass
+      // so the timer always starts cleanly instead of continuing an old countdown.
       try {
         const promoted = await promoteQueuedStudentQrPass(token);
         if (active && promoted?.pass) {
@@ -122,18 +113,24 @@ export default function StudentVirtualIdHub({
           return;
         }
       } catch {
-        // fall through to server fetch
+        // fall through to cached / network fetch
+      }
+
+      const cached = getCachedStudentQrPass(token);
+      if (cached && cached.expiresAt - Date.now() > 15000) {
+        applyPass(cached);
+        return;
       }
 
       if (active) {
-        await syncFromServer({ force: false, silent: false });
+        await syncFromServer({ force: true, silent: false });
       }
     };
 
     initialBootstrap();
 
     const tickInterval = setInterval(async () => {
-      if (!active) return;
+      if (!active || document.hidden) return;
       const tNow = Date.now();
       setNow(tNow);
 
@@ -209,98 +206,105 @@ export default function StudentVirtualIdHub({
   const studentCourse = [details.course, details.semester ? `Semester ${details.semester}` : ''].filter(Boolean).join(' · ');
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {/* Institutional Ribbon */}
-        <div
-          style={{
-            background: 'linear-gradient(135deg, #785927 0%, #5c4218 100%)',
-            padding: '12px 16px',
-            borderRadius: '14px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '10px',
-            color: '#fffdf8',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
-            <CreditCard size={16} color="#fffdf8" style={{ flexShrink: 0 }} />
-            <span style={{ color: '#fffdf8', fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.8px', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              {currentUser?.institution_name || 'Smart Campus'} · Official Digital ID Pass
-            </span>
-          </div>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontSize: '0.7rem', fontWeight: 800, color: '#fde68a', flexShrink: 0 }}>
-            <ShieldCheck size={14} />
-            VERIFIED
-          </span>
-        </div>
-
-        {/* Responsive Dual-Column Layout (Mobile: clean stacked, Laptop: side-by-side organized grid) */}
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Responsive Clean ID Card Layout */}
         <div
           style={{
             padding: 0,
             display: 'grid',
             gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-            gap: '14px',
+            gap: '12px',
             alignItems: 'center',
           }}
         >
-          {/* Left Panel: Organized Student Identity Block */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <div
-                className="student-virtual-id-avatar"
-                style={{
-                  width: '64px',
-                  height: '72px',
-                  borderRadius: '14px',
-                  background: 'linear-gradient(145deg, #fbf3df, #ead7aa)',
-                  border: '1.5px solid #cbb179',
-                  display: 'flex',
+          {/* Left / Top Panel: Clean Student Identity + Compact Metadata Strip */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0 }}>
+            <div className="golden-os-form-section" style={{ padding: '12px', gap: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
+                  <div
+                    className="student-virtual-id-avatar"
+                    style={{
+                      width: '48px',
+                      height: '48px',
+                      borderRadius: '13px',
+                      background: 'linear-gradient(145deg, #fbf3df, #ead7aa)',
+                      border: '1.5px solid #cbb179',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '1.05rem',
+                      fontWeight: 900,
+                      color: '#5c4218',
+                      flexShrink: 0,
+                      overflow: 'hidden',
+                    }}
+                  >
+                    {currentUser?.photo || currentUser?.profile_pic ? (
+                      <img
+                        src={currentUser.photo || currentUser.profile_pic}
+                        alt={currentUser?.name || 'Student'}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      getInitials(currentUser?.name, 'ST')
+                    )}
+                  </div>
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: '0.64rem', fontWeight: 800, color: '#785927', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Student Holder
+                    </div>
+                    <div style={{ fontSize: '1.08rem', fontWeight: 800, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {currentUser?.name || 'Enrolled Student'}
+                    </div>
+                  </div>
+                </div>
+
+                <span style={{
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '1.3rem',
-                  fontWeight: 900,
-                  color: '#5c4218',
+                  gap: '4px',
+                  padding: '4px 9px',
+                  borderRadius: '999px',
+                  fontSize: '0.66rem',
+                  fontWeight: 800,
+                  background: '#ecfdf5',
+                  color: '#047857',
+                  border: '1px solid #a7f3d0',
                   flexShrink: 0,
-                  overflow: 'hidden',
+                }}>
+                  <ShieldCheck size={12} />
+                  Verified
+                </span>
+              </div>
+
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: studentCourse ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)',
+                  gap: '6px',
+                  padding: '8px 6px',
+                  borderRadius: '11px',
+                  background: '#fffdf8',
+                  border: '1px solid #ebe0c9',
+                  textAlign: 'center',
                 }}
               >
-                {currentUser?.photo || currentUser?.profile_pic ? (
-                  <img
-                    src={currentUser.photo || currentUser.profile_pic}
-                    alt={currentUser?.name || 'Student'}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                ) : (
-                  getInitials(currentUser?.name, 'ST')
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ fontSize: '0.6rem', color: '#7b6844', fontWeight: 700, textTransform: 'uppercase' }}>Roll</div>
+                  <div className="student-virtual-id-roll" style={{ fontSize: '0.84rem', fontWeight: 800, color: '#684c20', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{studentRoll}</div>
+                </div>
+                <div style={{ minWidth: 0, borderLeft: '1px solid #eadfcb', borderRight: studentCourse ? '1px solid #eadfcb' : 'none', paddingLeft: '4px', paddingRight: '4px' }}>
+                  <div style={{ fontSize: '0.6rem', color: '#7b6844', fontWeight: 700, textTransform: 'uppercase' }}>Branch</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{studentDept}</div>
+                </div>
+                {studentCourse && (
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: '0.6rem', color: '#7b6844', fontWeight: 700, textTransform: 'uppercase' }}>Sem</div>
+                    <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{details.semester || studentCourse}</div>
+                  </div>
                 )}
               </div>
-              <div style={{ minWidth: 0, flex: 1 }}>
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#785927', textTransform: 'uppercase', letterSpacing: '0.6px' }}>
-                  Student Holder
-                </div>
-                <div style={{ fontSize: '1.2rem', fontWeight: 800, color: '#25231f', marginTop: '2px', overflowWrap: 'anywhere' }}>
-                  {currentUser?.name || 'Enrolled Student'}
-                </div>
-              </div>
-            </div>
-
-            <div className="golden-os-form-section" style={{ gap: '8px', padding: '14px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid rgba(140, 122, 91, 0.22)', fontSize: '0.84rem' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Roll Number</span>
-                <span className="student-virtual-id-roll" style={{ color: '#684c20', fontWeight: 800 }}>{studentRoll}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: studentCourse ? '1px solid #f2ead9' : 'none', fontSize: '0.84rem' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Branch / Dept</span>
-                <span style={{ color: '#25231f', fontWeight: 700 }}>{studentDept}</span>
-              </div>
-              {studentCourse && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.84rem' }}>
-                  <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Program</span>
-                  <span style={{ color: '#25231f', fontWeight: 700 }}>{studentCourse}</span>
-                </div>
-              )}
             </div>
 
             {result && (
