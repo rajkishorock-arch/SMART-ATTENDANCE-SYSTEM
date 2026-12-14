@@ -1232,20 +1232,9 @@ export default function StudentLeaveDisputesHub({
   const showDisputes = listFilter === 'ALL' || listFilter === 'DISPUTES';
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Top Action Bar */}
-          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              type="button"
-              onClick={handleRefreshAll}
-              disabled={isRefreshing}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '9px 12px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <RefreshCw size={14} className={isRefreshing ? 'spin-icon' : ''} />
-              <span>{isRefreshing ? 'Syncing' : 'Refresh'}</span>
-            </button>
-
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {/* Clean 50/50 Action Bar (Refresh button removed) */}
+          <div className="students-half-row">
             <button
               type="button"
               onClick={() => {
@@ -1254,21 +1243,24 @@ export default function StudentLeaveDisputesHub({
                 if (onNavigateRoute) onNavigateRoute({ section: 'disputes', mode: 'apply-leave' });
               }}
               style={{
-                padding: '9px 14px',
+                width: '100%',
+                height: '38px',
+                padding: '0 12px',
                 borderRadius: '11px',
                 border: 'none',
                 background: 'linear-gradient(135deg, #785927, #684c20)',
                 color: '#ffffff',
-                fontSize: '0.82rem',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '6px',
                 boxShadow: '0 2px 6px rgba(104, 76, 32, 0.2)',
               }}
             >
-              <Plus size={15} />
+              <Plus size={14} />
               <span>Apply Leave</span>
             </button>
 
@@ -1281,17 +1273,18 @@ export default function StudentLeaveDisputesHub({
               }}
               className="golden-os-feedback-filter-btn"
               style={{
-                padding: '9px 14px',
+                width: '100%',
+                height: '38px',
+                padding: '0 12px',
                 borderRadius: '11px',
-                background: '#faf5ea',
-                border: '1px solid #d9c496',
-                color: '#6e4e1c',
+                fontSize: '0.8rem',
                 display: 'inline-flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '6px',
               }}
             >
-              <Plus size={15} />
+              <Plus size={14} />
               <span>Request Dispute</span>
             </button>
           </div>
@@ -1332,101 +1325,123 @@ export default function StudentLeaveDisputesHub({
 
           {renderBanner()}
 
-          {/* Section 1: Leave Applications Single-Line List */}
+          {/* Section 1: Leave Applications Register Table */}
           {showLeaves && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px' }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div className="monthly-register-card">
+              <div className="golden-os-list-head" style={{ padding: '8px 12px' }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
                   Leave Applications
                 </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8c7a5b' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8c7a5b' }}>
                   {sortedLeaves.length} {sortedLeaves.length === 1 ? 'record' : 'records'}
                 </span>
               </div>
 
               {sortedLeaves.length === 0 ? (
-                <div style={{ padding: '20px 14px', textAlign: 'center', background: '#ffffff', border: '1px dashed #d6c5a3', borderRadius: '14px', color: '#6b5b3e', fontSize: '0.82rem' }}>
+                <div style={{ padding: '18px 14px', textAlign: 'center', color: '#6b5b3e', fontSize: '0.8rem' }}>
                   No leave applications submitted yet.
                 </div>
               ) : (
-                <div className="golden-os-list-shell">
-                  {sortedLeaves.map(req => (
-                    <button
-                      key={req.id}
-                      type="button"
-                      onClick={() => {
-                        if (playCyberSound) playCyberSound('click');
-                        setBanner(null);
-                        if (onNavigateRoute) {
-                          onNavigateRoute({ section: 'disputes', mode: 'leave-detail', id: req.id, item: req });
-                        }
-                      }}
-                      className="golden-os-list-row"
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">{getLeaveShortCode(req.leave_type)}</div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {req.leave_type || 'General'} Leave ({req.start_date} → {req.end_date})
-                          </div>
-                          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: getStatusTextColor(req.status), marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {formatDisputeStatus(req.status)}{req.created_at ? ` · Applied ${new Date(req.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}` : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                    </button>
-                  ))}
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table">
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', paddingLeft: '10px' }}>Type</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedLeaves.map(req => (
+                        <tr
+                          key={req.id}
+                          className="monthly-register-row-clickable"
+                          onClick={() => {
+                            if (playCyberSound) playCyberSound('click');
+                            setBanner(null);
+                            if (onNavigateRoute) {
+                              onNavigateRoute({ section: 'disputes', mode: 'leave-detail', id: req.id, item: req });
+                            }
+                          }}
+                        >
+                          <td className="monthly-register-col-meta" style={{ textAlign: 'left', fontWeight: 700, color: '#25231f', paddingLeft: '10px' }}>
+                            {req.leave_type || 'General'}
+                          </td>
+                          <td className="monthly-register-col-meta">{req.start_date || '—'}</td>
+                          <td className="monthly-register-col-meta">{req.end_date || '—'}</td>
+                          <td>
+                            <span style={{ fontSize: '0.7rem', fontWeight: 800, color: getStatusTextColor(req.status), whiteSpace: 'nowrap' }}>
+                              {formatDisputeStatus(req.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
           )}
 
-          {/* Section 2: Attendance Disputes Single-Line List */}
+          {/* Section 2: Attendance Disputes Register Table */}
           {showDisputes && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px' }}>
-                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div className="monthly-register-card">
+              <div className="golden-os-list-head" style={{ padding: '8px 12px' }}>
+                <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
                   Attendance Disputes
                 </span>
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8c7a5b' }}>
+                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8c7a5b' }}>
                   {sortedDisputes.length} {sortedDisputes.length === 1 ? 'record' : 'records'}
                 </span>
               </div>
 
               {sortedDisputes.length === 0 ? (
-                <div style={{ padding: '20px 14px', textAlign: 'center', background: '#ffffff', border: '1px dashed #d6c5a3', borderRadius: '14px', color: '#6b5b3e', fontSize: '0.82rem' }}>
+                <div style={{ padding: '18px 14px', textAlign: 'center', color: '#6b5b3e', fontSize: '0.8rem' }}>
                   No attendance disputes submitted yet.
                 </div>
               ) : (
-                <div className="golden-os-list-shell">
-                  {sortedDisputes.map(d => (
-                    <button
-                      key={d.id}
-                      type="button"
-                      onClick={() => {
-                        if (playCyberSound) playCyberSound('click');
-                        setBanner(null);
-                        if (onNavigateRoute) {
-                          onNavigateRoute({ section: 'disputes', mode: 'dispute-detail', id: d.id, item: d });
-                        }
-                      }}
-                      className="golden-os-list-row"
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <div className="golden-os-avatar">#{d.id}</div>
-                        <div style={{ minWidth: 0, flex: 1 }}>
-                          <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class'} · {d.date}
-                          </div>
-                          <div style={{ fontSize: '0.74rem', fontWeight: 600, color: getStatusTextColor(d.status), marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {formatDisputeStatus(d.status)} · {d.original_status || 'Absent'} → {d.requested_status || 'Present'}{d.session_time ? ` · ${d.session_time}` : ''}
-                          </div>
-                        </div>
-                      </div>
-                      <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                    </button>
-                  ))}
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table">
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', paddingLeft: '10px' }}>Date</th>
+                        <th style={{ textAlign: 'left' }}>Subject</th>
+                        <th>Change</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sortedDisputes.map(d => (
+                        <tr
+                          key={d.id}
+                          className="monthly-register-row-clickable"
+                          onClick={() => {
+                            if (playCyberSound) playCyberSound('click');
+                            setBanner(null);
+                            if (onNavigateRoute) {
+                              onNavigateRoute({ section: 'disputes', mode: 'dispute-detail', id: d.id, item: d });
+                            }
+                          }}
+                        >
+                          <td className="monthly-register-col-meta" style={{ textAlign: 'left', fontWeight: 800, color: '#6e4e1c', paddingLeft: '10px' }}>
+                            {d.date || '—'}
+                          </td>
+                          <td className="monthly-register-col-meta" style={{ textAlign: 'left', fontWeight: 700, color: '#25231f', maxWidth: '120px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                            {d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General'}
+                          </td>
+                          <td className="monthly-register-col-meta" style={{ whiteSpace: 'nowrap' }}>
+                            {(d.original_status || 'A')[0]} → {(d.requested_status || 'P')[0]}
+                          </td>
+                          <td>
+                            <span style={{ fontSize: '0.7rem', fontWeight: 800, color: getStatusTextColor(d.status), whiteSpace: 'nowrap' }}>
+                              {formatDisputeStatus(d.status)}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>

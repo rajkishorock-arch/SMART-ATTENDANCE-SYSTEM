@@ -269,112 +269,127 @@ export default function StudentBlueprintHub({
     const isPresentDay = ['Present', 'Late', 'Excused'].includes(primaryStatus);
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%' }}>
-        <div className="golden-os-window">
-          <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            {/* Date Summary Block */}
-            <div className="golden-os-form-section" style={{ gap: '8px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '4px' }}>
-                <div
-                  className="golden-os-avatar"
-                  style={{
-                    width: '44px',
-                    height: '44px',
-                    ...(isPresentDay
-                      ? { background: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }
-                      : primaryStatus === 'Absent'
-                        ? { background: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c' }
-                        : undefined),
-                  }}
-                >
-                  {isPresentDay ? <CheckCircle2 size={18} /> : primaryStatus === 'Absent' ? <AlertTriangle size={18} /> : <Clock size={18} />}
-                </div>
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: '1rem', fontWeight: 800, color: '#25231f' }}>
-                    {formatReadableDate(isoDate)}
-                  </div>
-                  <div style={{ fontSize: '0.76rem', color: '#6b5b3e', fontWeight: 600 }}>
-                    {activeSubject ? `${activeSubject.subject_name} (${activeSubject.subject_code})` : 'Branch Attendance Record'}
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.84rem' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Date Status</span>
-                <span style={{ color: isPresentDay ? '#047857' : primaryStatus === 'Absent' ? '#b91c1c' : '#25231f', fontWeight: 800 }}>
-                  {primaryStatus}
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', fontSize: '0.84rem' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Calendar ISO Date</span>
-                <span style={{ color: '#25231f', fontWeight: 700 }}>{isoDate}</span>
-              </div>
-            </div>
-
-            {/* Control System Actions for Selected Date */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px' }}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (playCyberSound) playCyberSound('click');
-                  onOpenLeave({
-                    fromDate: isoDate,
-                    toDate: isoDate,
-                    subjectId: activeSubject?.subject_id ? String(activeSubject.subject_id) : '',
-                  });
-                }}
-                className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 14px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '7px' }}
-              >
-                <Calendar size={14} />
-                <span>Apply Leave</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  if (playCyberSound) playCyberSound('click');
-                  onOpenDispute({
-                    date: isoDate,
-                    subject_id: activeSubject?.subject_id,
-                    subject_name: activeSubject?.subject_name,
-                    subject_code: activeSubject?.subject_code,
-                  });
-                }}
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Clean Flat Date Summary Card (no redundant outer nested box) */}
+        <div className="golden-os-form-section" style={{ gap: '10px', padding: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+              <div
+                className="golden-os-avatar"
                 style={{
-                  padding: '10px 14px',
-                  borderRadius: '11px',
-                  border: 'none',
-                  fontWeight: 700,
-                  fontSize: '0.8rem',
-                  cursor: 'pointer',
-                  background: 'linear-gradient(135deg, #785927, #684c20)',
-                  color: '#ffffff',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '7px',
+                  width: '40px',
+                  height: '40px',
+                  flexShrink: 0,
+                  ...(isPresentDay
+                    ? { background: '#ecfdf5', borderColor: '#a7f3d0', color: '#047857' }
+                    : primaryStatus === 'Absent'
+                      ? { background: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c' }
+                      : undefined),
                 }}
               >
-                <FileText size={14} />
-                <span>Request Correction</span>
-              </button>
-            </div>
-
-            {/* Session Logs for Selected Date */}
-            <div className="golden-os-list-shell">
-              <div className="golden-os-list-head">
-                <span>Session Logs</span>
-                <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>{displayRecords.length} entry</span>
+                {isPresentDay ? <CheckCircle2 size={17} /> : primaryStatus === 'Absent' ? <AlertTriangle size={17} /> : <Clock size={17} />}
               </div>
-
-              {displayRecords.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
-                  No biometric check-in or lecture session was recorded on {isoDate}.
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {formatReadableDate(isoDate)}
                 </div>
-              ) : (
-                displayRecords.map((rec, idx) => (
+                <div style={{ fontSize: '0.74rem', color: '#6b5b3e', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {activeSubject ? `${activeSubject.subject_name} (${activeSubject.subject_code})` : 'Branch Attendance Record'}
+                </div>
+              </div>
+            </div>
+            <span
+              style={{
+                padding: '4px 9px',
+                borderRadius: '999px',
+                fontSize: '0.68rem',
+                fontWeight: 800,
+                background: isPresentDay ? '#ecfdf5' : primaryStatus === 'Absent' ? '#fef2f2' : '#faf5ea',
+                color: isPresentDay ? '#047857' : primaryStatus === 'Absent' ? '#b91c1c' : '#6e4e1c',
+                border: `1px solid ${isPresentDay ? '#a7f3d0' : primaryStatus === 'Absent' ? '#fecaca' : '#dfd0ae'}`,
+                whiteSpace: 'nowrap',
+                flexShrink: 0,
+              }}
+            >
+              {isPresentDay ? 'Present' : primaryStatus === 'Absent' ? 'Absent' : 'No Class'}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', paddingTop: '8px', borderTop: '1px solid #f2ead9', fontSize: '0.8rem' }}>
+            <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Status</span>
+            <span style={{ color: isPresentDay ? '#047857' : primaryStatus === 'Absent' ? '#b91c1c' : '#25231f', fontWeight: 700 }}>
+              {primaryStatus} · {isoDate}
+            </span>
+          </div>
+        </div>
+
+        {/* Compact 50/50 Actions */}
+        <div className="students-half-row">
+          <button
+            type="button"
+            onClick={() => {
+              if (playCyberSound) playCyberSound('click');
+              onOpenLeave({
+                fromDate: isoDate,
+                toDate: isoDate,
+                subjectId: activeSubject?.subject_id ? String(activeSubject.subject_id) : '',
+              });
+            }}
+            className="golden-os-feedback-filter-btn"
+            style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.78rem' }}
+          >
+            <Calendar size={14} />
+            <span>Apply Leave</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (playCyberSound) playCyberSound('click');
+              onOpenDispute({
+                date: isoDate,
+                subject_id: activeSubject?.subject_id,
+                subject_name: activeSubject?.subject_name,
+                subject_code: activeSubject?.subject_code,
+              });
+            }}
+            style={{
+              width: '100%',
+              height: '38px',
+              padding: '0 10px',
+              borderRadius: '11px',
+              border: 'none',
+              fontWeight: 700,
+              fontSize: '0.78rem',
+              cursor: 'pointer',
+              background: 'linear-gradient(135deg, #785927, #684c20)',
+              color: '#ffffff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '6px',
+            }}
+          >
+            <FileText size={14} />
+            <span>Request Correction</span>
+          </button>
+        </div>
+
+        {/* Session Logs for Selected Date */}
+        <div className="golden-os-list-shell">
+          <div className="golden-os-list-head">
+            <span>Session Logs</span>
+            <span style={{ fontSize: '0.72rem', color: '#6b5b3e', fontWeight: 700 }}>
+              {displayRecords.length} {displayRecords.length === 1 ? 'entry' : 'entries'}
+            </span>
+          </div>
+
+          {displayRecords.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.8rem', color: '#6b5b3e' }}>
+              No biometric check-in or lecture session was recorded on {isoDate}.
+            </div>
+          ) : (
+            displayRecords.map((rec, idx) => (
                   <div key={rec.record_id || rec.id || idx} className="golden-os-list-row" style={{ cursor: 'default' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
                       <div className="golden-os-avatar">
@@ -419,8 +434,6 @@ export default function StudentBlueprintHub({
                 ))}
               </div>
             )}
-          </div>
-        </div>
       </div>
     );
   }
