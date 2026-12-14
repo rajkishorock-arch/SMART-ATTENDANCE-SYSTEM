@@ -675,19 +675,6 @@ export default function StudentAttendanceRecoveryWidget({
           <div className="golden-os-list-shell">
             <div className="golden-os-list-head">
               <span>Compliance &amp; Grievance Controls</span>
-              <button
-                type="button"
-                onClick={() => {
-                  if (playCyberSound) playCyberSound('click');
-                  loadData();
-                }}
-                disabled={loading}
-                className="golden-os-feedback-filter-btn"
-                style={{ padding: '6px 11px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, fontSize: '0.75rem' }}
-              >
-                <RefreshCw size={13} className={loading ? 'spin-icon' : ''} />
-                <span>{loading ? 'Syncing' : 'Refresh'}</span>
-              </button>
             </div>
             <button
               type="button"
@@ -748,9 +735,6 @@ export default function StudentAttendanceRecoveryWidget({
           <div className="golden-os-list-shell">
             <div className="golden-os-list-head">
               <span>Filed Grievance Records</span>
-              <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
-                {disputes.length} {disputes.length === 1 ? 'case' : 'cases'}
-              </span>
             </div>
 
             {disputes.length === 0 ? (

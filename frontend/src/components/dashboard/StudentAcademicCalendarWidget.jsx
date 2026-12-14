@@ -347,24 +347,7 @@ export default function StudentAcademicCalendarWidget({
   });
 
   return (
-    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Top Action Toolbar */}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={() => {
-                if (playCyberSound) playCyberSound('click');
-                loadContent(true);
-              }}
-              disabled={isLoading}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '7px 12px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}
-            >
-              <RefreshCw size={13} className={isLoading ? 'spin-icon' : ''} />
-              <span>{isLoading ? 'Syncing' : 'Refresh'}</span>
-            </button>
-          </div>
-
+    <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {/* Primary Shortcut Row: Full Interactive Campus Calendar */}
           <div className="golden-os-list-shell">
             <button
@@ -393,9 +376,6 @@ export default function StudentAcademicCalendarWidget({
           <div className="golden-os-list-shell">
             <div className="golden-os-list-head">
               <span>Official Notices &amp; Events</span>
-              <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
-                {filteredEntries.length} {filteredEntries.length === 1 ? 'item' : 'items'}
-              </span>
             </div>
 
             {filteredEntries.length === 0 ? (

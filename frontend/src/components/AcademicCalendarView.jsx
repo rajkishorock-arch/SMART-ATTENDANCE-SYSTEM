@@ -774,17 +774,8 @@ export default function AcademicCalendarView({
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       {!isDesktopSplit && renderToastBanner()}
 
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            style={secondaryButtonStyle}
-            onClick={handleRefreshAll}
-            disabled={isRefreshing}
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} />
-            <span>{isRefreshing ? 'Syncing' : 'Refresh'}</span>
-          </button>
-          {isStaff && (
+        {isStaff && (
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '8px', flexWrap: 'wrap' }}>
             <button
               type="button"
               style={primaryGoldButtonStyle}
@@ -793,8 +784,8 @@ export default function AcademicCalendarView({
               <Plus size={15} />
               <span>Add Event</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         <div className="golden-os-list-shell">
           {landingItems.map((item) => {
@@ -857,33 +848,14 @@ export default function AcademicCalendarView({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', width: '100%' }}>
           {desktopRouteMode === 'schedule' && (
             <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
-                <div style={{ position: 'relative', flex: '1 1 220px' }}>
-                  <Search
-                    size={15}
-                    style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8c734b' }}
-                  />
-                  <input
-                    type="search"
-                    value={scheduleQuery}
-                    onChange={(e) => setScheduleQuery(e.target.value)}
-                    placeholder="Search events, subjects, departments..."
-                    style={{ ...inputStyle, paddingLeft: '36px' }}
-                  />
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <button type="button" style={secondaryButtonStyle} onClick={handleRefreshAll} disabled={isRefreshing}>
-                    <RefreshCw size={14} className={isRefreshing ? 'spin' : ''} />
-                    <span>Refresh</span>
+              {isStaff && (
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <button type="button" style={primaryGoldButtonStyle} onClick={() => navigateRoute({ mode: 'new' })}>
+                    <Plus size={14} />
+                    <span>Add Event</span>
                   </button>
-                  {isStaff && (
-                    <button type="button" style={primaryGoldButtonStyle} onClick={() => navigateRoute({ mode: 'new' })}>
-                      <Plus size={14} />
-                      <span>Add Event</span>
-                    </button>
-                  )}
                 </div>
-              </div>
+              )}
 
               <div className="golden-os-pill-row golden-os-mobile-hide" style={{ flexWrap: 'wrap' }}>
                 {SCHEDULE_FILTER_OPTIONS.map((opt) => (

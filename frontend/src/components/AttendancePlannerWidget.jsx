@@ -320,63 +320,76 @@ export default function AttendancePlannerWidget({
   if (mode === 'overall') {
     const isSafe = effectivePlanner.overall_percentage >= targetPct;
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <div className="golden-os-form-section" style={{ gap: '8px' }}>
-              <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+            <div className="golden-os-form-section" style={{ gap: '10px', padding: '12px' }}>
+              <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
                 <Target size={13} />
-                <span>Overall Attendance Target ({targetPct}%)</span>
+                <span>Target: {targetPct}%</span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Current Standing</span>
-                <span style={{ color: isSafe ? '#047857' : '#dc2626', fontWeight: 800 }}>
-                  {effectivePlanner.overall_percentage}% ({effectivePlanner.overall_attended}/{effectivePlanner.overall_conducted})
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Status</span>
-                <span style={{ color: isSafe ? '#047857' : '#dc2626', fontWeight: 700 }}>
-                  {isSafe ? `On Track (>= ${targetPct}%)` : `Action Needed (< ${targetPct}%)`}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>
-                  {isSafe ? 'Safe Bunk Allowance' : 'Consecutive Classes Needed'}
-                </span>
-                <span style={{ color: '#25231f', fontWeight: 700 }}>
-                  {isSafe
-                    ? `${effectivePlanner.overall_bunk_allowance} session(s)`
-                    : `${effectivePlanner.overall_classes_needed} session(s)`}
-                </span>
+              <div style={{
+                display: 'grid',
+                gridTemplateColumns: 'repeat(3, 1fr)',
+                gap: '6px',
+                padding: '9px 6px',
+                borderRadius: '11px',
+                background: '#fffdf8',
+                border: '1px solid #ebe0c9',
+                textAlign: 'center',
+              }}>
+                <div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: isSafe ? '#047857' : '#dc2626' }}>
+                    {effectivePlanner.overall_percentage}%
+                  </div>
+                  <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>
+                    {effectivePlanner.overall_attended}/{effectivePlanner.overall_conducted}
+                  </div>
+                </div>
+                <div style={{ borderLeft: '1px solid #eadfcb', borderRight: '1px solid #eadfcb' }}>
+                  <div style={{ fontSize: '0.88rem', fontWeight: 800, color: isSafe ? '#047857' : '#dc2626', lineHeight: 1.4 }}>
+                    {isSafe ? 'On Track' : 'Action'}
+                  </div>
+                  <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>Status</div>
+                </div>
+                <div>
+                  <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#25231f' }}>
+                    {isSafe ? effectivePlanner.overall_bunk_allowance : effectivePlanner.overall_classes_needed}
+                  </div>
+                  <div style={{ fontSize: '0.64rem', color: '#6b5b3e', fontWeight: 700 }}>
+                    {isSafe ? 'Can Skip' : 'Need'}
+                  </div>
+                </div>
               </div>
 
               {effectivePlanner.advice_message && (
-                <div style={{ marginTop: '4px', fontSize: '0.84rem', color: '#3b3324', background: '#faf8f2', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ede4d2', lineHeight: 1.5 }}>
+                <div style={{ fontSize: '0.8rem', color: '#3b3324', background: '#fffefb', padding: '9px 11px', borderRadius: '10px', border: '1px solid #ede4d2', lineHeight: 1.45 }}>
                   {effectivePlanner.advice_message}
                 </div>
               )}
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+            <div className="students-half-row">
               <button
                 type="button"
                 onClick={() => navigateTo({ section: 'planner', mode: 'simulator' })}
                 className="golden-os-feedback-filter-btn"
-                style={{ padding: '10px 16px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.78rem' }}
               >
                 <Sliders size={14} />
-                <span>Open What-If Simulator</span>
+                <span>Simulator</span>
               </button>
               <button
                 type="button"
                 onClick={goBack}
                 style={{
-                  padding: '10px 20px',
-                  borderRadius: '11px',
+                  width: '100%',
+                  height: '38px',
+                  padding: '0 14px',
+                  borderRadius: '10px',
                   border: 'none',
                   background: 'linear-gradient(135deg, #785927, #684c20)',
                   color: '#ffffff',
-                  fontSize: '0.84rem',
+                  fontSize: '0.8rem',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -613,37 +626,22 @@ export default function AttendancePlannerWidget({
   /* ===== PLANNER ROOT DIRECTORY (CLEAN SINGLE-LINE ROWS, NO GIANT STACKED BOXES) ===== */
   return (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          {/* Compact Target Selector & Refresh Row */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'nowrap' }}>
-            <div className="golden-os-segmented" style={{ flex: 1, minWidth: 0, flexWrap: 'nowrap' }}>
-              {[75, 80, 85].map(t => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => {
-                    if (playCyberSound) playCyberSound('click');
-                    setTargetPct(t);
-                  }}
-                  className={`golden-os-segmented-btn ${targetPct === t ? 'active' : ''}`}
-                  style={{ flex: 1, padding: '8px 6px', whiteSpace: 'nowrap', textAlign: 'center' }}
-                >
-                  {t}%
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                if (playCyberSound) playCyberSound('click');
-                fetchPlanner(targetPct);
-              }}
-              disabled={isLoading}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '9px 12px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}
-            >
-              <RefreshCw size={14} className={isLoading ? 'spin-icon' : ''} />
-              <span>{isLoading ? 'Syncing' : 'Refresh'}</span>
-            </button>
+          {/* Compact Target Selector Row (Refresh removed) */}
+          <div className="golden-os-segmented" style={{ width: '100%', flexWrap: 'nowrap' }}>
+            {[75, 80, 85].map(t => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => {
+                  if (playCyberSound) playCyberSound('click');
+                  setTargetPct(t);
+                }}
+                className={`golden-os-segmented-btn ${targetPct === t ? 'active' : ''}`}
+                style={{ flex: 1, padding: '8px 6px', whiteSpace: 'nowrap', textAlign: 'center' }}
+              >
+                {t}%
+              </button>
+            ))}
           </div>
 
           {errorMsg && (
@@ -694,12 +692,9 @@ export default function AttendancePlannerWidget({
 
           {/* Branch Subjects List */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div style={{ display: 'flex', alignItems: 'center', padding: '0 2px' }}>
+              <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
                 Branch Subjects Plan
-              </span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8c7a5b' }}>
-                {effectivePlanner.subjects.length} {effectivePlanner.subjects.length === 1 ? 'subject' : 'subjects'}
               </span>
             </div>
 

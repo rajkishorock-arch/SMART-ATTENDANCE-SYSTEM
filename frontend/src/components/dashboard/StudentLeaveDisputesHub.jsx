@@ -1436,15 +1436,12 @@ export default function StudentLeaveDisputesHub({
 
           {renderBanner()}
 
-          {/* Section 1: Leave Applications Register Table */}
+          {/* Section 1: Leave Applications Register Table (warm amber accent) */}
           {showLeaves && (
-            <div className="monthly-register-card">
-              <div className="golden-os-list-head" style={{ padding: '8px 12px' }}>
-                <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div className="monthly-register-card" style={{ borderTop: '3px solid #b45309' }}>
+              <div className="golden-os-list-head" style={{ padding: '9px 12px', background: '#fffbeb', borderBottom: '1px solid #fde68a' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#92400e' }}>
                   Leave Applications
-                </span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8c7a5b' }}>
-                  {sortedLeaves.length} {sortedLeaves.length === 1 ? 'record' : 'records'}
                 </span>
               </div>
 
@@ -1495,15 +1492,12 @@ export default function StudentLeaveDisputesHub({
             </div>
           )}
 
-          {/* Section 2: Attendance Disputes Register Table */}
+          {/* Section 2: Attendance Disputes Register Table (crisp emerald/teal accent) */}
           {showDisputes && (
-            <div className="monthly-register-card">
-              <div className="golden-os-list-head" style={{ padding: '8px 12px' }}>
-                <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div className="monthly-register-card" style={{ borderTop: '3px solid #047857', marginTop: '4px' }}>
+              <div className="golden-os-list-head" style={{ padding: '9px 12px', background: '#ecfdf5', borderBottom: '1px solid #a7f3d0' }}>
+                <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#065f46' }}>
                   Attendance Disputes
-                </span>
-                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8c7a5b' }}>
-                  {sortedDisputes.length} {sortedDisputes.length === 1 ? 'record' : 'records'}
                 </span>
               </div>
 

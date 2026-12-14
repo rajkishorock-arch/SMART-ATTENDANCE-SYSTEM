@@ -83,6 +83,9 @@ export default function CampusBroadcastCenterView({
   routeView = null,
   setRouteView,
   onCloseSubView,
+  isSearchOpen = false,
+  searchQuery: controlledSearchQuery,
+  setSearchQuery: controlledSetSearchQuery,
 }) {
   const [localBroadcasts, setLocalBroadcasts] = useState([]);
   const [localHasLoaded, setLocalHasLoaded] = useState(false);
@@ -100,7 +103,9 @@ export default function CampusBroadcastCenterView({
   const [copiedId, setCopiedId] = useState(null);
 
   // Filter & Search
-  const [searchQuery, setSearchQuery] = useState('');
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const searchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : localSearchQuery;
+  const setSearchQuery = controlledSetSearchQuery || setLocalSearchQuery;
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('ALL');
 
   // Create / Edit Form State
@@ -727,11 +732,12 @@ export default function CampusBroadcastCenterView({
           </div>
         )}
 
-        {/* Top Bar: 50-50 Search + New Notice */}
-        <div className={`students-half-row ${!canDispatch ? 'is-single' : ''}`}>
+        {/* Expandable Search Input (toggled by top-right header search icon) */}
+        {isSearchOpen && (
           <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
             <input
               type="search"
+              autoFocus
               className="form-input"
               aria-label="Search campus notices"
               placeholder="Search notices..."
@@ -741,19 +747,21 @@ export default function CampusBroadcastCenterView({
             />
             <Search size={14} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
+        )}
 
-          {canDispatch && (
+        {canDispatch && (
+          <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
             <button
               type="button"
               onClick={openCreatePage}
               className="golden-os-primary-action"
-              style={{ width: '100%', minWidth: 0, justifyContent: 'center', padding: '9px 8px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', whiteSpace: 'nowrap' }}
+              style={{ width: '100%', minWidth: 0, justifyContent: 'center', padding: '9px 12px', borderRadius: '11px', fontSize: '0.78rem', gap: '4px', whiteSpace: 'nowrap' }}
             >
               <Plus size={14} style={{ flexShrink: 0 }} />
               <span>New Notice</span>
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Clean Filter Pills */}
         <div className="golden-os-mobile-hide" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>

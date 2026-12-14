@@ -469,22 +469,6 @@ export default function StudentAttendanceWallet({
             </div>
           )}
 
-          {/* Top Compact Control */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: '#6b5b3e' }}>
-              Branch: {studentBranch || 'Registered'} · {coursePasses.length} {coursePasses.length === 1 ? 'course' : 'courses'}
-            </span>
-            <button
-              type="button"
-              onClick={() => handleSharePass('Attendance Wallet Summary', `${branchSummary.rate}% (${branchSummary.attended}/${branchSummary.total})`)}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '7px 12px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
-            >
-              <Share2 size={14} />
-              <span>Share Summary</span>
-            </button>
-          </div>
-
           {/* Primary Credential & Clearance Rows */}
           <div className="golden-os-list-shell">
             <button
@@ -526,12 +510,9 @@ export default function StudentAttendanceWallet({
 
           {/* Enrolled Branch Courses */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 2px' }}>
-              <span style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
+            <div style={{ display: 'flex', alignItems: 'center', padding: '0 2px' }}>
+              <span style={{ fontSize: '0.76rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#785927' }}>
                 Enrolled Branch Courses
-              </span>
-              <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#8c7a5b' }}>
-                {coursePasses.length} {coursePasses.length === 1 ? 'subject' : 'subjects'}
               </span>
             </div>
 

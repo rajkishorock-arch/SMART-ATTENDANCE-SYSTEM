@@ -476,20 +476,6 @@ export default function StudentBlueprintHub({
                 </div>
               )}
             </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                if (playCyberSound) playCyberSound('click');
-                fetchBlueprint(token);
-              }}
-              disabled={blueprintLoading}
-              className="golden-os-feedback-filter-btn"
-              style={{ padding: '9px 12px', borderRadius: '11px', display: 'inline-flex', alignItems: 'center', gap: '6px', flexShrink: 0, whiteSpace: 'nowrap' }}
-            >
-              <RefreshCw size={14} className={blueprintLoading ? 'spin-icon' : ''} />
-              <span>{blueprintLoading ? 'Syncing' : 'Refresh'}</span>
-            </button>
           </div>
 
           {effectiveBlueprintData.length === 0 ? (

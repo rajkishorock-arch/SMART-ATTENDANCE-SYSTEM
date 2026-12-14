@@ -990,6 +990,8 @@ export default function App() {
   });
   const [disputeSearchOpen, setDisputeSearchOpen] = useState(false);
   const [disputeSearchQuery, setDisputeSearchQuery] = useState('');
+  const [broadcastSearchOpen, setBroadcastSearchOpen] = useState(false);
+  const [broadcastSearchQuery, setBroadcastSearchQuery] = useState('');
 
   const [faceReviewRoute, setFaceReviewRoute] = useState(() => {
     try {
@@ -11235,6 +11237,34 @@ export default function App() {
                 Sign Out
               </button>
             )}
+            {activeTab === 'broadcast' && broadcastRoute?.mode !== 'detail' && broadcastRoute?.mode !== 'create' && broadcastRoute?.mode !== 'edit' && (
+              <button
+                type="button"
+                className={`golden-os-feedback-filter-btn ${broadcastSearchOpen ? 'active' : ''}`}
+                aria-label={broadcastSearchOpen ? 'Close search' : 'Search notices'}
+                title={broadcastSearchOpen ? 'Close search' : 'Search notices'}
+                onClick={() => {
+                  if (playCyberSound) playCyberSound('click');
+                  setBroadcastSearchOpen(prev => {
+                    if (prev) setBroadcastSearchQuery('');
+                    return !prev;
+                  });
+                }}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  padding: 0,
+                  flexShrink: 0,
+                }}
+              >
+                {broadcastSearchOpen ? <X size={17} strokeWidth={2.5} color="#ffffff" /> : <Search size={17} />}
+              </button>
+            )}
             {activeTab === 'disputes' && disputeRoute?.mode !== 'detail' && (
               <button
                 type="button"
@@ -11858,6 +11888,9 @@ export default function App() {
             routeView={broadcastRoute}
             setRouteView={setBroadcastRoute}
             onCloseSubView={handleNavigateBack}
+            isSearchOpen={broadcastSearchOpen}
+            searchQuery={broadcastSearchQuery}
+            setSearchQuery={setBroadcastSearchQuery}
           />
         )}
 

@@ -267,74 +267,78 @@ export default function StudentSubjectAttendanceHub({
               </button>
             </div>
 
-            {/* Complete Lecture Sessions Registry */}
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-                <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Lecture Session Registry</span>
-                <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
-                  {selectedSubject.sessions.length} {selectedSubject.sessions.length === 1 ? 'record' : 'records'}
-                </span>
+            {/* Complete Lecture Sessions Registry (compact register table) */}
+            <div className="monthly-register-card">
+              <div className="golden-os-list-head" style={{ padding: '8px 12px' }}>
+                <span>Lecture Session Registry</span>
               </div>
 
               {selectedSubject.sessions.length === 0 ? (
-                <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '20px 14px', fontSize: '0.82rem', color: '#6b5b3e' }}>
+                <div style={{ textAlign: 'center', padding: '18px 12px', fontSize: '0.8rem', color: '#6b5b3e' }}>
                   No lecture sessions recorded for this course yet.
                 </div>
               ) : (
-                <div className="golden-os-list-shell">
-                  {selectedSubject.sessions.map((sess, idx) => {
-                    const st = String(sess.attendance || 'Present');
-                    const isPres = ['Present', 'Late', 'Excused'].includes(st);
-                    const isExempt = st.toUpperCase() === 'CLASS_CANCELLED';
-                    return (
-                      <div
-                        key={sess.record_id || sess.id || `${sess.date}-${idx}`}
-                        className="golden-os-list-row"
-                        style={{ cursor: 'default' }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                          <div
-                            className="golden-os-avatar"
-                            style={!isPres && !isExempt ? { background: '#fef2f2', borderColor: '#fecaca', color: '#b91c1c' } : undefined}
-                          >
-                            <Calendar size={15} />
-                          </div>
-                          <div style={{ minWidth: 0, flex: 1 }}>
-                            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: isPres || isExempt ? '#25231f' : '#b91c1c', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {sess.date || 'Recorded Session'} · {formatStatusLabel(st)}
-                            </div>
-                          </div>
-                        </div>
-
-                        {!isPres && !isExempt && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (playCyberSound) playCyberSound('click');
-                              onOpenDispute({
-                                date: sess.date,
-                                subject_id: selectedSubject.id,
-                                subject_name: selectedSubject.name,
-                                subject_code: selectedSubject.code,
-                              });
-                            }}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              color: '#785927',
-                              fontSize: '0.76rem',
-                              fontWeight: 800,
-                              cursor: 'pointer',
-                              padding: '4px 6px',
-                              flexShrink: 0,
-                            }}
-                          >
-                            Dispute
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table">
+                    <thead>
+                      <tr>
+                        <th style={{ textAlign: 'left', paddingLeft: '12px' }}>Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedSubject.sessions.map((sess, idx) => {
+                        const st = String(sess.attendance || 'Present');
+                        const isPres = ['Present', 'Late', 'Excused'].includes(st);
+                        const isExempt = st.toUpperCase() === 'CLASS_CANCELLED';
+                        const badgeCode = isExempt ? 'C' : st.toLowerCase() === 'late' ? 'L' : isPres ? 'P' : 'A';
+                        const badgeCls = isExempt ? 'is-sunday' : st.toLowerCase() === 'late' ? 'is-late' : isPres ? 'is-present' : 'is-absent';
+                        return (
+                          <tr key={sess.record_id || sess.id || `${sess.date}-${idx}`}>
+                            <td className="monthly-register-col-meta" style={{ textAlign: 'left', fontWeight: 700, color: '#25231f', paddingLeft: '12px' }}>
+                              {sess.date || 'Recorded Session'}
+                            </td>
+                            <td>
+                              <span className={`monthly-register-badge ${badgeCls}`} title={formatStatusLabel(st)}>
+                                {badgeCode}
+                              </span>
+                            </td>
+                            <td>
+                              {!isPres && !isExempt ? (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (playCyberSound) playCyberSound('click');
+                                    onOpenDispute({
+                                      date: sess.date,
+                                      subject_id: selectedSubject.id,
+                                      subject_name: selectedSubject.name,
+                                      subject_code: selectedSubject.code,
+                                    });
+                                  }}
+                                  style={{
+                                    background: 'none',
+                                    border: 'none',
+                                    color: '#785927',
+                                    fontSize: '0.74rem',
+                                    fontWeight: 800,
+                                    cursor: 'pointer',
+                                    textDecoration: 'underline',
+                                    padding: '2px 4px',
+                                  }}
+                                >
+                                  Dispute
+                                </button>
+                              ) : (
+                                <span style={{ fontSize: '0.74rem', color: '#9c8b6e' }}>—</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               )}
             </div>
@@ -375,13 +379,6 @@ export default function StudentSubjectAttendanceHub({
           )}
 
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 4px 8px' }}>
-              <span className="golden-os-field-label" style={{ marginBottom: 0 }}>Enrolled Branch Subjects</span>
-              <span style={{ fontSize: '0.73rem', color: '#6b5b3e', fontWeight: 700 }}>
-                {displayedSubjects.length} {displayedSubjects.length === 1 ? 'subject' : 'subjects'}
-              </span>
-            </div>
-
             {displayedSubjects.length === 0 ? (
               <div className="golden-os-inset-card" style={{ textAlign: 'center', padding: '26px 14px', color: '#6b5b3e', fontSize: '0.84rem' }}>
                 <BookOpen size={24} style={{ opacity: 0.6, marginBottom: '6px', display: 'block', marginInline: 'auto' }} />
