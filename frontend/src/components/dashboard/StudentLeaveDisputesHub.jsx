@@ -510,25 +510,27 @@ export default function StudentLeaveDisputesHub({
     return (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
-            <form onSubmit={handleSubmitLeave} className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Leave Application Form</div>
+            <form onSubmit={handleSubmitLeave} className="golden-os-form-section" style={{ padding: '12px', gap: '10px' }}>
+              <div className="golden-os-form-section-title" style={{ margin: 0 }}>Leave Application Form</div>
 
-              <div className="golden-os-fields-2">
-                <div>
-                  <label className="golden-os-field-label">From Date *</label>
+              <div className="students-half-row">
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>From Date *</label>
                   <input
                     type="date"
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={leaveForm.start_date}
                     onChange={e => setLeaveForm(p => ({ ...p, start_date: e.target.value }))}
                     required
                   />
                 </div>
-                <div>
-                  <label className="golden-os-field-label">To Date *</label>
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>To Date *</label>
                   <input
                     type="date"
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={leaveForm.end_date}
                     onChange={e => setLeaveForm(p => ({ ...p, end_date: e.target.value }))}
                     required
@@ -536,11 +538,12 @@ export default function StudentLeaveDisputesHub({
                 </div>
               </div>
 
-              <div className="golden-os-fields-2">
-                <div>
-                  <label className="golden-os-field-label">Leave Type</label>
+              <div className="students-half-row">
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Leave Type</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={leaveForm.leave_type}
                     onChange={e => setLeaveForm(p => ({ ...p, leave_type: e.target.value }))}
                   >
@@ -549,14 +552,15 @@ export default function StudentLeaveDisputesHub({
                     ))}
                   </select>
                 </div>
-                <div>
-                  <label className="golden-os-field-label">Subject (Optional)</label>
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Subject</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={leaveForm.subject_id}
                     onChange={e => setLeaveForm(p => ({ ...p, subject_id: e.target.value }))}
                   >
-                    <option value="">Personal / General Leave (All Subjects)</option>
+                    <option value="">All Subjects</option>
                     {safeSubjects.map(sub => (
                       <option key={sub.id} value={sub.id}>
                         {sub.name} {sub.code ? `(${sub.code})` : ''}
@@ -567,19 +571,19 @@ export default function StudentLeaveDisputesHub({
               </div>
 
               <div>
-                <label className="golden-os-field-label">Reason for Leave *</label>
+                <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Reason for Leave *</label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   className="golden-os-input"
                   value={leaveForm.reason}
                   onChange={e => setLeaveForm(p => ({ ...p, reason: e.target.value }))}
-                  placeholder="Briefly explain your reason for leave..."
-                  style={{ resize: 'vertical' }}
+                  placeholder="Write your reason for leave..."
+                  style={{ resize: 'vertical', fontSize: '0.8rem' }}
                   required
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', paddingTop: '4px' }}>
+              <div className="students-half-row" style={{ paddingTop: '2px' }}>
                 <button
                   type="button"
                   onClick={() => {
@@ -588,7 +592,7 @@ export default function StudentLeaveDisputesHub({
                     if (onNavigateBack) onNavigateBack();
                   }}
                   className="golden-os-feedback-filter-btn"
-                  style={{ width: 'auto', padding: '10px 16px', borderRadius: '11px', flexShrink: 0 }}
+                  style={{ width: '100%', height: '38px', padding: '0 12px', borderRadius: '10px', fontSize: '0.8rem' }}
                 >
                   Cancel
                 </button>
@@ -596,20 +600,20 @@ export default function StudentLeaveDisputesHub({
                   type="submit"
                   disabled={isSubmittingLeave}
                   style={{
-                    width: 'auto',
-                    flex: 1,
-                    padding: '10px 18px',
-                    borderRadius: '11px',
+                    width: '100%',
+                    height: '38px',
+                    padding: '0 12px',
+                    borderRadius: '10px',
                     border: 'none',
                     fontWeight: 700,
-                    fontSize: '0.84rem',
+                    fontSize: '0.8rem',
                     cursor: isSubmittingLeave ? 'not-allowed' : 'pointer',
                     background: isSubmittingLeave ? '#b8a98c' : 'linear-gradient(135deg, #785927, #684c20)',
                     color: '#ffffff',
                     boxShadow: isSubmittingLeave ? 'none' : '0 2px 8px rgba(104, 76, 32, 0.25)',
                   }}
                 >
-                  {isSubmittingLeave ? 'Submitting...' : 'Submit Leave Request'}
+                  {isSubmittingLeave ? 'Submitting...' : 'Submit Leave'}
                 </button>
               </div>
             </form>
@@ -623,29 +627,31 @@ export default function StudentLeaveDisputesHub({
     return (
       <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {renderBanner()}
-            <form onSubmit={handleSubmitDispute} className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Attendance Correction Request</div>
+            <form onSubmit={handleSubmitDispute} className="golden-os-form-section" style={{ padding: '12px', gap: '10px' }}>
+              <div className="golden-os-form-section-title" style={{ margin: 0 }}>Attendance Correction Request</div>
 
-              <div className="golden-os-fields-2">
-                <div>
-                  <label className="golden-os-field-label">Attendance Date *</label>
+              <div className="students-half-row">
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Attendance Date *</label>
                   <input
                     type="date"
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={disputeDate}
                     onChange={e => setDisputeDate(e.target.value)}
                     required
                   />
                 </div>
-                <div>
-                  <label className="golden-os-field-label">Session Time / Period *</label>
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Period / Slot *</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={sessionTime}
                     onChange={e => setSessionTime(e.target.value)}
                     required
                   >
-                    <option value="">Select Period / Class Slot</option>
+                    <option value="">Select Period</option>
                     {hasCustomSlot && <option value={sessionTime}>{sessionTime}</option>}
                     {PERIOD_SLOTS.map(slot => (
                       <option key={slot} value={slot}>{slot}</option>
@@ -654,15 +660,16 @@ export default function StudentLeaveDisputesHub({
                 </div>
               </div>
 
-              <div className="golden-os-fields-2">
-                <div>
-                  <label className="golden-os-field-label">Subject / Class</label>
+              <div className="students-half-row">
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Subject</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={selectedSubjectId}
                     onChange={e => setSelectedSubjectId(e.target.value)}
                   >
-                    <option value="">General Class (All Subjects)</option>
+                    <option value="">All Subjects</option>
                     {safeSubjects.map((s, idx) => {
                       const sid = s.id ?? s.subject_id ?? '';
                       const sname = s.name ?? s.subject_name ?? 'Subject';
@@ -675,10 +682,11 @@ export default function StudentLeaveDisputesHub({
                     })}
                   </select>
                 </div>
-                <div>
-                  <label className="golden-os-field-label">Dispute Reason Category *</label>
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Reason Category *</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={disputeReason}
                     onChange={e => setDisputeReason(e.target.value)}
                     required
@@ -690,61 +698,60 @@ export default function StudentLeaveDisputesHub({
                 </div>
               </div>
 
-              <div className="golden-os-fields-2">
-                <div>
-                  <label className="golden-os-field-label">Current Recorded Status</label>
+              <div className="students-half-row">
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Current Status</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={originalStatus}
                     onChange={e => setOriginalStatus(e.target.value)}
                   >
                     <option value="Absent">Absent</option>
                     <option value="Late">Late</option>
-                    <option value="Present">Present (Incorrect class)</option>
+                    <option value="Present">Present (Wrong)</option>
                   </select>
                 </div>
-                <div>
-                  <label className="golden-os-field-label">Requested Correction *</label>
+                <div style={{ minWidth: 0 }}>
+                  <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Requested *</label>
                   <select
                     className="golden-os-input"
+                    style={{ height: '36px', padding: '0 8px', fontSize: '0.76rem' }}
                     value={requestedStatus}
                     onChange={e => setRequestedStatus(e.target.value)}
                     required
                   >
-                    <option value="Present">Mark as Present</option>
-                    <option value="Late">Mark as Late (Attended)</option>
-                    <option value="Excused">Mark as Excused Duty / Medical</option>
+                    <option value="Present">Mark Present</option>
+                    <option value="Late">Mark Late</option>
+                    <option value="Excused">Excused / Medical</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="golden-os-field-label">Detailed Description &amp; Notes</label>
+                <label className="golden-os-field-label" style={{ fontSize: '0.7rem', marginBottom: '3px' }}>Notes</label>
                 <textarea
-                  rows={3}
+                  rows={2}
                   className="golden-os-input"
                   value={disputeDescription}
                   onChange={e => setDisputeDescription(e.target.value)}
                   placeholder="Explain why attendance should be corrected..."
-                  style={{ resize: 'vertical' }}
+                  style={{ resize: 'vertical', fontSize: '0.8rem' }}
                 />
               </div>
 
-              <div>
-                <label className="golden-os-field-label">Supporting Proof (Optional · JPG, PNG, PDF up to 5MB)</label>
-                <div style={{ padding: '14px', borderRadius: '12px', border: '1.5px dashed #d6c5a3', background: '#faf6eb', textAlign: 'center' }}>
-                  <input
-                    type="file"
-                    id="student-dispute-proof-upload"
-                    accept=".jpg,.jpeg,.png,.pdf"
-                    onChange={handleProofFileChange}
-                    style={{ display: 'none' }}
-                  />
-                  <label htmlFor="student-dispute-proof-upload" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px', color: '#6e4e1c', fontWeight: 700, fontSize: '0.82rem' }}>
-                    <UploadCloud size={18} />
-                    <span>{proofFile ? `${proofFile.name} (${(proofFile.size / 1024).toFixed(1)} KB)` : 'Select Proof Document or Photo'}</span>
-                  </label>
-                </div>
+              <div style={{ padding: '10px 12px', borderRadius: '10px', border: '1.5px dashed #d6c5a3', background: '#faf6eb', textAlign: 'center' }}>
+                <input
+                  type="file"
+                  id="student-dispute-proof-upload"
+                  accept=".jpg,.jpeg,.png,.pdf"
+                  onChange={handleProofFileChange}
+                  style={{ display: 'none' }}
+                />
+                <label htmlFor="student-dispute-proof-upload" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '7px', color: '#6e4e1c', fontWeight: 700, fontSize: '0.78rem' }}>
+                  <UploadCloud size={16} />
+                  <span>{proofFile ? `${proofFile.name} (${(proofFile.size / 1024).toFixed(1)} KB)` : 'Upload Proof (Optional · JPG/PNG/PDF)'}</span>
+                </label>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', paddingTop: '4px' }}>
