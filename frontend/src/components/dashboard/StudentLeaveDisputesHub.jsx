@@ -811,56 +811,141 @@ export default function StudentLeaveDisputesHub({
 
     const isPending = String(req.status || 'Pending').toLowerCase() === 'pending';
 
+    // Convert raw/markdown leave text into clean offline-style formal letter paragraphs
+    const formatLeaveLetterLines = (raw) => {
+      let text = String(raw || '').trim();
+      if (!text) return [];
+      // Restore natural formal letter breaks when stored as a single flat line
+      if (!text.includes('\n')) {
+        text = text
+          .replace(/\s+(\*\*Date:\*\*|Date:)/gi, '\n\n$1')
+          .replace(/\s+(\*\*Subject:|Subject:)/gi, '\n\n$1')
+          .replace(/\s+(Respected\s+(?:Sir|Madam|Sir\/Madam),?)/gi, '\n\n$1')
+          .replace(/\s+(With due respect,)/gi, '\n$1')
+          .replace(/\s+(Therefore,)/gi, '\n\n$1')
+          .replace(/\s+(I assure you)/gi, '\n\n$1')
+          .replace(/\s+(I shall be grateful)/gi, '\n\n$1')
+          .replace(/\s+(Thanking you\.?)/gi, '\n\n$1')
+          .replace(/\s+(\*\*Yours\s+(?:sincerely|faithfully|obediently),?\*\*|Yours\s+(?:sincerely|faithfully|obediently),?)/gi, '\n\n$1')
+          .replace(/\s+(Name:)/gi, '\n$1')
+          .replace(/\s+(Registration No\.?:)/gi, '\n$1')
+          .replace(/\s+(Roll No\.?:)/gi, '\n$1')
+          .replace(/\s+(Branch:)/gi, '\n$1')
+          .replace(/\s+(Semester:)/gi, '\n$1');
+      }
+      return text.split(/\n/).map((line) => line.trim());
+    };
+
+    const renderBoldSegments = (line, keyPrefix) => {
+      const parts = line.split(/(\*\*[^*]+\*\*)/g);
+      return parts.map((part, i) => {
+        if (part.startsWith('**') && part.endsWith('**')) {
+          return <strong key={`${keyPrefix}-${i}`}>{part.slice(2, -2)}</strong>;
+        }
+        return <span key={`${keyPrefix}-${i}`}>{part}</span>;
+      });
+    };
+
+    const letterLines = formatLeaveLetterLines(req.reason);
+
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {renderBanner()}
 
-            <div className="golden-os-form-section" style={{ gap: '8px' }}>
-              <div className="golden-os-form-section-title">Leave Application #{req.id}</div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Status</span>
-                <span style={{ color: getStatusTextColor(req.status), fontWeight: 800, textAlign: 'right' }}>{req.status || 'Pending'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Leave Type</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>{req.leave_type || 'General'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Subject</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>
-                  {req.subject_name ? `${req.subject_name}${req.subject_code ? ` (${req.subject_code})` : ''}` : 'General (All Subjects)'}
+            {/* Compact Header Summary Card */}
+            <div className="golden-os-form-section" style={{ gap: '8px', padding: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span className="golden-os-form-section-title" style={{ margin: 0 }}>Leave Application #{req.id}</span>
+                <span style={{
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  fontSize: '0.7rem',
+                  fontWeight: 800,
+                  color: getStatusTextColor(req.status),
+                  background: '#fffdf8',
+                  border: '1px solid #dfd0ae',
+                }}>
+                  {req.status || 'Pending'}
                 </span>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Duration</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>{req.start_date} → {req.end_date}</span>
+
+              <div className="students-half-row" style={{ gap: '6px' }}>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Type</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#25231f' }}>{req.leave_type || 'General'}</div>
+                </div>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Duration</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f' }}>{req.start_date} → {req.end_date}</div>
+                </div>
               </div>
-              {req.created_at && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                  <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Submitted</span>
-                  <span style={{ color: '#25231f', fontWeight: 600, textAlign: 'right' }}>{new Date(req.created_at).toLocaleDateString()}</span>
+              <div className="students-half-row" style={{ gap: '6px' }}>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Subject</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {req.subject_name ? `${req.subject_name}${req.subject_code ? ` (${req.subject_code})` : ''}` : 'All Subjects'}
+                  </div>
                 </div>
-              )}
-
-              {req.reason && (
-                <div style={{ marginTop: '4px', fontSize: '0.84rem', color: '#3b3324', background: '#faf8f2', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ede4d2', lineHeight: 1.5 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#785927', marginBottom: '3px', textTransform: 'uppercase' }}>Reason</div>
-                  {req.reason}
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Submitted</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f' }}>
+                    {req.created_at ? new Date(req.created_at).toLocaleDateString('en-IN') : '—'}
+                  </div>
                 </div>
-              )}
-
-              {(req.reviewer_comments || req.admin_reply) && (
-                <div style={{ fontSize: '0.82rem', color: '#61471e', background: '#faf5ea', padding: '10px 12px', borderRadius: '10px', border: '1px solid #dfcfaf' }}>
-                  <strong>Reviewer Note:</strong> {req.reviewer_comments || req.admin_reply}
-                </div>
-              )}
+              </div>
             </div>
 
-            <div className="golden-os-form-section">
-              <div className="golden-os-form-section-title">Documents &amp; Controls</div>
+            {/* Real Offline-Style Formal Paper Application Sheet */}
+            {letterLines.length > 0 && (
+              <div
+                style={{
+                  background: '#fffefb',
+                  border: '1px solid #d6c5a3',
+                  borderTop: '4px solid #785927',
+                  borderRadius: '10px',
+                  padding: '18px 16px',
+                  boxShadow: '0 4px 16px rgba(94, 68, 27, 0.08)',
+                  fontFamily: "Georgia, 'Times New Roman', serif",
+                  fontSize: '0.86rem',
+                  lineHeight: 1.65,
+                  color: '#231f1a',
+                }}
+              >
+                <div style={{
+                  fontFamily: 'system-ui, -apple-system, sans-serif',
+                  fontSize: '0.68rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.8px',
+                  textTransform: 'uppercase',
+                  color: '#785927',
+                  textAlign: 'center',
+                  paddingBottom: '8px',
+                  marginBottom: '12px',
+                  borderBottom: '1px solid #e6dac2',
+                }}>
+                  Formal Leave Application
+                </div>
+                {letterLines.map((line, idx) => (
+                  line === '' ? (
+                    <div key={idx} style={{ height: '8px' }} />
+                  ) : (
+                    <p key={idx} style={{ margin: '0 0 2px', wordBreak: 'break-word' }}>
+                      {renderBoldSegments(line, idx)}
+                    </p>
+                  )
+                ))}
+              </div>
+            )}
 
-              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {(req.reviewer_comments || req.admin_reply) && (
+              <div style={{ fontSize: '0.82rem', color: '#61471e', background: '#faf5ea', padding: '10px 12px', borderRadius: '10px', border: '1px solid #dfcfaf' }}>
+                <strong>Reviewer Note:</strong> {req.reviewer_comments || req.admin_reply}
+              </div>
+            )}
+
+            {/* Organized Action Controls */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <div className={`students-half-row ${isPending && confirmWithdrawType !== 'leave' ? '' : 'is-single'}`}>
                 <button
                   type="button"
                   onClick={() => {
@@ -872,10 +957,10 @@ export default function StudentLeaveDisputesHub({
                     });
                   }}
                   className="golden-os-feedback-filter-btn"
-                  style={{ padding: '9px 14px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  style={{ width: '100%', height: '38px', padding: '0 10px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '0.78rem' }}
                 >
                   <Download size={14} />
-                  <span>Download Official PDF</span>
+                  <span>Download PDF</span>
                 </button>
 
                 {isPending && confirmWithdrawType !== 'leave' && (
@@ -886,16 +971,19 @@ export default function StudentLeaveDisputesHub({
                       setConfirmWithdrawType('leave');
                     }}
                     style={{
-                      padding: '9px 14px',
+                      width: '100%',
+                      height: '38px',
+                      padding: '0 10px',
                       borderRadius: '10px',
                       background: '#fef2f2',
                       border: '1px solid #fecaca',
                       color: '#dc2626',
-                      fontSize: '0.8rem',
+                      fontSize: '0.78rem',
                       fontWeight: 700,
                       cursor: 'pointer',
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: '6px',
                     }}
                   >
@@ -903,28 +991,29 @@ export default function StudentLeaveDisputesHub({
                     <span>Withdraw Leave</span>
                   </button>
                 )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (playCyberSound) playCyberSound('click');
-                    if (onNavigateBack) onNavigateBack();
-                  }}
-                  style={{
-                    padding: '9px 16px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #785927, #684c20)',
-                    border: 'none',
-                    color: '#ffffff',
-                    fontSize: '0.8rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    marginLeft: 'auto',
-                  }}
-                >
-                  Done
-                </button>
               </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  if (playCyberSound) playCyberSound('click');
+                  if (onNavigateBack) onNavigateBack();
+                }}
+                style={{
+                  width: '100%',
+                  height: '38px',
+                  padding: '0 16px',
+                  borderRadius: '10px',
+                  background: 'linear-gradient(135deg, #785927, #684c20)',
+                  border: 'none',
+                  color: '#ffffff',
+                  fontSize: '0.82rem',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Done
+              </button>
 
               {confirmWithdrawType === 'leave' && (
                 <div style={{ padding: '12px', borderRadius: '12px', background: '#fef2f2', border: '1px solid #fecaca', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '10px' }}>
@@ -996,59 +1085,74 @@ export default function StudentLeaveDisputesHub({
     const isActive = ['SUBMITTED', 'UNDER_REVIEW', 'NEEDS_INFORMATION'].includes(stUpper);
 
     return (
-      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {renderBanner()}
 
-            <div className="golden-os-form-section" style={{ gap: '8px' }}>
-              <div className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                <ShieldAlert size={13} />
-                <span>Attendance Dispute #{d.id}</span>
+            <div className="golden-os-form-section" style={{ gap: '8px', padding: '12px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span className="golden-os-form-section-title" style={{ display: 'flex', alignItems: 'center', gap: '6px', margin: 0 }}>
+                  <ShieldAlert size={13} />
+                  <span>Attendance Dispute #{d.id}</span>
+                </span>
+                <span style={{
+                  padding: '3px 9px',
+                  borderRadius: '999px',
+                  fontSize: '0.7rem',
+                  fontWeight: 800,
+                  color: getStatusTextColor(d.status),
+                  background: '#fffdf8',
+                  border: '1px solid #dfd0ae',
+                }}>
+                  {formatDisputeStatus(d.status)}
+                </span>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Status</span>
-                <span style={{ color: getStatusTextColor(d.status), fontWeight: 800, textAlign: 'right' }}>{formatDisputeStatus(d.status)}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Subject</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>
-                  {d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class'}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Date &amp; Slot</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>
-                  {d.date}{d.session_time ? ` · ${d.session_time}` : ''}
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Adjustment</span>
-                <span style={{ fontWeight: 800 }}>
-                  <span style={{ color: '#dc2626' }}>{d.original_status}</span>
-                  {' → '}
-                  <span style={{ color: '#047857' }}>{d.requested_status}</span>
-                </span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Reason</span>
-                <span style={{ color: '#25231f', fontWeight: 700, textAlign: 'right' }}>{d.reason}</span>
-              </div>
-              {d.created_at && (
-                <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0', borderBottom: '1px solid #f2ead9', fontSize: '0.85rem', gap: '10px' }}>
-                  <span style={{ color: '#6b5b3e', fontWeight: 600 }}>Submitted</span>
-                  <span style={{ color: '#25231f', fontWeight: 600, textAlign: 'right' }}>{new Date(d.created_at).toLocaleDateString()}</span>
+              <div className="students-half-row" style={{ gap: '6px' }}>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Subject</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class'}
+                  </div>
                 </div>
-              )}
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Adjustment</div>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800 }}>
+                    <span style={{ color: '#dc2626' }}>{d.original_status}</span>
+                    {' → '}
+                    <span style={{ color: '#047857' }}>{d.requested_status}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="students-half-row" style={{ gap: '6px' }}>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Date &amp; Slot</div>
+                  <div style={{ fontSize: '0.76rem', fontWeight: 700, color: '#25231f' }}>
+                    {d.date}{d.session_time ? ` · ${String(d.session_time).replace(/\s*\([^)]*\)/, '')}` : ''}
+                  </div>
+                </div>
+                <div style={{ padding: '7px 9px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                  <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase' }}>Submitted</div>
+                  <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#25231f' }}>
+                    {d.created_at ? new Date(d.created_at).toLocaleDateString('en-IN') : '—'}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ padding: '8px 10px', borderRadius: '9px', background: '#fffdf8', border: '1px solid #efe4ce' }}>
+                <div style={{ fontSize: '0.62rem', fontWeight: 700, color: '#8c7a5b', textTransform: 'uppercase', marginBottom: '2px' }}>Reason</div>
+                <div style={{ fontSize: '0.82rem', fontWeight: 700, color: '#25231f' }}>{d.reason}</div>
+              </div>
 
               {d.description && (
-                <div style={{ marginTop: '4px', fontSize: '0.84rem', color: '#3b3324', background: '#faf8f2', padding: '10px 12px', borderRadius: '10px', border: '1px solid #ede4d2', lineHeight: 1.5 }}>
-                  <div style={{ fontSize: '0.72rem', fontWeight: 700, color: '#785927', marginBottom: '3px', textTransform: 'uppercase' }}>Evidence Note</div>
+                <div style={{ fontSize: '0.82rem', color: '#3b3324', background: '#fffefb', padding: '9px 11px', borderRadius: '9px', border: '1px solid #e6dac2', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: '0.64rem', fontWeight: 700, color: '#785927', marginBottom: '2px', textTransform: 'uppercase' }}>Evidence Note</div>
                   {d.description}
                 </div>
               )}
 
               {(d.reviewer_comments || d.hod_comments) && (
-                <div style={{ fontSize: '0.82rem', color: '#61471e', background: '#faf5ea', padding: '10px 12px', borderRadius: '10px', border: '1px solid #dfcfaf' }}>
+                <div style={{ fontSize: '0.8rem', color: '#61471e', background: '#faf5ea', padding: '9px 11px', borderRadius: '9px', border: '1px solid #dfcfaf' }}>
                   <strong>{d.reviewed_by ? `Reviewer (${d.reviewed_by})` : 'Teacher / HOD Note'}:</strong> {d.reviewer_comments || d.hod_comments}
                 </div>
               )}
