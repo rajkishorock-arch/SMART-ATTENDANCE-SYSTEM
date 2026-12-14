@@ -122,19 +122,14 @@ export default function AdminPulseDashboard({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', width: '100%' }}>
-      {/* 1. Golden Gate Hero Summary & Session Launcher */}
+      {/* 1. Compact Golden Gate Hero Summary & Session Launcher */}
       <div className="golden-os-window">
-        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: '0.68rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px', color: '#785927' }}>
-                {lang === 'hi' ? 'कैंपस डैशबोर्ड' : 'Campus Overview'} · {totalStudents} {lang === 'hi' ? 'छात्र' : 'Enrolled'}
-              </div>
-              <h2 style={{ margin: '2px 0 0', fontSize: '1.12rem', fontWeight: 800, color: '#25231f' }}>
-                {lang === 'hi' ? 'आज की उपस्थिति' : "Today's Attendance"}
-              </h2>
-            </div>
-            <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#785927' }}>
+        <div className="golden-os-body" style={{ display: 'flex', flexDirection: 'column', gap: '10px', padding: '12px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ margin: 0, fontSize: '0.98rem', fontWeight: 800, color: '#25231f' }}>
+              {lang === 'hi' ? 'आज की उपस्थिति' : "Today's Attendance"}
+            </h2>
+            <span style={{ fontSize: '0.73rem', fontWeight: 700, color: '#785927', whiteSpace: 'nowrap' }}>
               {new Date().toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
             </span>
           </div>
@@ -144,22 +139,22 @@ export default function AdminPulseDashboard({
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '6px',
+              gap: '4px',
               textAlign: 'center',
-              padding: '10px 8px',
+              padding: '7px 6px',
             }}
           >
             <div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#047857' }}>{presentToday}</div>
-              <div style={{ fontSize: '0.68rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'उपस्थित' : 'Present'}</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#047857', lineHeight: 1.2 }}>{presentToday}</div>
+              <div style={{ fontSize: '0.66rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'उपस्थित' : 'Present'}</div>
             </div>
             <div style={{ borderLeft: '1px solid #eadfcb', borderRight: '1px solid #eadfcb' }}>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#b91c1c' }}>{absentToday}</div>
-              <div style={{ fontSize: '0.68rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'अनुपस्थित' : 'Absent'}</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#b91c1c', lineHeight: 1.2 }}>{absentToday}</div>
+              <div style={{ fontSize: '0.66rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'अनुपस्थित' : 'Absent'}</div>
             </div>
             <div>
-              <div style={{ fontSize: '1.15rem', fontWeight: 800, color: '#684c20' }}>{attendanceRate}%</div>
-              <div style={{ fontSize: '0.68rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'उपस्थिति दर' : 'Rate'}</div>
+              <div style={{ fontSize: '1.05rem', fontWeight: 800, color: '#684c20', lineHeight: 1.2 }}>{attendanceRate}%</div>
+              <div style={{ fontSize: '0.66rem', color: '#6b5b3e', fontWeight: 700 }}>{lang === 'hi' ? 'उपस्थिति दर' : 'Rate'}</div>
             </div>
           </div>
 
@@ -171,9 +166,9 @@ export default function AdminPulseDashboard({
               style={{
                 flex: '1 1 0',
                 minWidth: 0,
-                padding: '9px 12px',
-                borderRadius: '11px',
-                fontSize: '0.82rem',
+                padding: '8px 11px',
+                borderRadius: '10px',
+                fontSize: '0.8rem',
                 fontWeight: 700,
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -182,7 +177,7 @@ export default function AdminPulseDashboard({
                 whiteSpace: 'nowrap',
               }}
             >
-              <Camera size={15} style={{ flexShrink: 0 }} />
+              <Camera size={14} style={{ flexShrink: 0 }} />
               <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {lang === 'hi' ? 'उपस्थिति सत्र शुरू करें' : 'Start Attendance Session'}
               </span>
@@ -194,17 +189,17 @@ export default function AdminPulseDashboard({
                 onClick={onOpenManualAttendance}
                 className="golden-os-feedback-filter-btn"
                 style={{
-                  padding: '9px 12px',
-                  borderRadius: '11px',
+                  padding: '8px 11px',
+                  borderRadius: '10px',
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: '5px',
-                  fontSize: '0.8rem',
+                  fontSize: '0.78rem',
                   whiteSpace: 'nowrap',
                   flexShrink: 0,
                 }}
               >
-                <Edit size={14} />
+                <Edit size={13} />
                 <span>Manual</span>
               </button>
             )}
