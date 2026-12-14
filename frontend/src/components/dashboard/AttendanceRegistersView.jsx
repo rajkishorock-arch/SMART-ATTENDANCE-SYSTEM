@@ -639,54 +639,73 @@ export default function AttendanceRegistersView({
               <div key={group.iso} className="golden-os-list-shell">
                 <div className="golden-os-list-head">
                   <span>{group.heading}</span>
+                  <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#8c734b' }}>
+                    {group.items.length} {group.items.length === 1 ? 'Record' : 'Records'}
+                  </span>
                 </div>
-                {group.items.map(({ log, idx }) => {
-                  const periodInfo = log.period || log.time || '';
-                  const subMetaParts = [
-                    log.roll ? `Roll ${log.roll}` : '',
-                    periodInfo,
-                    log.subject_name || '',
-                  ].filter(Boolean);
-                  const rowKey = getLogUniqueKey(log, idx);
-                  const isRowSelected = isDesktopSplit && activeLogKey && rowKey === activeLogKey;
-                  return (
-                    <button
-                      key={rowKey}
-                      type="button"
-                      className={`golden-os-list-row ${isRowSelected ? 'is-selected' : ''}`}
-                      onClick={() => openLogDetail(log)}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                        <UserAvatar user={log} name={log.name} fallback="ST" />
-                        <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                          <span style={{
-                            fontSize: '0.92rem',
-                            fontWeight: 700,
-                            color: '#25231f',
-                            whiteSpace: 'nowrap',
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                          }}>
-                            {log.name || 'Student'}
-                          </span>
-                          {subMetaParts.length > 0 && (
-                            <span style={{
-                              fontSize: '0.74rem',
-                              color: '#6b5b3e',
-                              fontWeight: 500,
-                              whiteSpace: 'nowrap',
-                              overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                            }}>
-                              {subMetaParts.join(' · ')}
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <ChevronRight size={16} color="#8c734b" style={{ flexShrink: 0 }} />
-                    </button>
-                  );
-                })}
+                <div className="monthly-register-table-wrap" data-no-swipe="true">
+                  <table className="monthly-register-table">
+                    <thead>
+                      <tr>
+                        <th className="monthly-register-sticky col-roll">Roll</th>
+                        <th className="monthly-register-sticky col-name">Student Name</th>
+                        <th>Period</th>
+                        <th style={{ textAlign: 'left' }}>Subject</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {group.items.map(({ log, idx }) => {
+                        const periodInfo = log.period || log.time || '—';
+                        const statusLower = String(log.attendance || '').toLowerCase();
+                        const badgeCode = statusLower === 'present' ? 'P' : statusLower === 'late' ? 'L' : 'A';
+                        const badgeCls = statusLower === 'present' ? 'is-present' : statusLower === 'late' ? 'is-late' : 'is-absent';
+                        const badgeTitle = statusLower === 'present' ? 'Present' : statusLower === 'late' ? 'Late' : (log.attendance || 'Absent');
+                        const rowKey = getLogUniqueKey(log, idx);
+                        const isRowSelected = isDesktopSplit && activeLogKey && rowKey === activeLogKey;
+                        return (
+                          <tr
+                            key={rowKey}
+                            className={`monthly-register-row-clickable ${isRowSelected ? 'is-selected' : ''}`}
+                            onClick={() => openLogDetail(log)}
+                          >
+                            <td className="monthly-register-sticky col-roll">{log.roll || '—'}</td>
+                            <td className="monthly-register-sticky col-name">
+                              <button
+                                type="button"
+                                className="monthly-register-name-btn"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openLogDetail(log);
+                                }}
+                                title={`${log.name || 'Student'}${log.roll ? ` (Roll ${log.roll})` : ''}`}
+                              >
+                                {log.name || 'Student'}
+                              </button>
+                            </td>
+                            <td className="monthly-register-col-meta">{periodInfo}</td>
+                            <td className="monthly-register-col-meta" style={{ textAlign: 'left', maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {log.subject_name || '—'}
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className={`monthly-register-badge ${badgeCls}`}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openLogDetail(log);
+                                }}
+                                title={`${log.name || 'Student'} · ${badgeTitle}`}
+                              >
+                                {badgeCode}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             ))}
           </div>

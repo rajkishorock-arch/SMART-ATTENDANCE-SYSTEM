@@ -313,65 +313,10 @@ export default function LeaveManagementSettings({
     return detailViewContent;
   }
 
-  /* ===== MAIN CLEAN LEAVE LIST (No clutter above Refresh, compact scannable rows) ===== */
+  /* ===== MAIN CLEAN LEAVE LIST (Register Table Format, No Top Boxes or Refresh) ===== */
   const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-      {/* Compact Top Control Bar: Single-Row KPI Filter Tiles + Refresh */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
-        <div className="golden-os-kpi-strip" style={{ flex: '1 1 260px' }}>
-          {[
-            { id: 'all', label: 'All', value: totalCount, color: '#6e4e1c', activeBg: '#faf3e3' },
-            { id: 'pending', label: 'Pending', value: pendingCount, color: '#b45309', activeBg: '#fffbeb' },
-            { id: 'approved', label: 'Approved', value: approvedCount, color: '#047857', activeBg: '#ecfdf5' },
-            { id: 'rejected', label: 'Rejected', value: rejectedCount, color: '#b91c1c', activeBg: '#fef2f2' },
-          ].map(tile => {
-            const isActive = leaveTabFilter === tile.id;
-            return (
-              <button
-                key={tile.id}
-                type="button"
-                onClick={() => {
-                  if (playCyberSound) playCyberSound('click');
-                  setLeaveTabFilter(tile.id);
-                }}
-                className="golden-os-kpi-tile"
-                style={{
-                  cursor: 'pointer',
-                  background: isActive ? tile.activeBg : '#ffffff',
-                  borderColor: isActive ? tile.color : '#e4d8bd',
-                }}
-              >
-                <span className="golden-os-kpi-value" style={{ color: tile.color }}>{tile.value}</span>
-                <span className="golden-os-kpi-label">{tile.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            if (playCyberSound) playCyberSound('click');
-            if (fetchAdminLeaves) fetchAdminLeaves();
-          }}
-          disabled={isFetchingLeaves}
-          className="golden-os-feedback-filter-btn"
-          style={{
-            padding: '8px 13px',
-            borderRadius: '10px',
-            fontSize: '0.8rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            flexShrink: 0,
-          }}
-        >
-          <RefreshCw size={14} className={isFetchingLeaves ? 'spin-animation' : ''} />
-          <span>{isFetchingLeaves ? 'Refreshing...' : 'Refresh'}</span>
-        </button>
-      </div>
-
-      {/* Compact Leave Request Rows */}
+      {/* Leave Requests Register Table */}
       {isFetchingLeaves && adminLeaveRequests.length === 0 ? (
         <div className="golden-os-inset-card" style={{ padding: '28px 16px', alignItems: 'center', textAlign: 'center', gap: '8px' }}>
           <RefreshCw size={22} className="spin-animation" style={{ color: '#8b6525' }} />
@@ -385,45 +330,65 @@ export default function LeaveManagementSettings({
           </span>
         </div>
       ) : (
-        <div className="golden-os-list-shell">
-          {filteredLeaves.map(req => {
-            const badge = getStatusBadge(req.status);
-            return (
-              <button
-                key={req.id}
-                type="button"
-                className={`golden-os-list-row ${isDesktopSplit && selectedLeaveForDetail && String(selectedLeaveForDetail.id) === String(req.id) ? 'is-selected' : ''}`}
-                onClick={() => openLeaveDetail(req)}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                  <div className="golden-os-avatar">{getInitials(req.student_name)}</div>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {req.student_name}
-                    </div>
-                    <div style={{ fontSize: '0.75rem', color: '#6b5b3e', fontWeight: 600, marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      Roll {req.student_roll || 'N/A'} · {req.start_date} → {req.end_date}
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                  <span style={{
-                    padding: '3px 9px',
-                    borderRadius: '999px',
-                    fontSize: '0.7rem',
-                    fontWeight: 700,
-                    background: badge.bg,
-                    color: badge.color,
-                    border: badge.border,
-                  }}>
-                    {badge.label}
-                  </span>
-                  <ChevronRight size={16} color="#8c734b" />
-                </div>
-              </button>
-            );
-          })}
+        <div className="monthly-register-card">
+          <div className="monthly-register-table-wrap" data-no-swipe="true">
+            <table className="monthly-register-table">
+              <thead>
+                <tr>
+                  <th className="monthly-register-sticky col-roll">Roll</th>
+                  <th className="monthly-register-sticky col-name">Student Name</th>
+                  <th>From</th>
+                  <th>To</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredLeaves.map(req => {
+                  const badge = getStatusBadge(req.status);
+                  const isRowSelected = isDesktopSplit && selectedLeaveForDetail && String(selectedLeaveForDetail.id) === String(req.id);
+                  return (
+                    <tr
+                      key={req.id}
+                      className={`monthly-register-row-clickable ${isRowSelected ? 'is-selected' : ''}`}
+                      onClick={() => openLeaveDetail(req)}
+                    >
+                      <td className="monthly-register-sticky col-roll">{req.student_roll || '—'}</td>
+                      <td className="monthly-register-sticky col-name">
+                        <button
+                          type="button"
+                          className="monthly-register-name-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            openLeaveDetail(req);
+                          }}
+                          title={req.student_name || 'Student'}
+                        >
+                          {req.student_name || 'Student'}
+                        </button>
+                      </td>
+                      <td className="monthly-register-col-meta">{req.start_date || '—'}</td>
+                      <td className="monthly-register-col-meta">{req.end_date || '—'}</td>
+                      <td>
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '3px 8px',
+                          borderRadius: '999px',
+                          fontSize: '0.68rem',
+                          fontWeight: 700,
+                          background: badge.bg,
+                          color: badge.color,
+                          border: badge.border,
+                          whiteSpace: 'nowrap',
+                        }}>
+                          {badge.label}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
     </div>

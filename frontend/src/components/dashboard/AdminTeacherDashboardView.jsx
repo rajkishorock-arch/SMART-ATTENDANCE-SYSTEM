@@ -394,54 +394,72 @@ export default function AdminTeacherDashboardView({
                     </div>
 
                     {dashboardRecentLogs && dashboardRecentLogs.length > 0 ? (
-                      dashboardRecentLogs.slice(0, 4).map((log, idx) => {
-                        const periodInfo = log.period || log.time || '';
-                        const subMetaParts = [
-                          log.roll ? `Roll ${log.roll}` : '',
-                          periodInfo,
-                          log.subject_name || '',
-                        ].filter(Boolean);
-                        return (
-                          <button
-                            key={log.id || idx}
-                            type="button"
-                            onClick={() => {
-                              if (playCyberSound) playCyberSound('click');
-                              setSelectedAuditLog(log);
-                            }}
-                            className="golden-os-list-row"
-                          >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '11px', minWidth: 0, flex: 1 }}>
-                              <UserAvatar user={log} name={log.name} fallback="ST" />
-                              <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: '2px', textAlign: 'left' }}>
-                                <span style={{
-                                  fontSize: '0.88rem',
-                                  fontWeight: 700,
-                                  color: '#25231f',
-                                  whiteSpace: 'nowrap',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                }}>
-                                  {log.name || 'Student'}
-                                </span>
-                                {subMetaParts.length > 0 && (
-                                  <span style={{
-                                    fontSize: '0.73rem',
-                                    color: '#6b5b3e',
-                                    fontWeight: 500,
-                                    whiteSpace: 'nowrap',
-                                    overflow: 'hidden',
-                                    textOverflow: 'ellipsis',
-                                  }}>
-                                    {subMetaParts.join(' · ')}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                            <ChevronRight size={17} style={{ color: '#8f7b58', flexShrink: 0 }} />
-                          </button>
-                        );
-                      })
+                      <div className="monthly-register-table-wrap" data-no-swipe="true">
+                        <table className="monthly-register-table">
+                          <thead>
+                            <tr>
+                              <th className="monthly-register-sticky col-roll">Roll</th>
+                              <th className="monthly-register-sticky col-name">Student Name</th>
+                              <th>Period</th>
+                              <th style={{ textAlign: 'left' }}>Subject</th>
+                              <th>Status</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {dashboardRecentLogs.slice(0, 6).map((log, idx) => {
+                              const periodInfo = log.period || log.time || '—';
+                              const statusLower = String(log.attendance || '').toLowerCase();
+                              const badgeCode = statusLower === 'present' ? 'P' : statusLower === 'late' ? 'L' : statusLower === 'absent' ? 'A' : 'P';
+                              const badgeCls = statusLower === 'absent' ? 'is-absent' : statusLower === 'late' ? 'is-late' : 'is-present';
+                              const badgeTitle = statusLower === 'absent' ? 'Absent' : statusLower === 'late' ? 'Late' : 'Present';
+                              return (
+                                <tr
+                                  key={log.id || idx}
+                                  className="monthly-register-row-clickable"
+                                  onClick={() => {
+                                    if (playCyberSound) playCyberSound('click');
+                                    setSelectedAuditLog(log);
+                                  }}
+                                >
+                                  <td className="monthly-register-sticky col-roll">{log.roll || '—'}</td>
+                                  <td className="monthly-register-sticky col-name">
+                                    <button
+                                      type="button"
+                                      className="monthly-register-name-btn"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (playCyberSound) playCyberSound('click');
+                                        setSelectedAuditLog(log);
+                                      }}
+                                      title={log.name || 'Student'}
+                                    >
+                                      {log.name || 'Student'}
+                                    </button>
+                                  </td>
+                                  <td className="monthly-register-col-meta">{periodInfo}</td>
+                                  <td className="monthly-register-col-meta" style={{ textAlign: 'left', maxWidth: '150px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {log.subject_name || '—'}
+                                  </td>
+                                  <td>
+                                    <button
+                                      type="button"
+                                      className={`monthly-register-badge ${badgeCls}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        if (playCyberSound) playCyberSound('click');
+                                        setSelectedAuditLog(log);
+                                      }}
+                                      title={`${log.name || 'Student'} · ${badgeTitle}`}
+                                    >
+                                      {badgeCode}
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
                     ) : (
                       <div style={{ textAlign: 'center', padding: '18px 14px', fontSize: '0.8rem', color: '#6b5b3e' }}>
                         No scans recorded yet today. Start a session to capture live attendance.

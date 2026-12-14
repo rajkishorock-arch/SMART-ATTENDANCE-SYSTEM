@@ -63,6 +63,9 @@ export default function AttendanceDisputesQueue({
   routeView = null,
   setRouteView,
   onCloseSubView,
+  isSearchOpen = false,
+  searchQuery: controlledSearchQuery,
+  setSearchQuery: controlledSetSearchQuery,
 }) {
   const [localDisputes, setLocalDisputes] = useState([]);
   const [localHasLoaded, setLocalHasLoaded] = useState(false);
@@ -75,7 +78,9 @@ export default function AttendanceDisputesQueue({
   const isDesktopSplit = useDesktopSplit();
 
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const [localSearchQuery, setLocalSearchQuery] = useState('');
+  const searchQuery = controlledSearchQuery !== undefined ? controlledSearchQuery : localSearchQuery;
+  const setSearchQuery = controlledSetSearchQuery || setLocalSearchQuery;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [actionSuccessMsg, setActionSuccessMsg] = useState('');
   const [actionErrorMsg, setActionErrorMsg] = useState('');
@@ -619,35 +624,22 @@ export default function AttendanceDisputesQueue({
   /* ===== MAIN GOLDEN GATE DISPUTES QUEUE (1-Line Scannable Rows, Instant Filter) ===== */
   const listViewContent = (
     <div className="golden-os-page-bottom-safe" style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        {/* Search + Compact Refresh */}
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', flex: '1 1 180px', minWidth: '150px' }}>
+        {/* Expandable Search Input (toggled by header search icon) */}
+        {isSearchOpen && (
+          <div style={{ position: 'relative', width: '100%' }}>
             <input
               type="search"
+              autoFocus
               className="form-input"
               aria-label="Search disputes"
-              placeholder="Search student or subject..."
+              placeholder="Search student, roll, or subject..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               style={{ paddingLeft: '36px', background: '#ffffff', width: '100%', boxSizing: 'border-box' }}
             />
-            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b' }} />
+            <Search size={15} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              playCyberSound('click');
-              fetchQueue();
-            }}
-            disabled={isRefreshing}
-            className="golden-os-feedback-filter-btn"
-            style={{ padding: '10px 14px', borderRadius: '10px', display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '0.82rem' }}
-          >
-            <RefreshCw size={14} className={isRefreshing ? 'spin-anim' : ''} />
-            <span>Refresh</span>
-          </button>
-        </div>
+        )}
 
         {/* Status Filter Pills (Instant 0ms Client-Side Filtering) */}
         <div className="golden-os-mobile-hide" style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
@@ -695,64 +687,70 @@ export default function AttendanceDisputesQueue({
             </span>
           </div>
         ) : (
-          <div className="golden-os-list-shell">
-            {filteredDisputes.map(d => {
-              const badge = getStatusBadge(d.status);
-              const subParts = [
-                d.subject_name ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}` : 'General Class',
-                d.date ? `${d.date}${d.session_time ? ` · ${d.session_time}` : ''}` : null,
-                d.requested_status ? `${d.original_status || 'Absent'} → ${d.requested_status}` : null,
-              ].filter(Boolean);
-              return (
-                <button
-                  key={d.id}
-                  type="button"
-                  className={`golden-os-list-row ${isDesktopSplit && activeDisputeForDetail && String(activeDisputeForDetail.id) === String(d.id) ? 'is-selected' : ''}`}
-                  onClick={() => openDetailPage(d)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                    <UserAvatar user={{ id: d.student_id, roll: d.student_roll, name: d.student_name }} name={d.student_name} fallback="ST" />
-                    <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{
-                        fontSize: '0.94rem',
-                        fontWeight: 700,
-                        color: '#25231f',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {d.student_name || `Student #${d.student_id}`}
-                      </div>
-                      <div style={{
-                        fontSize: '0.75rem',
-                        color: '#6b5b3e',
-                        fontWeight: 600,
-                        marginTop: '2px',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                      }}>
-                        {subParts.join(' · ')}
-                      </div>
-                    </div>
-                  </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                    <span style={{
-                      padding: '3px 9px',
-                      borderRadius: '999px',
-                      fontSize: '0.7rem',
-                      fontWeight: 700,
-                      background: badge.bg,
-                      color: badge.color,
-                      border: `1px solid ${badge.border}`,
-                    }}>
-                      {badge.label}
-                    </span>
-                    <ChevronRight size={16} color="#8c734b" />
-                  </div>
-                </button>
-              );
-            })}
+          <div className="monthly-register-card">
+            <div className="monthly-register-table-wrap" data-no-swipe="true">
+              <table className="monthly-register-table">
+                <thead>
+                  <tr>
+                    <th className="monthly-register-sticky col-roll">Roll</th>
+                    <th className="monthly-register-sticky col-name">Student Name</th>
+                    <th style={{ textAlign: 'left' }}>Subject</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filteredDisputes.map(d => {
+                    const badge = getStatusBadge(d.status);
+                    const subjectText = d.subject_name
+                      ? `${d.subject_name}${d.subject_code ? ` (${d.subject_code})` : ''}`
+                      : 'General Class';
+                    const isRowSelected = isDesktopSplit && activeDisputeForDetail && String(activeDisputeForDetail.id) === String(d.id);
+                    return (
+                      <tr
+                        key={d.id}
+                        className={`monthly-register-row-clickable ${isRowSelected ? 'is-selected' : ''}`}
+                        onClick={() => openDetailPage(d)}
+                      >
+                        <td className="monthly-register-sticky col-roll">{d.student_roll || '—'}</td>
+                        <td className="monthly-register-sticky col-name">
+                          <button
+                            type="button"
+                            className="monthly-register-name-btn"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openDetailPage(d);
+                            }}
+                            title={d.student_name || `Student #${d.student_id}`}
+                          >
+                            {d.student_name || `Student #${d.student_id}`}
+                          </button>
+                        </td>
+                        <td className="monthly-register-col-meta" style={{ textAlign: 'left', maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {subjectText}
+                        </td>
+                        <td className="monthly-register-col-meta">{d.date || '—'}</td>
+                        <td>
+                          <span style={{
+                            display: 'inline-block',
+                            padding: '3px 8px',
+                            borderRadius: '999px',
+                            fontSize: '0.68rem',
+                            fontWeight: 700,
+                            background: badge.bg,
+                            color: badge.color,
+                            border: `1px solid ${badge.border}`,
+                            whiteSpace: 'nowrap',
+                          }}>
+                            {badge.label}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
     </div>

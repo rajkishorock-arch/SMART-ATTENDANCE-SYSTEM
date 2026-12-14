@@ -509,52 +509,72 @@ export default function LowConfidenceReviewQueue({
               </span>
             </div>
           ) : (
-            <div className="golden-os-list-shell">
-              {filteredReviews.map(item => {
-                const stKey = String(item.status || 'PENDING').toUpperCase();
-                const badge = REVIEW_STATUS_BADGES[stKey] || REVIEW_STATUS_BADGES.PENDING;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      playCyberSound('click');
-                      if (setRouteView) {
-                        setRouteView({ mode: 'detail', id: item.id, item });
-                      }
-                    }}
-                    className={`golden-os-list-row ${isDesktopSplit && selectedItem && String(selectedItem.id) === String(item.id) ? 'is-selected' : ''}`}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0, flex: 1 }}>
-                      <UserAvatar user={{ id: item.candidate_student_id, roll: item.candidate_roll, name: item.candidate_name }} name={item.candidate_name} fallback="FM" />
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ fontSize: '0.9rem', fontWeight: 700, color: '#25231f', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {item.candidate_name}
-                        </div>
-                        {item.date && (
-                          <div style={{ fontSize: '0.75rem', fontWeight: 600, color: '#6b5b3e', marginTop: '2px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                            {item.date}{item.session_time ? ` · ${item.session_time}` : ''}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-                      <span style={{
-                        padding: '3px 9px',
-                        borderRadius: '999px',
-                        fontSize: '0.7rem',
-                        fontWeight: 700,
-                        background: badge.bg,
-                        color: badge.color,
-                        border: `1px solid ${badge.border}`,
-                      }}>
-                        {badge.label}
-                      </span>
-                      <ChevronRight size={17} style={{ color: '#8f7b58' }} />
-                    </div>
-                  </button>
-                );
-              })}
+            <div className="monthly-register-card">
+              <div className="monthly-register-table-wrap" data-no-swipe="true">
+                <table className="monthly-register-table">
+                  <thead>
+                    <tr>
+                      <th className="monthly-register-sticky col-roll">Roll</th>
+                      <th className="monthly-register-sticky col-name">Student Name</th>
+                      <th>Date</th>
+                      <th>Slot</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredReviews.map(item => {
+                      const stKey = String(item.status || 'PENDING').toUpperCase();
+                      const badge = REVIEW_STATUS_BADGES[stKey] || REVIEW_STATUS_BADGES.PENDING;
+                      const isRowSelected = isDesktopSplit && selectedItem && String(selectedItem.id) === String(item.id);
+                      const openReview = () => {
+                        playCyberSound('click');
+                        if (setRouteView) {
+                          setRouteView({ mode: 'detail', id: item.id, item });
+                        }
+                      };
+                      return (
+                        <tr
+                          key={item.id}
+                          className={`monthly-register-row-clickable ${isRowSelected ? 'is-selected' : ''}`}
+                          onClick={openReview}
+                        >
+                          <td className="monthly-register-sticky col-roll">{item.candidate_roll || '—'}</td>
+                          <td className="monthly-register-sticky col-name">
+                            <button
+                              type="button"
+                              className="monthly-register-name-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                openReview();
+                              }}
+                              title={item.candidate_name || 'Student'}
+                            >
+                              {item.candidate_name || 'Student'}
+                            </button>
+                          </td>
+                          <td className="monthly-register-col-meta">{item.date || '—'}</td>
+                          <td className="monthly-register-col-meta">{item.session_time || '—'}</td>
+                          <td>
+                            <span style={{
+                              display: 'inline-block',
+                              padding: '3px 8px',
+                              borderRadius: '999px',
+                              fontSize: '0.68rem',
+                              fontWeight: 700,
+                              background: badge.bg,
+                              color: badge.color,
+                              border: `1px solid ${badge.border}`,
+                              whiteSpace: 'nowrap',
+                            }}>
+                              {badge.label}
+                            </span>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
     </div>

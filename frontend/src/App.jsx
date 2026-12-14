@@ -76,6 +76,7 @@ import {
   LayoutGrid,
   ChevronRight,
   X,
+  Search,
   Moon,
   Sun,
   Smartphone,
@@ -987,6 +988,8 @@ export default function App() {
     } catch { /* ignore */ }
     return null;
   });
+  const [disputeSearchOpen, setDisputeSearchOpen] = useState(false);
+  const [disputeSearchQuery, setDisputeSearchQuery] = useState('');
 
   const [faceReviewRoute, setFaceReviewRoute] = useState(() => {
     try {
@@ -11232,6 +11235,36 @@ export default function App() {
                 Sign Out
               </button>
             )}
+            {activeTab === 'disputes' && disputeRoute?.mode !== 'detail' && (
+              <button
+                type="button"
+                aria-label={disputeSearchOpen ? 'Close search' : 'Search disputes'}
+                title={disputeSearchOpen ? 'Close search' : 'Search disputes'}
+                onClick={() => {
+                  if (playCyberSound) playCyberSound('click');
+                  setDisputeSearchOpen(prev => {
+                    if (prev) setDisputeSearchQuery('');
+                    return !prev;
+                  });
+                }}
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  border: disputeSearchOpen ? '1px solid #785927' : '1px solid rgba(120, 89, 39, 0.22)',
+                  background: disputeSearchOpen ? '#785927' : 'rgba(255, 253, 248, 0.9)',
+                  color: disputeSearchOpen ? '#ffffff' : '#5c4b30',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  cursor: 'pointer',
+                  padding: 0,
+                  flexShrink: 0,
+                }}
+              >
+                {disputeSearchOpen ? <X size={17} /> : <Search size={17} />}
+              </button>
+            )}
             {activeTab === 'logs' && (
               <AttendanceRegistersHeaderAction
                 exportToCSV={exportToCSV}
@@ -11711,6 +11744,9 @@ export default function App() {
               await fetchLogs();
               await fetchStats();
             }}
+            isSearchOpen={disputeSearchOpen}
+            searchQuery={disputeSearchQuery}
+            setSearchQuery={setDisputeSearchQuery}
           />
         )}
 

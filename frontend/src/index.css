@@ -12174,6 +12174,23 @@ button.monthly-register-badge:hover {
 .monthly-register-table .col-pct.is-low {
   color: #dc2626;
 }
+.monthly-register-table .monthly-register-col-meta {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #5c4b30;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+.monthly-register-row-clickable {
+  cursor: pointer;
+  transition: background 0.14s ease;
+}
+.monthly-register-row-clickable:hover td {
+  background: rgba(212, 168, 83, 0.08);
+}
+.monthly-register-row-clickable.is-selected td {
+  background: rgba(212, 168, 83, 0.16);
+}
 .monthly-register-legend {
   display: flex;
   flex-wrap: wrap;
@@ -12255,6 +12272,15 @@ html.dark-mode .monthly-register-table .col-pct.is-safe {
 }
 html.dark-mode .monthly-register-table .col-pct.is-low {
   color: #fca5a5 !important;
+}
+html.dark-mode .monthly-register-table .monthly-register-col-meta {
+  color: #d4cbb8 !important;
+}
+html.dark-mode .monthly-register-row-clickable:hover td {
+  background: rgba(212, 168, 83, 0.12) !important;
+}
+html.dark-mode .monthly-register-row-clickable.is-selected td {
+  background: rgba(212, 168, 83, 0.2) !important;
 }
 html.dark-mode .monthly-register-badge.is-present {
   background: rgba(16, 185, 129, 0.18) !important;
