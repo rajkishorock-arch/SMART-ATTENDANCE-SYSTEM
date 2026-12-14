@@ -1359,22 +1359,39 @@ export default function TeachersDirectoryView({
                             required
                           />
                         </div>
-                      ) : (
-                        <div className="form-group" style={{ margin: 0 }}>
-                          <label className="form-label">Subject *</label>
-                          <select
-                            className="form-input"
-                            value={newSchedule.subject_id || ''}
-                            onChange={e => setNewSchedule({ ...newSchedule, subject_id: e.target.value })}
-                            required
-                          >
-                            <option value="">-- Choose Subject --</option>
-                            {subjects.map(s => (
-                              <option key={s.id} value={s.id.toString()}>{s.code} - {s.name}</option>
-                            ))}
-                          </select>
-                        </div>
-                      )}
+                      ) : (() => {
+                        const filteredSlotSubjects = (subjects || []).filter((s) => {
+                          if (String(s.id) === String(newSchedule.subject_id || '')) return true;
+                          if (ttBranchFilter && String(s.department || '').trim() !== ttBranchFilter) return false;
+                          if (ttSemesterFilter) {
+                            const semNum = String(s.semester || '').match(/(\d+)/)?.[1] || '';
+                            const targetNum = String(ttSemesterFilter).match(/(\d+)/)?.[1] || '';
+                            if (semNum && targetNum && semNum !== targetNum) return false;
+                          }
+                          return true;
+                        });
+                        const scopeTag = [ttBranchFilter, ttSemesterFilter ? `Sem ${ttSemesterFilter}` : ''].filter(Boolean).join(' · ');
+                        return (
+                          <div className="form-group" style={{ margin: 0 }}>
+                            <label className="form-label">
+                              Subject *{scopeTag ? ` (${scopeTag})` : ''}
+                            </label>
+                            <select
+                              className="form-input"
+                              value={newSchedule.subject_id || ''}
+                              onChange={e => setNewSchedule({ ...newSchedule, subject_id: e.target.value })}
+                              required
+                            >
+                              <option value="">
+                                {filteredSlotSubjects.length > 0 ? '-- Choose Subject --' : 'No subjects for selected branch/sem'}
+                              </option>
+                              {filteredSlotSubjects.map(s => (
+                                <option key={s.id} value={s.id.toString()}>{s.code} - {s.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      })()}
                       <div className="form-group" style={{ margin: 0 }}>
                         <label className="form-label">Day of Week</label>
                         <select
