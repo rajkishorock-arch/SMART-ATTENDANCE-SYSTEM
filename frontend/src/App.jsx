@@ -11163,58 +11163,6 @@ export default function App() {
           </div>
           
           <div className="header-actions">
-            {/* Campus Broadcast & Notices Button for All Credentials */}
-            <button 
-              type="button"
-              className="hover-elevate active-haptic"
-              onClick={() => { playCyberSound('click'); navigateToTab('broadcast'); }}
-              title={userRole === 'admin' ? "Campus Broadcast & Dispatch" : "Campus Notice Board & Official Circulars"}
-              aria-label="Campus Notice Board"
-              style={{
-                padding: '7px 12px',
-                borderRadius: '8px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                background: activeTab === 'broadcast' ? '#faf5ea' : 'rgba(255, 255, 255, 0.95)',
-                border: activeTab === 'broadcast' ? '1.5px solid #785927' : '1px solid #cfc8ba',
-                color: activeTab === 'broadcast' ? '#684c20' : '#46423b',
-                cursor: 'pointer',
-                minHeight: '36px',
-                boxShadow: '0 1px 2px rgba(0,0,0,0.04)',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              <Megaphone size={14} color="#785927" />
-              <span>{userRole === 'admin' ? 'Broadcast' : 'Notices'}</span>
-            </button>
-
-            {/* Accessibility & Language Modal Trigger */}
-            <button 
-              className="header-action-desktop-only"
-              onClick={() => { playCyberSound('click'); setShowAccessibilityModal(true); }}
-              title="Language & Accessibility Settings"
-              aria-label="Language & Accessibility Settings"
-              style={{
-                padding: '8px 12px',
-                borderRadius: '8px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.8rem',
-                background: '#ffffff',
-                border: '1px solid var(--border-subtle)',
-                color: 'var(--color-text-main)',
-                cursor: 'pointer',
-                minHeight: '38px',
-                minWidth: '38px'
-              }}
-            >
-              <Globe size={15} />
-              <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{appLang === 'hi' ? 'हिन्दी' : 'EN'}</span>
-            </button>
             {userRole === 'student' && (
               <button 
                 onClick={() => { playCyberSound('click'); handleLogout(); }}
