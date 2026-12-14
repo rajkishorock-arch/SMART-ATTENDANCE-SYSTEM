@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Search, Calendar, Printer } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Search, Calendar, Printer, SlidersHorizontal, X } from 'lucide-react';
 import { normalizeToIsoDate } from '../../utils/attendanceDateUtils';
 
 const MONTH_NAMES = [
@@ -85,7 +85,9 @@ export default function MonthlyAttendanceRegisterGrid({
   const [selectedCell, setSelectedCell] = useState(null);
   const [updatingCellStatus, setUpdatingCellStatus] = useState(false);
   const [cellStatusError, setCellStatusError] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const tableScrollRef = useRef(null);
+  const activeFilterCount = (logDeptFilter ? 1 : 0) + (semesterFilter ? 1 : 0) + (subjectFilter ? 1 : 0);
 
   const todayIso = useMemo(() => {
     const d = new Date();
@@ -369,127 +371,175 @@ export default function MonthlyAttendanceRegisterGrid({
 
   return (
     <div className="monthly-register-root" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', minWidth: 0 }}>
-      {/* Organized Filter Box */}
-      <div className="golden-os-form-section" style={{ gap: '8px', padding: '12px' }}>
-        {/* Row 1: Month Stepper (50%) + Export & Print (50%) */}
-        <div className="students-half-row">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, width: '100%' }}>
-            <button
-              type="button"
-              onClick={() => shiftMonth(-1)}
-              className="golden-os-feedback-filter-btn"
-              style={{ width: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
-              aria-label="Previous month"
-            >
-              <ChevronLeft size={14} />
-            </button>
-            <input
-              type="month"
-              value={selectedMonth}
-              onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
-              className="form-input"
-              aria-label="Select month"
-              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 4px', fontSize: '0.75rem', fontWeight: 700, margin: 0 }}
-            />
-            <button
-              type="button"
-              onClick={() => shiftMonth(1)}
-              className="golden-os-feedback-filter-btn"
-              style={{ width: '28px', height: '36px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
-              aria-label="Next month"
-            >
-              <ChevronRight size={14} />
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', minWidth: 0, width: '100%' }}>
-            <button
-              type="button"
-              onClick={exportRegisterCSV}
-              className="golden-os-primary-action"
-              style={{ flex: 1, minWidth: 0, height: '36px', padding: '0 8px', borderRadius: '10px', fontSize: '0.78rem', gap: '5px', justifyContent: 'center', whiteSpace: 'nowrap' }}
-            >
-              <Download size={14} style={{ flexShrink: 0 }} />
-              <span>Export</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="golden-os-feedback-filter-btn"
-              style={{ width: '36px', height: '36px', padding: 0, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
-              title="Print Register"
-              aria-label="Print Register"
-            >
-              <Printer size={15} />
-            </button>
-          </div>
+      {/* Compact Single-Row Toolbar (matches Teacher Directory layout) */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%', minWidth: 0 }}>
+        <div style={{ position: 'relative', flex: '1 1 auto', minWidth: 0 }}>
+          <input
+            type="search"
+            className="form-input"
+            placeholder="Search roll or name..."
+            value={logSearch}
+            onChange={(e) => setLogSearch?.(e.target.value)}
+            style={{ height: '36px', paddingLeft: '30px', paddingRight: '8px', fontSize: '0.78rem', margin: 0, width: '100%', background: '#ffffff' }}
+          />
+          <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
         </div>
 
-        {/* Row 2: Department & Semester (always clean 50/50) */}
-        <div className="students-half-row">
-          <select
-            className="form-input"
-            aria-label="Filter register by department"
-            value={logDeptFilter}
-            onChange={(e) => {
-              setLogDeptFilter?.(e.target.value);
-              setSubjectFilter('');
-            }}
-            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
-          >
-            <option value="">All Departments</option>
-            {departments.map((d) => (
-              <option key={d} value={d}>{d}</option>
-            ))}
-          </select>
+        <button
+          type="button"
+          onClick={() => {
+            if (playCyberSound) playCyberSound('click');
+            setFiltersOpen((prev) => !prev);
+          }}
+          aria-expanded={filtersOpen}
+          aria-label="Toggle filters"
+          title="Filters"
+          className="golden-os-feedback-filter-btn"
+          style={{
+            position: 'relative',
+            height: '36px',
+            padding: '0 10px',
+            borderRadius: '10px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '5px',
+            fontSize: '0.76rem',
+            flexShrink: 0,
+            background: filtersOpen ? '#785927' : undefined,
+            color: filtersOpen ? '#ffffff' : undefined,
+            borderColor: filtersOpen ? '#785927' : undefined,
+          }}
+        >
+          {filtersOpen ? <X size={14} /> : <SlidersHorizontal size={14} />}
+          {activeFilterCount > 0 && !filtersOpen && (
+            <span
+              style={{
+                minWidth: '16px',
+                height: '16px',
+                padding: '0 4px',
+                borderRadius: '999px',
+                background: '#785927',
+                color: '#ffffff',
+                fontSize: '0.64rem',
+                fontWeight: 800,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
 
-          <select
-            className="form-input"
-            aria-label="Filter register by semester"
-            value={semesterFilter}
-            onChange={(e) => {
-              setSemesterFilter(e.target.value);
-              setSubjectFilter('');
-            }}
-            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
-          >
-            <option value="">All Semesters</option>
-            {SEMESTER_OPTIONS.map((sem) => (
-              <option key={sem} value={sem}>Sem {sem}</option>
-            ))}
-          </select>
-        </div>
+        <button
+          type="button"
+          onClick={exportRegisterCSV}
+          className="golden-os-primary-action"
+          style={{ width: 'auto', height: '36px', padding: '0 11px', borderRadius: '10px', fontSize: '0.76rem', gap: '4px', justifyContent: 'center', whiteSpace: 'nowrap', flexShrink: 0 }}
+          aria-label="Export CSV"
+        >
+          <Download size={14} style={{ flexShrink: 0 }} />
+          <span>Export</span>
+        </button>
 
-        {/* Row 3: Subject & Search (always clean 50/50) */}
-        <div className="students-half-row">
-          <select
-            className="form-input"
-            aria-label="Filter register by subject"
-            value={subjectFilter}
-            onChange={(e) => setSubjectFilter(e.target.value)}
-            style={{ height: '36px', fontSize: '0.78rem', margin: 0, width: '100%' }}
-          >
-            <option value="">All Subjects</option>
-            {filteredSubjects.map((sub) => (
-              <option key={sub.id} value={String(sub.id)}>
-                {sub.name}{sub.code ? ` (${sub.code})` : ''}
-              </option>
-            ))}
-          </select>
-
-          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
-            <input
-              type="search"
-              className="form-input"
-              placeholder="Search roll or name..."
-              value={logSearch}
-              onChange={(e) => setLogSearch?.(e.target.value)}
-              style={{ height: '36px', paddingLeft: '30px', fontSize: '0.78rem', margin: 0, width: '100%' }}
-            />
-            <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="golden-os-feedback-filter-btn"
+          style={{ width: '36px', height: '36px', padding: 0, borderRadius: '10px', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}
+          title="Print Register"
+          aria-label="Print Register"
+        >
+          <Printer size={14} />
+        </button>
       </div>
+
+      {/* Collapsible Compact Filter Drawer */}
+      {filtersOpen && (
+        <div className="golden-os-form-section" style={{ gap: '8px', padding: '10px' }}>
+          <div className="students-half-row">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', minWidth: 0, width: '100%' }}>
+              <button
+                type="button"
+                onClick={() => shiftMonth(-1)}
+                className="golden-os-feedback-filter-btn"
+                style={{ width: '28px', height: '34px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
+                aria-label="Previous month"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <input
+                type="month"
+                value={selectedMonth}
+                onChange={(e) => e.target.value && setSelectedMonth(e.target.value)}
+                className="form-input"
+                aria-label="Select month"
+                style={{ flex: 1, minWidth: 0, height: '34px', padding: '0 4px', fontSize: '0.74rem', fontWeight: 700, margin: 0 }}
+              />
+              <button
+                type="button"
+                onClick={() => shiftMonth(1)}
+                className="golden-os-feedback-filter-btn"
+                style={{ width: '28px', height: '34px', padding: 0, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '9px', flexShrink: 0 }}
+                aria-label="Next month"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+
+            <select
+              className="form-input"
+              aria-label="Filter register by department"
+              value={logDeptFilter}
+              onChange={(e) => {
+                setLogDeptFilter?.(e.target.value);
+                setSubjectFilter('');
+              }}
+              style={{ height: '34px', fontSize: '0.76rem', margin: 0, width: '100%' }}
+            >
+              <option value="">All Departments</option>
+              {departments.map((d) => (
+                <option key={d} value={d}>{d}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="students-half-row">
+            <select
+              className="form-input"
+              aria-label="Filter register by semester"
+              value={semesterFilter}
+              onChange={(e) => {
+                setSemesterFilter(e.target.value);
+                setSubjectFilter('');
+              }}
+              style={{ height: '34px', fontSize: '0.76rem', margin: 0, width: '100%' }}
+            >
+              <option value="">All Semesters</option>
+              {SEMESTER_OPTIONS.map((sem) => (
+                <option key={sem} value={sem}>Sem {sem}</option>
+              ))}
+            </select>
+
+            <select
+              className="form-input"
+              aria-label="Filter register by subject"
+              value={subjectFilter}
+              onChange={(e) => setSubjectFilter(e.target.value)}
+              style={{ height: '34px', fontSize: '0.76rem', margin: 0, width: '100%' }}
+            >
+              <option value="">All Subjects</option>
+              {filteredSubjects.map((sub) => (
+                <option key={sub.id} value={String(sub.id)}>
+                  {sub.name}{sub.code ? ` (${sub.code})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      )}
 
       {/* Selected Student Quick Summary Strip */}
       {selectedStudentSummary && (

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, Download, Printer, Table2, LayoutGrid } from 'lucide-react';
+import { Search, BookOpen, Trash2, Camera, Plus, ChevronRight, AlertCircle, CheckCircle2, ShieldCheck, UserPlus, Download, Printer, Table2, LayoutGrid, SlidersHorizontal, X } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useDesktopSplit } from '../../hooks/useDesktopSplit';
 import UserAvatar from '../common/UserAvatar';
@@ -96,6 +96,8 @@ export default function StudentsDirectoryView({
   const [openDetailSection, setOpenDetailSection] = useState(null); // 'identity' | 'contact' | null
   const [studentSemesterFilter, setStudentSemesterFilter] = useState('');
   const [studentViewMode, setStudentViewMode] = useState('register'); // 'register' | 'cards'
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilterCount = (userRole === 'admin' && studentDeptFilter ? 1 : 0) + (studentSemesterFilter ? 1 : 0);
 
   const normSem = (val) => {
     const m = String(val || '').match(/(\d+)/);
@@ -841,54 +843,63 @@ export default function StudentsDirectoryView({
   /* ===== MAIN GOLDEN GATE STUDENT DIRECTORY VIEW ===== */
   const listContent = (
     <div className="golden-os-page-bottom-safe" style={{ display: 'flex', flexDirection: 'column', gap: '12px', width: '100%', boxSizing: 'border-box' }}>
-      {/* Filters & Register Action (Half-Half 2-Row Grid) */}
+      {/* Compact Single-Row Toolbar (matches Teacher Directory layout) */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%' }}>
-        <div className="students-half-row">
-          <div style={{ position: 'relative', minWidth: 0, width: '100%' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', width: '100%', minWidth: 0 }}>
+          <div style={{ position: 'relative', flex: '1 1 auto', minWidth: 0 }}>
             <input
               type="text"
               className="form-input"
-              style={{ paddingLeft: '34px', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box' }}
+              style={{ height: '36px', paddingLeft: '30px', paddingRight: '8px', fontSize: '0.78rem', background: '#ffffff', width: '100%', minWidth: 0, boxSizing: 'border-box', margin: 0 }}
               placeholder="Search student..."
               value={studentSearch}
               onChange={e => setStudentSearch(e.target.value)}
             />
-            <Search size={14} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
+            <Search size={13} style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', color: '#8c7a5b', pointerEvents: 'none' }} />
           </div>
 
-          <select
-            className="form-input"
-            aria-label="Filter students by semester"
-            style={{ width: '100%', minWidth: 0, background: '#ffffff' }}
-            value={studentSemesterFilter}
-            onChange={e => setStudentSemesterFilter(e.target.value)}
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(prev => !prev)}
+            aria-expanded={filtersOpen}
+            aria-label="Toggle student filters"
+            title="Filters"
+            className="golden-os-feedback-filter-btn"
+            style={{
+              height: '36px',
+              padding: '0 10px',
+              borderRadius: '10px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '5px',
+              flexShrink: 0,
+              background: filtersOpen ? '#785927' : undefined,
+              color: filtersOpen ? '#ffffff' : undefined,
+              borderColor: filtersOpen ? '#785927' : undefined,
+            }}
           >
-            <option value="">All Semesters</option>
-            {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
-              <option key={sem} value={sem}>Sem {sem}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className={`students-half-row ${(userRole === 'admin' || userRole === 'teacher') && setShowAddModal ? '' : 'is-single'}`}>
-          {userRole === 'admin' ? (
-            <select
-              className="form-input"
-              style={{ width: '100%', minWidth: 0, background: '#ffffff' }}
-              value={studentDeptFilter}
-              onChange={e => setStudentDeptFilter(e.target.value)}
-            >
-              <option value="">All Departments</option>
-              {departments.map(dept => (
-                <option key={dept} value={dept}>{dept}</option>
-              ))}
-            </select>
-          ) : userRole === 'teacher' ? (
-            <span className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '7px 10px', fontSize: '0.76rem', width: '100%', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              <BookOpen size={14} style={{ flexShrink: 0 }} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentUser?.details?.subject_name || 'My Subject'}</span>
-            </span>
-          ) : null}
+            {filtersOpen ? <X size={14} /> : <SlidersHorizontal size={14} />}
+            {activeFilterCount > 0 && !filtersOpen && (
+              <span
+                style={{
+                  minWidth: '16px',
+                  height: '16px',
+                  padding: '0 4px',
+                  borderRadius: '999px',
+                  background: '#785927',
+                  color: '#ffffff',
+                  fontSize: '0.64rem',
+                  fontWeight: 800,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
 
           {(userRole === 'admin' || userRole === 'teacher') && setShowAddModal && (
             <button
@@ -897,23 +908,63 @@ export default function StudentsDirectoryView({
               disabled={serverWarmingUp}
               className="golden-os-primary-action"
               style={{
-                width: '100%',
-                minWidth: 0,
-                padding: '10px 10px',
-                borderRadius: '11px',
-                fontSize: '0.82rem',
-                gap: '5px',
+                width: 'auto',
+                height: '36px',
+                padding: '0 11px',
+                borderRadius: '10px',
+                fontSize: '0.78rem',
+                gap: '4px',
                 justifyContent: 'center',
                 whiteSpace: 'nowrap',
+                flexShrink: 0,
                 opacity: serverWarmingUp ? 0.6 : 1,
                 cursor: serverWarmingUp ? 'not-allowed' : 'pointer',
               }}
             >
-              <Plus size={15} style={{ flexShrink: 0 }} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{serverWarmingUp ? 'Connecting...' : 'Register Student'}</span>
+              <Plus size={14} style={{ flexShrink: 0 }} />
+              <span>{serverWarmingUp ? 'Connecting...' : 'Register'}</span>
             </button>
           )}
         </div>
+
+        {/* Collapsible Compact Filter Drawer */}
+        {filtersOpen && (
+          <div className="golden-os-form-section" style={{ padding: '10px', gap: '8px' }}>
+            <div className={`students-half-row ${userRole === 'admin' ? '' : 'is-single'}`}>
+              {userRole === 'admin' ? (
+                <select
+                  className="form-input"
+                  style={{ height: '34px', fontSize: '0.76rem', width: '100%', minWidth: 0, background: '#ffffff', margin: 0 }}
+                  value={studentDeptFilter}
+                  onChange={e => setStudentDeptFilter(e.target.value)}
+                >
+                  <option value="">All Departments</option>
+                  {departments.map(dept => (
+                    <option key={dept} value={dept}>{dept}</option>
+                  ))}
+                </select>
+              ) : userRole === 'teacher' ? (
+                <span className="golden-os-badge-muted" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', padding: '7px 10px', fontSize: '0.76rem', width: '100%', minWidth: 0, boxSizing: 'border-box', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  <BookOpen size={14} style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{currentUser?.details?.subject_name || 'My Subject'}</span>
+                </span>
+              ) : null}
+
+              <select
+                className="form-input"
+                aria-label="Filter students by semester"
+                style={{ height: '34px', fontSize: '0.76rem', width: '100%', minWidth: 0, background: '#ffffff', margin: 0 }}
+                value={studentSemesterFilter}
+                onChange={e => setStudentSemesterFilter(e.target.value)}
+              >
+                <option value="">All Semesters</option>
+                {['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'].map(sem => (
+                  <option key={sem} value={sem}>Sem {sem}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Student Master Register */}
