@@ -8,15 +8,170 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="manifest" href="/manifest.json" />
     <title>SMART ATTENDANCE SYSTEM</title>
+    <style>
+      .sa-boot-screen {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(circle at 50% 38%, #fffaf0 0%, #f5ecda 55%, #eadcc0 100%);
+        color: #4a3717;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding: 24px;
+        text-align: center;
+        overflow: hidden;
+        box-sizing: border-box;
+      }
+      .sa-boot-emblem-wrap {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sa-boot-ring {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid rgba(156, 116, 46, 0.28);
+        animation: sa-pulse-ring 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+      }
+      .sa-boot-ring-2 {
+        animation-delay: 0.7s;
+      }
+      .sa-boot-spinner {
+        position: absolute;
+        inset: 10px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(156, 116, 46, 0.14);
+        border-top-color: #8b6525;
+        border-right-color: #d4a145;
+        animation: sa-spin 1.15s linear infinite;
+      }
+      .sa-boot-logo {
+        position: relative;
+        z-index: 2;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #9c742e 0%, #785927 52%, #5e441b 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fffdf8;
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: 0.5px;
+        box-shadow: 0 10px 26px rgba(94, 68, 27, 0.28), inset 0 1px 1px rgba(255, 240, 200, 0.55);
+        animation: sa-float 2.6s ease-in-out infinite;
+      }
+      .sa-boot-title {
+        font-size: 17px;
+        font-weight: 800;
+        letter-spacing: 0.25px;
+        color: #36270e;
+        margin: 0;
+      }
+      .sa-boot-sub {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #78674b;
+        margin-top: -10px;
+        letter-spacing: 0.15px;
+      }
+      .sa-boot-bar {
+        width: 168px;
+        height: 5px;
+        border-radius: 999px;
+        background: rgba(120, 89, 39, 0.14);
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 1px 2px rgba(94, 68, 27, 0.08);
+      }
+      .sa-boot-bar-fill {
+        position: absolute;
+        top: 0;
+        left: 0;
+        height: 100%;
+        width: 44%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #785927 0%, #d4a145 55%, #785927 100%);
+        animation: sa-glide 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+      }
+      .sa-boot-dots::after {
+        content: '';
+        animation: sa-dots 1.5s steps(4, end) infinite;
+      }
+      @keyframes sa-spin {
+        to { transform: rotate(360deg); }
+      }
+      @keyframes sa-pulse-ring {
+        0% { transform: scale(0.76); opacity: 0.72; }
+        70% { transform: scale(1.18); opacity: 0; }
+        100% { transform: scale(1.18); opacity: 0; }
+      }
+      @keyframes sa-float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-4px); }
+      }
+      @keyframes sa-glide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+      @keyframes sa-dots {
+        0%, 20% { content: ''; }
+        40% { content: '.'; }
+        60% { content: '..'; }
+        80%, 100% { content: '...'; }
+      }
+    </style>
   </head>
   <body>
     <div id="root">
-      <div style="min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#f8f3e8;color:#4a3717;font-family:system-ui,-apple-system,sans-serif;padding:24px;text-align:center;">
-        <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#785927,#5e441b);display:flex;align-items:center;justify-content:center;color:#fffdf8;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(94,68,27,0.2);">SA</div>
-        <div style="font-size:15px;font-weight:700;letter-spacing:0.2px;">Smart Attendance System</div>
-        <div style="font-size:12px;color:#78674b;">Loading secure workspace…</div>
+      <div class="sa-boot-screen" role="status" aria-live="polite" aria-label="Loading Smart Attendance System">
+        <div class="sa-boot-emblem-wrap">
+          <div class="sa-boot-ring"></div>
+          <div class="sa-boot-ring sa-boot-ring-2"></div>
+          <div class="sa-boot-spinner"></div>
+          <div class="sa-boot-logo">SA</div>
+        </div>
+        <div class="sa-boot-title">Smart Attendance System</div>
+        <div class="sa-boot-sub">Loading secure workspace<span class="sa-boot-dots"></span></div>
+        <div class="sa-boot-bar"><div class="sa-boot-bar-fill"></div></div>
       </div>
     </div>
+    <script>
+      (function () {
+        var key = 'sa_boot_recover_once';
+        window.addEventListener('error', function (e) {
+          var t = e && e.target;
+          if (t && t.tagName === 'SCRIPT' && t.type === 'module') {
+            try {
+              if (!sessionStorage.getItem(key)) {
+                sessionStorage.setItem(key, '1');
+                if (window.caches && caches.keys) {
+                  caches.keys().then(function (names) {
+                    return Promise.all(names.map(function (n) { return caches.delete(n); }));
+                  }).finally(function () {
+                    window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
+                  });
+                } else {
+                  window.location.replace(window.location.pathname + '?v=' + Date.now() + window.location.hash);
+                }
+              }
+            } catch (_) {
+              window.location.reload();
+            }
+          }
+        }, true);
+        window.addEventListener('load', function () {
+          try { sessionStorage.removeItem(key); } catch (_) {}
+        });
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

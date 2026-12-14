@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-attendance-shell-v2';
+const CACHE_NAME = 'smart-attendance-shell-v3';
 const PRECACHE_URLS = [
   '/manifest.json',
   '/favicon.svg',
@@ -81,12 +81,18 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Hashed Vite assets & other static files: Network-first with offline cache fallback
+  // Never cache HTML fallback responses under JS/CSS/WASM URLs (prevents MIME type crash after deploys)
   event.respondWith(
     fetch(request)
       .then((networkResponse) => {
         if (networkResponse && networkResponse.status === 200) {
-          const clone = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          const contentType = (networkResponse.headers.get('content-type') || '').toLowerCase();
+          const isCodeAsset = /\.(js|mjs|css|wasm)(\?|$)/i.test(url.pathname);
+          const isWrongMime = isCodeAsset && contentType.includes('text/html');
+          if (!isWrongMime) {
+            const clone = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
         }
         return networkResponse;
       })

@@ -6,6 +6,26 @@ import { getActiveTenantSlug } from './utils/tenantConfig'
 import { clearApiClientCache } from './utils/apiClient';
 import { getApiBaseUrl } from './utils/platform';
 
+// Recover automatically (once) when a lazy-loaded chunk fails after a fresh deploy
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    event.preventDefault();
+    try {
+      const key = 'sa_chunk_reload_once';
+      if (!sessionStorage.getItem(key)) {
+        sessionStorage.setItem(key, '1');
+        window.location.reload();
+      }
+    } catch {
+      window.location.reload();
+    }
+  });
+  // Clear reload guard once the app boots cleanly
+  window.addEventListener('load', () => {
+    try { sessionStorage.removeItem('sa_chunk_reload_once'); } catch { /* ignore */ }
+  });
+}
+
 // Global Fetch Interceptor to inject X-Tenant-Slug header into all backend API calls
 const originalFetch = window.fetch;
 window.fetch = async function (url, options = {}) {
