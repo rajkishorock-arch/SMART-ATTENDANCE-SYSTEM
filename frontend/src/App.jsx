@@ -11163,28 +11163,6 @@ export default function App() {
           </div>
           
           <div className="header-actions">
-            {userRole === 'student' && (
-              <button 
-                onClick={() => { playCyberSound('click'); handleLogout(); }}
-                style={{ 
-                  padding: '8px 14px', 
-                  borderRadius: '8px', 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '6px', 
-                  fontSize: '0.8rem', 
-                  background: 'rgba(239, 68, 68, 0.1)', 
-                  border: '1px solid rgba(239, 68, 68, 0.2)', 
-                  color: '#ef4444',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  marginRight: '8px'
-                }}
-              >
-                <LogOut size={14} />
-                Sign Out
-              </button>
-            )}
             {activeTab === 'broadcast' && broadcastRoute?.mode !== 'detail' && broadcastRoute?.mode !== 'create' && broadcastRoute?.mode !== 'edit' && (
               <button
                 type="button"
