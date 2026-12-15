@@ -223,6 +223,23 @@ export const personalTrackerApi = {
     return { deleted: true };
   },
 
+  getCachedLogs(token, subjectId) {
+    const store = readLocalStore(token);
+    return store.logs.filter((l) => String(l.subject_id) === String(subjectId));
+  },
+
+  async fetchSubjectLogs(token, subjectId) {
+    if (!remoteTrackerUnavailable && !String(subjectId).startsWith('local_')) {
+      try {
+        const res = await apiGet(`/personal-tracker/logs?subject_id=${encodeURIComponent(subjectId)}&limit=500`, { token });
+        const data = await parseJsonResponse(res);
+        if (Array.isArray(data)) return data;
+      } catch { /* fallback to local */ }
+    }
+    const store = readLocalStore(token);
+    return store.logs.filter((l) => String(l.subject_id) === String(subjectId));
+  },
+
   async markAttendance(token, { subject_id, date, status }) {
     const cleanStatus = String(status || '').toUpperCase();
     if (!remoteTrackerUnavailable && !String(subject_id).startsWith('local_')) {

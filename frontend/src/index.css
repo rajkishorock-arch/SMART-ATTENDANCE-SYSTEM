@@ -13741,3 +13741,317 @@ html.dark-mode .pt-entry-pill.is-risk {
   background: rgba(239, 68, 68, 0.20) !important;
   color: #f87171 !important;
 }
+
+/* ===== Apple-Clean Personal Tracker List & Calendar (Light + Dark) ===== */
+.pt-apple-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pt-ellipsis {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pt-icon-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid #e6dfd2;
+  background: #ffffff;
+  color: #241f16;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.14s ease, background 0.15s ease;
+}
+.pt-icon-circle:active { transform: scale(0.92); }
+.pt-icon-circle.is-add {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+}
+.pt-icon-circle.is-add svg { color: #ffffff !important; stroke: #ffffff !important; }
+.pt-icon-circle.is-danger { color: #9ca3af; }
+.pt-icon-circle.is-danger:hover { color: #ef4444; border-color: #fecaca; }
+
+.pt-hero-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px !important;
+}
+.pt-hero-left {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+.pt-hero-right {
+  text-align: right;
+  flex-shrink: 0;
+}
+.pt-ring-track { color: #ebe5d9; }
+
+.pt-list-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.pt-section-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #8b806e;
+  padding-left: 4px;
+}
+.pt-grouped-card {
+  background: #ffffff !important;
+  border-radius: 18px;
+  border: 1px solid #ece5d8 !important;
+  box-shadow: 0 4px 16px rgba(36, 31, 22, 0.04);
+  overflow: hidden;
+}
+.pt-list-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s ease;
+}
+.pt-list-row:active { background: rgba(37, 99, 235, 0.05); }
+.pt-list-row.has-divider { border-bottom: 1px solid #f0ebe0; }
+.pt-list-row-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.pt-list-row-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.pt-row-pct {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+.pt-row-pct.is-neutral { color: #9ca3af; }
+.pt-row-pct.is-safe { color: #0f8a5f; }
+.pt-row-pct.is-risk { color: #dc2626; }
+.pt-chevron { color: #b5aa97; }
+
+/* Calendar View */
+.pt-stat-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.pt-mini-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+.pt-mini-pill.is-neutral { background: #f0ebe0; color: #5c5243; }
+.pt-mini-pill.is-safe { background: #e6f7f0; color: #0f8a5f; }
+.pt-mini-pill.is-risk { background: #fdecec; color: #dc2626; }
+.pt-mini-pill.is-amber { background: #fef3c7; color: #b45309; }
+
+.pt-cal-card {
+  padding: 14px 14px 16px !important;
+}
+.pt-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pt-cal-month {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #241f16;
+  letter-spacing: -0.01em;
+}
+.pt-cal-nav-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: none;
+  background: #f4efe4;
+  color: #3d3527;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.pt-cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-bottom: 6px;
+}
+.pt-cal-weekday {
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #9c917f;
+}
+.pt-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  row-gap: 6px;
+  justify-items: center;
+}
+.pt-cal-cell.is-empty { width: 36px; height: 36px; }
+.pt-cal-day {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background: transparent;
+  color: #241f16;
+  font-size: 0.84rem;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+}
+.pt-cal-day:active { transform: scale(0.9); }
+.pt-cal-day.is-future { opacity: 0.42; }
+.pt-cal-day.is-today:not(.status-P):not(.status-A):not(.status-C) {
+  background: #f2ece0;
+  font-weight: 800;
+}
+.pt-cal-day.status-P {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  font-weight: 750;
+}
+.pt-cal-day.status-A {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  font-weight: 750;
+}
+.pt-cal-day.status-C {
+  background: #f59e0b !important;
+  color: #ffffff !important;
+  font-weight: 750;
+}
+.pt-cal-day.is-selected {
+  border-color: #2563eb !important;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+}
+
+.pt-action-card {
+  padding: 14px 16px !important;
+}
+.pt-action-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.pt-action-date {
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: #241f16;
+}
+.pt-clear-btn {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.pt-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pt-action-btn {
+  height: 38px;
+  border-radius: 12px;
+  border: 1.2px solid #e2dacb;
+  background: #faf7f2;
+  color: #3d3527;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.pt-action-btn.is-active.is-P { background: #10b981 !important; border-color: #10b981 !important; color: #ffffff !important; }
+.pt-action-btn.is-active.is-A { background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }
+.pt-action-btn.is-active.is-C { background: #f59e0b !important; border-color: #f59e0b !important; color: #ffffff !important; }
+
+.pt-compare-lbl { font-size: 0.68rem; font-weight: 700; opacity: 0.72; text-transform: uppercase; }
+.pt-compare-val { font-size: 1.24rem; font-weight: 800; margin-top: 2px; }
+.pt-compare-sub { font-size: 0.72rem; opacity: 0.78; font-weight: 600; }
+
+/* Dark Mode for Apple-Clean List & Calendar (with !important to beat global rule) */
+html.dark-mode .pt-icon-circle {
+  background: #1e1e24 !important;
+  border-color: #2f2f38 !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .pt-icon-circle svg { color: #f4f4f5 !important; stroke: #f4f4f5 !important; }
+html.dark-mode .pt-icon-circle.is-danger:hover { border-color: rgba(239, 68, 68, 0.5) !important; }
+html.dark-mode .pt-icon-circle.is-danger:hover svg { color: #f87171 !important; stroke: #f87171 !important; }
+html.dark-mode .pt-ring-track { color: #2b2b34 !important; }
+html.dark-mode .pt-section-label { color: #71717a !important; }
+html.dark-mode .pt-grouped-card {
+  background: #1a1a20 !important;
+  border-color: #2c2c35 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34) !important;
+}
+html.dark-mode .pt-list-row.has-divider { border-bottom-color: #26262e !important; }
+html.dark-mode .pt-list-row:active { background: rgba(255, 255, 255, 0.04) !important; }
+html.dark-mode .pt-row-pct.is-safe { color: #34d399 !important; }
+html.dark-mode .pt-row-pct.is-risk { color: #f87171 !important; }
+html.dark-mode .pt-chevron { color: #52525b !important; }
+
+html.dark-mode .pt-mini-pill.is-neutral { background: #27272f !important; color: #e4e4e7 !important; }
+html.dark-mode .pt-mini-pill.is-safe { background: rgba(16, 185, 129, 0.16) !important; color: #34d399 !important; }
+html.dark-mode .pt-mini-pill.is-risk { background: rgba(239, 68, 68, 0.18) !important; color: #f87171 !important; }
+html.dark-mode .pt-mini-pill.is-amber { background: rgba(245, 158, 11, 0.18) !important; color: #fbbf24 !important; }
+
+html.dark-mode .pt-cal-month { color: #f4f4f5 !important; }
+html.dark-mode .pt-cal-nav-btn { background: #26262e !important; color: #e4e4e7 !important; }
+html.dark-mode .pt-cal-weekday { color: #71717a !important; }
+html.dark-mode .pt-cal-day { color: #e4e4e7 !important; }
+html.dark-mode .pt-cal-day.is-today:not(.status-P):not(.status-A):not(.status-C) {
+  background: #2b2b34 !important;
+  color: #ffffff !important;
+}
+html.dark-mode .pt-cal-day.is-selected {
+  border-color: #60a5fa !important;
+  box-shadow: 0 0 0 2px rgba(96, 165, 250, 0.25) !important;
+}
+html.dark-mode .pt-action-date { color: #f4f4f5 !important; }
+html.dark-mode .pt-action-btn {
+  background: #23232a !important;
+  border-color: #34343f !important;
+  color: #e4e4e7 !important;
+}
+html.dark-mode .pt-action-btn.is-active.is-P { background: #10b981 !important; border-color: #10b981 !important; color: #052e16 !important; }
+html.dark-mode .pt-action-btn.is-active.is-A { background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }
+html.dark-mode .pt-action-btn.is-active.is-C { background: #f59e0b !important; border-color: #f59e0b !important; color: #1f1300 !important; }
