@@ -13553,3 +13553,48 @@ html.dark-mode .pt-compare-box-official { background: #24242c; color: #f4f4f5; }
 html.dark-mode .pt-compare-box-personal { background: rgba(16, 185, 129, 0.14); color: #34d399; }
 html.dark-mode .pt-modal { background: #1c1c22; border-color: #30303a; }
 html.dark-mode .pt-input { background: #141418; border-color: #32323c; color: #f4f4f5; }
+
+/* ===== High-Contrast Professional Button Polish (Light + Dark) ===== */
+.pt-entry-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em !important;
+}
+.pt-entry-btn span,
+.pt-entry-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html.dark-mode .pt-entry-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35) !important;
+}
+html.dark-mode .pt-entry-btn span,
+html.dark-mode .pt-entry-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+.pt-primary-btn {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
+}
+.pt-primary-btn span,
+.pt-primary-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+html.dark-mode .pt-primary-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%) !important;
+  color: #ffffff !important;
+}
+.pt-mark-btn.is-P { color: #ffffff !important; }
+.pt-mark-btn.is-A { color: #ffffff !important; }
+.pt-mark-btn.is-C { color: #ffffff !important; }
+html.dark-mode .pt-mark-btn.is-P { background: #10b981 !important; border-color: #10b981 !important; color: #052e16 !important; }
+html.dark-mode .pt-mark-btn.is-A { background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }
+html.dark-mode .pt-mark-btn.is-C { background: #f59e0b !important; border-color: #f59e0b !important; color: #1f1300 !important; }

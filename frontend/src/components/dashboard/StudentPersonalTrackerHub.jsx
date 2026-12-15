@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
-  ArrowLeft,
   Lock,
   Plus,
   Trash2,
@@ -69,16 +68,23 @@ export default function StudentPersonalTrackerHub({
     window.setTimeout(() => setToastMsg(''), 2600);
   };
 
+  const onSummaryChangeRef = useRef(onSummaryChange);
+  useEffect(() => {
+    onSummaryChangeRef.current = onSummaryChange;
+  }, [onSummaryChange]);
+
   const loadSummary = useCallback(async (dateStr = selectedDate) => {
     setIsLoading(true);
     try {
       const data = await personalTrackerApi.fetchSummary(token, dateStr);
       setSummary(data);
-      onSummaryChange(data);
+      if (typeof onSummaryChangeRef.current === 'function') {
+        onSummaryChangeRef.current(data);
+      }
     } finally {
       setIsLoading(false);
     }
-  }, [token, selectedDate, onSummaryChange]);
+  }, [token, selectedDate]);
 
   useEffect(() => {
     loadSummary(selectedDate);
@@ -151,17 +157,10 @@ export default function StudentPersonalTrackerHub({
 
   return (
     <div className="pt-hub">
-      {/* Header Row */}
-      <div className="pt-hub-header">
-        <button
-          type="button"
-          className="pt-hub-back"
-          onClick={() => { playCyberSound('click'); onNavigateBack(); }}
-          aria-label="Back to My Attendance"
-        >
-          <ArrowLeft size={18} strokeWidth={2.1} />
-        </button>
+      {/* Header Row (no duplicate back arrow; app topbar handles Back navigation) */}
+      <div className="pt-hub-header" style={{ justifyContent: 'space-between' }}>
         <h2 className="pt-hub-title">My Personal Tracker</h2>
+        <span className="pt-self-badge">SELF TRACK</span>
       </div>
 
       {/* Private Mode Banner */}

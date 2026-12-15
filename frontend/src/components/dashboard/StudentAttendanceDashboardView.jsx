@@ -1264,7 +1264,7 @@ export default function StudentAttendanceDashboardView({
           officialAttended={presentClasses}
           officialTotal={totalClasses}
           onNavigateBack={() => navigateStudentRoute(null)}
-          onSummaryChange={(data) => setPersonalSummary(data)}
+          onSummaryChange={setPersonalSummary}
           playCyberSound={playCyberSound}
         />
       )}

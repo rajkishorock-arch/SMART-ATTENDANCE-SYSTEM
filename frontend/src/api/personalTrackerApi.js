@@ -93,12 +93,26 @@ export const buildSummaryFromLocal = (token, targetDate) => {
   };
 };
 
-let remoteTrackerUnavailable = false;
+const REMOTE_DOWN_KEY = 'sg_pt_remote_404_v1';
+let remoteTrackerUnavailable = (() => {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(REMOTE_DOWN_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+
+const markRemoteUnavailable = () => {
+  remoteTrackerUnavailable = true;
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(REMOTE_DOWN_KEY, '1');
+  } catch { /* ignore */ }
+};
 
 const isMissingEndpointError = (err) => {
-  const status = err?.status || err?.response?.status;
-  const msg = String(err?.message || '');
-  return status === 404 || msg.includes('404');
+  const status = err?.status || err?.response?.status || err?.statusCode;
+  const msg = String(err?.message || err?.detail || '').toLowerCase();
+  return status === 404 || msg.includes('404') || msg.includes('not found');
 };
 
 export const personalTrackerApi = {
@@ -114,7 +128,7 @@ export const personalTrackerApi = {
       const res = await apiGet(`/personal-tracker/summary?date=${encodeURIComponent(targetDate)}`, { token });
       return { ...res, source: 'cloud' };
     } catch (err) {
-      if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+      if (isMissingEndpointError(err)) markRemoteUnavailable();
       return buildSummaryFromLocal(token, targetDate);
     }
   },
@@ -128,7 +142,7 @@ export const personalTrackerApi = {
       } catch (err) {
         const status = err?.status || err?.response?.status;
         if (status === 409) throw err;
-        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+        if (isMissingEndpointError(err)) markRemoteUnavailable();
       }
     }
     const store = readLocalStore(token);
@@ -151,7 +165,7 @@ export const personalTrackerApi = {
       try {
         return await apiPost('/personal-tracker/subjects/import-branch', {}, { token });
       } catch (err) {
-        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+        if (isMissingEndpointError(err)) markRemoteUnavailable();
       }
     }
     const store = readLocalStore(token);
@@ -178,7 +192,7 @@ export const personalTrackerApi = {
       try {
         await apiDelete(`/personal-tracker/subjects/${encodeURIComponent(subjectId)}`, { token });
       } catch (err) {
-        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+        if (isMissingEndpointError(err)) markRemoteUnavailable();
       }
     }
     const store = readLocalStore(token);
@@ -198,7 +212,7 @@ export const personalTrackerApi = {
           { token },
         );
       } catch (err) {
-        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+        if (isMissingEndpointError(err)) markRemoteUnavailable();
       }
     }
 
