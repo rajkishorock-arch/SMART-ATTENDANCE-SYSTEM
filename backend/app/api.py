@@ -11,6 +11,7 @@ from . import custom_report_builder, benchmarking, fee_attendance_link, cctv_int
 from . import blockchain_ledger, mfa_admin, wellness_score, rewards_system, proxy_detection
 from . import age_estimation, task_queue, edge_mode, i18n_support, seating_chart, wearable_api
 from . import offline_face
+from . import personal_tracker
 
 api_router = APIRouter(dependencies=[Depends(check_campus_access)])
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication"])
@@ -101,6 +102,7 @@ api_router.include_router(i18n_support.router,           prefix="/i18n",        
 api_router.include_router(seating_chart.router,          prefix="/seating",       tags=["Seating Chart"])
 api_router.include_router(wearable_api.router,           prefix="/wearable",      tags=["Wearable Integration"])
 api_router.include_router(offline_face.router,           prefix="/offline-face",  tags=["Offline Face Recognition"])
+api_router.include_router(personal_tracker.router,       prefix="/personal-tracker", tags=["Personal Attendance Tracker"])
 
 
 

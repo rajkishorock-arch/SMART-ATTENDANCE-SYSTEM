@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Calendar, UserCircle, Bot } from 'lucide-react';
-import AppleIconBadge from './common/AppleIconBadge';
+import { Calendar, Settings, Sparkles, User } from 'lucide-react';
 
 /* 1. Apple HomeKit Concentric Orange-Yellow House */
 function AppleHomeDockIcon({ size = 44 }) {
@@ -127,39 +126,88 @@ export default function BottomNav({
 }) {
   if (userRole === 'student') {
     const studentItems = [
-      { key: 'student-attendance', label: 'Attendance', icon: Calendar, tone: 'blue' },
-      { key: 'settings', label: 'Settings', isCustomSettings: true },
-      { key: 'ai-assistant', label: 'Assistant', icon: Bot, tone: 'purple' },
-      { key: 'student-profile', label: 'Profile', icon: UserCircle, tone: 'pink' },
+      {
+        key: 'student-attendance',
+        label: 'Attendance',
+        icon: Calendar,
+        activeBg: '#e8effc',
+        activeColor: '#3b6fd8',
+        idleColor: '#57534e',
+      },
+      {
+        key: 'settings',
+        label: 'Settings',
+        icon: Settings,
+        activeBg: '#f0ebe1',
+        activeColor: '#241f16',
+        idleColor: '#57534e',
+      },
+      {
+        key: 'ai-assistant',
+        label: 'Assistant',
+        icon: Sparkles,
+        activeBg: '#f3e8ff',
+        activeColor: '#9333ea',
+        idleColor: '#9333ea',
+        isSparkle: true,
+      },
+      {
+        key: 'student-profile',
+        label: 'Profile',
+        icon: User,
+        activeBg: '#f0ebe1',
+        activeColor: '#241f16',
+        idleColor: '#57534e',
+      },
     ];
 
     return (
-      <nav className="bottom-nav apple-glass-tabbar" aria-label="Main navigation">
+      <nav className="bottom-nav student-minimal-dock" aria-label="Main navigation">
         {studentItems.map((item) => {
           const isActive = activeTab === item.key;
+          const Icon = item.icon;
+          const iconColor = isActive ? item.activeColor : item.idleColor;
           return (
             <button
               key={item.key}
               type="button"
-              className={`bottom-nav-item active-haptic ${isActive ? 'active' : ''}`}
+              className={`bottom-nav-item student-minimal-dock-item active-haptic ${isActive ? 'active' : ''}`}
               onClick={() => onNavigate(item.key)}
               aria-label={item.label}
               title={item.label}
-              style={{ position: 'relative', zIndex: 2 }}
+              style={{
+                position: 'relative',
+                zIndex: 2,
+                background: 'transparent',
+                border: 'none',
+                boxShadow: 'none',
+                padding: 0,
+              }}
             >
               <span
+                className="student-minimal-dock-pill"
                 style={{
                   display: 'inline-flex',
-                  transform: isActive ? 'translateY(-1px) scale(1.14)' : 'scale(1)',
-                  transition: 'transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1)',
-                  filter: isActive ? 'drop-shadow(0 6px 12px rgba(15,23,42,0.22))' : 'drop-shadow(0 2px 5px rgba(15,23,42,0.12))',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: '56px',
+                  height: '42px',
+                  borderRadius: '999px',
+                  background: isActive ? item.activeBg : 'transparent',
+                  color: iconColor,
+                  transition: 'all 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
               >
-                {item.isCustomSettings ? (
-                  <AppleSettingsDockIcon size={42} />
-                ) : (
-                  <AppleIconBadge icon={item.icon} tone={item.tone} size={42} iconSize={21} style={{ borderRadius: '13px' }} />
-                )}
+                <Icon
+                  size={22}
+                  strokeWidth={isActive ? 2.15 : 1.85}
+                  style={{
+                    color: iconColor,
+                    stroke: iconColor,
+                    fill: item.isSparkle ? (isActive ? 'rgba(147, 51, 234, 0.28)' : 'rgba(147, 51, 234, 0.16)') : 'none',
+                    transform: 'none',
+                  }}
+                />
               </span>
             </button>
           );

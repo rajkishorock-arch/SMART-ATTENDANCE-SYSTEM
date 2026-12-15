@@ -13034,3 +13034,44 @@ html.dark-mode .apple-3d-x-label {
 html.dark-mode .apple-3d-col-btn.is-active .apple-3d-x-label {
   color: #f4f4f5 !important;
 }
+
+/* ===== Student Minimal Dock (Exact Mockup Match) ===== */
+.bottom-nav.student-minimal-dock {
+  left: 14px !important;
+  right: 14px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  height: 58px !important;
+  padding: 6px 10px !important;
+  border-radius: 999px !important;
+  background: rgba(252, 250, 245, 0.96) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border: 1px solid #e9e3d8 !important;
+  box-shadow: 0 10px 28px rgba(36, 31, 22, 0.09), 0 1px 3px rgba(36, 31, 22, 0.04) !important;
+  gap: 2px !important;
+}
+
+html.dark-mode .bottom-nav.student-minimal-dock {
+  background: rgba(26, 26, 30, 0.95) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5) !important;
+}
+
+.bottom-nav.student-minimal-dock .bottom-nav-item.student-minimal-dock-item {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.bottom-nav.student-minimal-dock .bottom-nav-item.student-minimal-dock-item.active svg,
+.bottom-nav.student-minimal-dock .bottom-nav-item.student-minimal-dock-item:hover svg,
+.bottom-nav.student-minimal-dock .bottom-nav-item.student-minimal-dock-item:focus svg {
+  transform: none !important;
+  stroke: currentColor !important;
+}
+
+.bottom-nav.student-minimal-dock .student-minimal-dock-item:hover .student-minimal-dock-pill {
+  background: rgba(120, 89, 39, 0.06);
+}

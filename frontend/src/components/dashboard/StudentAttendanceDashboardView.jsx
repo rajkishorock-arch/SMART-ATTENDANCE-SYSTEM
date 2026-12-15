@@ -2,7 +2,7 @@ import React from 'react';
 import { 
   BookOpen, AlertCircle, MessageSquare, Calendar, CheckCircle2, TrendingUp, 
   X, MapPin, ArrowLeft, ChevronRight, Target, Award, ShieldCheck, FileText, Bell, Megaphone,
-  CreditCard, QrCode, Clock
+  CreditCard, QrCode, Clock, ClipboardCheck
 } from 'lucide-react';
 import WeeklyTimetableGrid from '../WeeklyTimetableGrid';
 import { useAuth } from '../../hooks/useAuth';
@@ -18,6 +18,8 @@ import StudentSubjectAttendanceHub from './StudentSubjectAttendanceHub';
 import StudentBlueprintHub from './StudentBlueprintHub';
 import StudentVirtualIdHub from './StudentVirtualIdHub';
 import StudentCampusGeofenceHub from './StudentCampusGeofenceHub';
+import StudentPersonalTrackerHub from './StudentPersonalTrackerHub';
+import { personalTrackerApi } from '../../api/personalTrackerApi';
 import { getInitials } from '../../utils/attendanceDateUtils';
 import { prefetchStudentQrPass } from '../../utils/qrPassPrefetch';
 import { disputeApi } from '../../api/disputeApi';
@@ -800,8 +802,32 @@ export default function StudentAttendanceDashboardView({
   const overallRate = totalClasses > 0 ? ((presentClasses / totalClasses) * 100).toFixed(1) : (scopedStudentLogs.length > 0 ? '100.0' : '0.0');
   const hasShortage = Number(overallRate) < 75.0 && totalClasses > 0;
 
+  const [personalSummary, setPersonalSummary] = React.useState(() => {
+    const d = new Date();
+    const todayIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return personalTrackerApi.getCachedSummary(token, todayIso);
+  });
+
+  React.useEffect(() => {
+    let active = true;
+    const d = new Date();
+    const todayIso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    personalTrackerApi.fetchSummary(token, todayIso).then((data) => {
+      if (active && data) setPersonalSummary(data);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [token]);
+
   // Navigation Hub items (ordered by daily student usage priority, clear non-truncated titles)
   const hubSections = [
+    {
+      id: 'personal-tracker',
+      title: 'Personal Attendance Tracker',
+      subtitle: 'Mark & track your own classes privately',
+      icon: ClipboardCheck,
+      iconColor: '#6b4f1d',
+      iconBg: '#f7efe0',
+    },
     {
       id: 'subjects',
       title: 'Subject-wise Attendance',
@@ -890,7 +916,7 @@ export default function StudentAttendanceDashboardView({
   return (
     <div className="student-dashboard" style={{ display: 'flex', flexDirection: 'column', gap: '14px', animation: 'fadeInUp 0.3s ease' }}>
       {/* Back Button and Section Title only when rendered standalone outside App header */}
-      {!isControlledRoute && activeSection !== null && (
+      {!isControlledRoute && activeSection !== null && activeSection !== 'personal-tracker' && (
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
           <button
             type="button"
@@ -945,6 +971,103 @@ export default function StudentAttendanceDashboardView({
                 lang={appLang}
               />
             </div>
+
+            {/* Personal Attendance Tracker Entry Card (Private / Self-Track) */}
+            {(() => {
+              const pOverall = personalSummary?.overall || { attended: 0, conducted: 0, percentage: 0 };
+              const hasPersonalData = pOverall.conducted > 0;
+              const pSafe = pOverall.percentage >= 75;
+              return (
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => {
+                    if (playCyberSound) playCyberSound('click');
+                    navigateStudentRoute({ section: 'personal-tracker' });
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      if (playCyberSound) playCyberSound('click');
+                      navigateStudentRoute({ section: 'personal-tracker' });
+                    }
+                  }}
+                  className="hover-elevate active-haptic"
+                  style={{
+                    borderRadius: '18px',
+                    border: '1.5px dashed #cbb58e',
+                    background: 'linear-gradient(155deg, #fffdf9 0%, #faf3e4 100%)',
+                    padding: '14px 15px',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '10px',
+                    boxShadow: '0 4px 14px rgba(89, 64, 25, 0.05)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#241f16', letterSpacing: '-0.01em' }}>
+                        My Personal Tracker
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: '#7a7060', fontWeight: 500, marginTop: '2px' }}>
+                        Mark &amp; track classes privately
+                      </div>
+                    </div>
+                    <span
+                      style={{
+                        padding: '3px 9px',
+                        borderRadius: '999px',
+                        background: '#f5e6c4',
+                        color: '#7a5418',
+                        fontSize: '0.64rem',
+                        fontWeight: 800,
+                        letterSpacing: '0.4px',
+                        whiteSpace: 'nowrap',
+                        flexShrink: 0,
+                      }}
+                    >
+                      SELF TRACK
+                    </span>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+                    <span
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: '999px',
+                        background: !hasPersonalData ? '#f2ece1' : pSafe ? '#e6f7f0' : '#fdecec',
+                        color: !hasPersonalData ? '#785927' : pSafe ? '#0f8a5f' : '#dc2626',
+                        fontSize: '0.74rem',
+                        fontWeight: 750,
+                      }}
+                    >
+                      {hasPersonalData
+                        ? `${pOverall.percentage.toFixed(1)}% (${pOverall.attended}/${pOverall.conducted})`
+                        : '0 classes tracked'}
+                    </span>
+
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '6px 12px',
+                        borderRadius: '999px',
+                        background: '#6b4f1d',
+                        color: '#ffffff',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      <span>Open Tracker</span>
+                      <ChevronRight size={14} />
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
 
             {/* Interactive Golden Gate Smart Campus ID Card */}
             <div
@@ -1180,7 +1303,21 @@ export default function StudentAttendanceDashboardView({
         </div>
       )}
 
-      {/* ===== 2. DEDICATED SECTION: SUBJECT-WISE ATTENDANCE ===== */}
+      {/* ===== 2. DEDICATED SECTION: PERSONAL ATTENDANCE TRACKER ===== */}
+      {activeSection === 'personal-tracker' && (
+        <StudentPersonalTrackerHub
+          token={token}
+          branchSubjects={safeSubjects}
+          officialRate={Number(overallRate)}
+          officialAttended={presentClasses}
+          officialTotal={totalClasses}
+          onNavigateBack={() => navigateStudentRoute(null)}
+          onSummaryChange={(data) => setPersonalSummary(data)}
+          playCyberSound={playCyberSound}
+        />
+      )}
+
+      {/* ===== 3. DEDICATED SECTION: SUBJECT-WISE ATTENDANCE ===== */}
       {activeSection === 'subjects' && (
         <StudentSubjectAttendanceHub
           statsList={statsList}
