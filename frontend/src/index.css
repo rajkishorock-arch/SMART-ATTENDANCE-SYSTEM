@@ -14055,3 +14055,203 @@ html.dark-mode .pt-action-btn {
 html.dark-mode .pt-action-btn.is-active.is-P { background: #10b981 !important; border-color: #10b981 !important; color: #052e16 !important; }
 html.dark-mode .pt-action-btn.is-active.is-A { background: #ef4444 !important; border-color: #ef4444 !important; color: #ffffff !important; }
 html.dark-mode .pt-action-btn.is-active.is-C { background: #f59e0b !important; border-color: #f59e0b !important; color: #1f1300 !important; }
+
+/* ===== Pro Interactive Tracker Widgets (Ring Label, Note Dot, Simulator, Target Pills) ===== */
+.pt-ring-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #241f16;
+  letter-spacing: -0.02em;
+}
+.pt-hero-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.pt-cal-day {
+  position: relative;
+}
+.pt-note-dot {
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: #2563eb;
+}
+.pt-cal-day.status-P .pt-note-dot,
+.pt-cal-day.status-A .pt-note-dot,
+.pt-cal-day.status-C .pt-note-dot {
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.pt-cal-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f2ece0;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: #7a7060;
+}
+.pt-cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pt-cal-legend .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+.pt-cal-legend .dot.is-P { background: #10b981; }
+.pt-cal-legend .dot.is-A { background: #ef4444; }
+.pt-cal-legend .dot.is-C { background: #f59e0b; }
+
+.pt-note-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 10px;
+}
+.pt-note-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #e4dccd;
+  background: #faf7f2;
+  color: #241f16;
+  font-size: 0.78rem;
+  box-sizing: border-box;
+}
+.pt-note-save {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.pt-note-save svg { color: #ffffff !important; stroke: #ffffff !important; }
+
+.pt-sim-card { padding: 14px 16px !important; }
+.pt-sim-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pt-sim-label {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: #4a4236;
+  flex: 1;
+}
+.pt-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  border: 1px solid #e2dacb;
+  background: #faf7f2;
+}
+.pt-stepper button {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: #ffffff;
+  color: #241f16;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+.pt-stepper span {
+  min-width: 16px;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #241f16;
+}
+.pt-sim-result {
+  min-width: 50px;
+  text-align: right;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.pt-sim-result.is-safe { color: #0f8a5f; }
+.pt-sim-result.is-risk { color: #dc2626; }
+
+.pt-target-pills {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.pt-target-pill {
+  height: 32px;
+  border-radius: 9px;
+  border: 1px solid #e0d8c8;
+  background: #faf7f2;
+  color: #4a4236;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pt-target-pill.is-active {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #ffffff !important;
+}
+
+/* Dark Mode for Pro Widgets */
+html.dark-mode .pt-ring-label { color: #f4f4f5 !important; }
+html.dark-mode .pt-cal-legend { border-top-color: #26262e !important; color: #a1a1aa !important; }
+html.dark-mode .pt-note-input {
+  background: #141418 !important;
+  border-color: #32323c !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .pt-sim-label { color: #d4d4d8 !important; }
+html.dark-mode .pt-stepper {
+  background: #23232a !important;
+  border-color: #34343f !important;
+}
+html.dark-mode .pt-stepper button {
+  background: #32323c !important;
+  color: #f4f4f5 !important;
+}
+html.dark-mode .pt-stepper span { color: #f4f4f5 !important; }
+html.dark-mode .pt-sim-result.is-safe { color: #34d399 !important; }
+html.dark-mode .pt-sim-result.is-risk { color: #f87171 !important; }
+html.dark-mode .pt-target-pill {
+  background: #23232a !important;
+  border-color: #34343f !important;
+  color: #d4d4d8 !important;
+}
+html.dark-mode .pt-target-pill.is-active {
+  background: #3b82f6 !important;
+  border-color: #3b82f6 !important;
+  color: #ffffff !important;
+}

@@ -10,10 +10,15 @@ import {
   X,
   CheckCircle2,
   AlertCircle,
+  Pencil,
+  Minus,
+  Flame,
+  Send,
 } from 'lucide-react';
 import { personalTrackerApi } from '../../api/personalTrackerApi';
 
 const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const TARGET_PRESETS = [65, 70, 75, 80, 85, 90];
 
 const getTodayIso = () => {
   const now = new Date();
@@ -53,45 +58,67 @@ const buildMonthGrid = (year, monthIdx) => {
   return cells;
 };
 
-function ProgressRing({ percent = 0, conducted = 0, size = 56, stroke = 5 }) {
+function computeStreak(logs = []) {
+  const sorted = [...logs]
+    .filter((l) => l.status === 'P' || l.status === 'A')
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+  let streak = 0;
+  for (const l of sorted) {
+    if (l.status === 'P') streak += 1;
+    else break;
+  }
+  return streak;
+}
+
+function ProgressRing({ percent = 0, conducted = 0, target = 75, size = 66, stroke = 6 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const clamped = conducted > 0 ? Math.min(100, Math.max(0, percent)) : 0;
   const offset = c - (clamped / 100) * c;
-  const color = conducted === 0 ? 'rgba(148,163,184,0.35)' : percent >= 75 ? '#10b981' : '#ef4444';
+  const color = conducted === 0 ? 'rgba(148,163,184,0.35)' : percent >= target ? '#10b981' : percent >= target - 5 ? '#f59e0b' : '#ef4444';
 
   return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="pt-ring">
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke="currentColor"
-        className="pt-ring-track"
-        strokeWidth={stroke}
-      />
-      <circle
-        cx={size / 2}
-        cy={size / 2}
-        r={r}
-        fill="none"
-        stroke={color}
-        strokeWidth={stroke}
-        strokeLinecap="round"
-        strokeDasharray={c}
-        strokeDashoffset={offset}
-        transform={`rotate(-90 ${size / 2} ${size / 2})`}
-        style={{ transition: 'stroke-dashoffset 0.35s ease' }}
-      />
-    </svg>
+    <div style={{ position: 'relative', width: size, height: size, flexShrink: 0 }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="pt-ring">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="currentColor"
+          className="pt-ring-track"
+          strokeWidth={stroke}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={color}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          strokeDasharray={c}
+          strokeDashoffset={offset}
+          transform={`rotate(-90 ${size / 2} ${size / 2})`}
+          style={{ transition: 'stroke-dashoffset 0.38s cubic-bezier(0.22, 1, 0.36, 1)' }}
+        />
+      </svg>
+      <div
+        className="pt-ring-label"
+        style={{
+          color: conducted === 0 ? undefined : color,
+        }}
+      >
+        {conducted > 0 ? `${percent.toFixed(0)}%` : '0%'}
+      </div>
+    </div>
   );
 }
 
 /**
- * Apple-clean Personal Attendance Tracker:
- * 1) Minimal grouped Subjects List
- * 2) Tap any subject → Dedicated Monthly Attendance Calendar for marking P / A / C
+ * Pro Interactive Apple-Clean Personal Attendance Tracker:
+ * - Subjects Home: Progress Ring, Streak, Target %, Smart Bunk/Need Bar per row, Export CSV
+ * - Subject Calendar: Monthly Grid + Note Dot + Edit/Target % + Selected Day Note + What-If Simulator
  */
 export default function StudentPersonalTrackerHub({
   token,
@@ -114,13 +141,22 @@ export default function StudentPersonalTrackerHub({
   const [calYear, setCalYear] = useState(now.getFullYear());
   const [calMonth, setCalMonth] = useState(now.getMonth());
   const [selectedDate, setSelectedDate] = useState(todayIso);
+  const [noteInput, setNoteInput] = useState('');
 
-  // UI toggles
-  const [showAddModal, setShowAddModal] = useState(false);
-  const [showCompare, setShowCompare] = useState(false);
+  // What-If simulator counters
+  const [simAttend, setSimAttend] = useState(2);
+  const [simMiss, setSimMiss] = useState(1);
+
+  // Add / Edit Subject modal
+  const [showModal, setShowModal] = useState(false);
+  const [editingSubject, setEditingSubject] = useState(null);
   const [newName, setNewName] = useState('');
   const [newCode, setNewCode] = useState('');
+  const [newTarget, setNewTarget] = useState(75);
   const [formError, setFormError] = useState('');
+
+  // Other UI toggles
+  const [showCompare, setShowCompare] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
   const onSummaryChangeRef = useRef(onSummaryChange);
@@ -175,12 +211,18 @@ export default function StudentPersonalTrackerHub({
   const logsByDate = useMemo(() => {
     const map = {};
     subjectLogs.forEach((l) => {
-      if (l?.date) map[l.date] = l.status;
+      if (l?.date) map[l.date] = l;
     });
     return map;
   }, [subjectLogs]);
 
+  useEffect(() => {
+    const existingNote = logsByDate[selectedDate]?.note || '';
+    setNoteInput(existingNote);
+  }, [selectedDate, logsByDate]);
+
   const monthCells = useMemo(() => buildMonthGrid(calYear, calMonth), [calYear, calMonth]);
+  const subjectStreak = useMemo(() => computeStreak(subjectLogs), [subjectLogs]);
 
   const handleShiftMonth = (delta) => {
     playCyberSound('click');
@@ -196,28 +238,58 @@ export default function StudentPersonalTrackerHub({
     const d = new Date();
     setCalYear(d.getFullYear());
     setCalMonth(d.getMonth());
+    setSimAttend(2);
+    setSimMiss(1);
   };
 
-  const handleMarkSelectedDate = async (status) => {
+  const openAddModal = () => {
+    setEditingSubject(null);
+    setNewName('');
+    setNewCode('');
+    setNewTarget(75);
+    setFormError('');
+    setShowModal(true);
+  };
+
+  const openEditModal = (subj) => {
+    setEditingSubject(subj);
+    setNewName(subj.name || '');
+    setNewCode(subj.code || '');
+    setNewTarget(Number(subj.target_pct) || 75);
+    setFormError('');
+    setShowModal(true);
+  };
+
+  const handleMarkSelectedDate = async (status, customNote = undefined) => {
     if (!activeSubject) return;
     playCyberSound('click');
+    const finalNote = customNote !== undefined ? customNote : noteInput.trim() || null;
     const res = await personalTrackerApi.markAttendance(token, {
       subject_id: activeSubject.id,
       date: selectedDate,
       status,
+      note: status === 'CLEAR' ? null : finalNote,
     });
-    // Instant optimistic update for smooth Apple-like response
     setSubjectLogs((prev) => {
       const rest = prev.filter((l) => l.date !== selectedDate);
       if (res?.status) {
-        return [...rest, { subject_id: activeSubject.id, date: selectedDate, status: res.status }];
+        return [...rest, { subject_id: activeSubject.id, date: selectedDate, status: res.status, note: res.note || null }];
       }
       return rest;
     });
+    if (status === 'CLEAR') setNoteInput('');
     await loadSummary();
   };
 
-  const handleAddSubject = async (e) => {
+  const handleSaveNote = async (e) => {
+    e.preventDefault();
+    if (!activeSubject) return;
+    const currentStatus = logsByDate[selectedDate]?.status || 'P';
+    await handleMarkSelectedDate(currentStatus, noteInput.trim() || null);
+    showToast('Note saved');
+  };
+
+  const handleSubmitSubject = async (e) => {
     e.preventDefault();
     setFormError('');
     if (!newName.trim()) {
@@ -225,20 +297,27 @@ export default function StudentPersonalTrackerHub({
       return;
     }
     try {
-      const created = await personalTrackerApi.addSubject(token, {
-        name: newName.trim(),
-        code: newCode.trim() || null,
-        target_pct: 75,
-      });
-      setNewName('');
-      setNewCode('');
-      setShowAddModal(false);
-      await loadSummary();
-      if (created?.id) {
-        handleOpenSubject(created);
+      if (editingSubject) {
+        await personalTrackerApi.updateSubject(token, editingSubject.id, {
+          name: newName.trim(),
+          code: newCode.trim() || null,
+          target_pct: Number(newTarget) || 75,
+        });
+        setShowModal(false);
+        showToast('Subject updated');
+        await loadSummary();
+      } else {
+        const created = await personalTrackerApi.addSubject(token, {
+          name: newName.trim(),
+          code: newCode.trim() || null,
+          target_pct: Number(newTarget) || 75,
+        });
+        setShowModal(false);
+        await loadSummary();
+        if (created?.id) handleOpenSubject(created);
       }
     } catch (err) {
-      setFormError(err?.message || 'Could not add subject.');
+      setFormError(err?.message || 'Could not save subject.');
     }
   };
 
@@ -264,6 +343,12 @@ export default function StudentPersonalTrackerHub({
     await loadSummary();
   };
 
+  const handleExportCsv = () => {
+    playCyberSound('click');
+    personalTrackerApi.exportCsv(token);
+    showToast('Exported CSV');
+  };
+
   const overall = summary?.overall || {
     attended: 0,
     conducted: 0,
@@ -273,19 +358,29 @@ export default function StudentPersonalTrackerHub({
     classes_needed: 0,
   };
   const isSafe = overall.conducted === 0 || overall.percentage >= 75;
-  const selectedStatus = logsByDate[selectedDate] || null;
+  const selectedLog = logsByDate[selectedDate] || null;
+  const selectedStatus = selectedLog?.status || null;
 
-  // ── VIEW 2: DEDICATED SUBJECT CALENDAR ─────────────────────────────────────
+  // ── VIEW 2: DEDICATED INTERACTIVE SUBJECT CALENDAR ─────────────────────────
   if (activeSubject) {
+    const sTarget = Number(activeSubject.target_pct) || 75;
     const sPct = activeSubject.conducted > 0 ? activeSubject.percentage : 0;
-    const sSafe = activeSubject.conducted === 0 || activeSubject.percentage >= (activeSubject.target_pct || 75);
+    const sSafe = activeSubject.conducted === 0 || activeSubject.percentage >= sTarget;
     const title = activeSubject.code && !activeSubject.name.includes(activeSubject.code)
       ? `${activeSubject.name} (${activeSubject.code})`
       : activeSubject.name;
 
+    // Live What-If projections
+    const projAttendPct = (activeSubject.conducted + simAttend) > 0
+      ? (((activeSubject.attended + simAttend) / (activeSubject.conducted + simAttend)) * 100)
+      : 0;
+    const projMissPct = (activeSubject.conducted + simMiss) > 0
+      ? ((activeSubject.attended / (activeSubject.conducted + simMiss)) * 100)
+      : 0;
+
     return (
       <div className="pt-hub">
-        {/* Clean Subject Calendar Header */}
+        {/* Header with Back, Title, Edit & Delete */}
         <div className="pt-apple-topbar">
           <button
             type="button"
@@ -296,18 +391,36 @@ export default function StudentPersonalTrackerHub({
             <ArrowLeft size={17} strokeWidth={2.2} />
           </button>
           <h2 className="pt-hub-title pt-ellipsis">{title}</h2>
-          <button
-            type="button"
-            className="pt-icon-circle is-danger"
-            onClick={handleDeleteActiveSubject}
-            aria-label={`Delete ${activeSubject.name}`}
-            title="Delete subject"
-          >
-            <Trash2 size={15} strokeWidth={2} />
-          </button>
+          <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+            <button
+              type="button"
+              className="pt-icon-circle"
+              onClick={() => openEditModal(activeSubject)}
+              aria-label="Edit subject"
+              title="Edit subject & target %"
+            >
+              <Pencil size={14} strokeWidth={2.1} />
+            </button>
+            <button
+              type="button"
+              className="pt-icon-circle is-danger"
+              onClick={handleDeleteActiveSubject}
+              aria-label={`Delete ${activeSubject.name}`}
+              title="Delete subject"
+            >
+              <Trash2 size={14} strokeWidth={2} />
+            </button>
+          </div>
         </div>
 
-        {/* Compact Single-Row Subject Stat Pills */}
+        {toastMsg && (
+          <div className="pt-toast">
+            <CheckCircle2 size={14} />
+            <span>{toastMsg}</span>
+          </div>
+        )}
+
+        {/* Compact Stat Pills Strip */}
         <div className="pt-stat-strip">
           <span className={`pt-mini-pill ${activeSubject.conducted === 0 ? 'is-neutral' : sSafe ? 'is-safe' : 'is-risk'}`}>
             {activeSubject.conducted > 0 ? `${sPct.toFixed(1)}%` : '0%'}
@@ -315,6 +428,12 @@ export default function StudentPersonalTrackerHub({
           <span className="pt-mini-pill is-safe">{activeSubject.attended} P</span>
           <span className="pt-mini-pill is-risk">{activeSubject.absent} A</span>
           <span className="pt-mini-pill is-amber">{activeSubject.cancelled} C</span>
+          <span className="pt-mini-pill is-neutral">Target {sTarget}%</span>
+          {subjectStreak > 0 && (
+            <span className="pt-mini-pill is-amber" style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+              <Flame size={11} /> {subjectStreak}
+            </span>
+          )}
         </div>
 
         {/* Apple-Style Monthly Calendar Card */}
@@ -348,7 +467,9 @@ export default function StudentPersonalTrackerHub({
           <div className="pt-cal-grid">
             {monthCells.map((cell, idx) => {
               if (!cell) return <span key={`empty-${idx}`} className="pt-cal-cell is-empty" />;
-              const st = logsByDate[cell.iso];
+              const entry = logsByDate[cell.iso];
+              const st = entry?.status;
+              const hasNote = Boolean(entry?.note);
               const isSelected = cell.iso === selectedDate;
               const isToday = cell.iso === todayIso;
               const isFuture = cell.iso > todayIso;
@@ -369,14 +490,22 @@ export default function StudentPersonalTrackerHub({
                   ].filter(Boolean).join(' ')}
                   aria-label={`${cell.iso}${st ? ` marked ${st}` : ''}`}
                 >
-                  {cell.day}
+                  <span>{cell.day}</span>
+                  {hasNote && <span className="pt-note-dot" />}
                 </button>
               );
             })}
           </div>
+
+          {/* Subtle Legend */}
+          <div className="pt-cal-legend">
+            <span><i className="dot is-P" />Present</span>
+            <span><i className="dot is-A" />Absent</span>
+            <span><i className="dot is-C" />Cancelled</span>
+          </div>
         </div>
 
-        {/* Sleek Selected Date Mark Card */}
+        {/* Selected Date Mark + Note Card */}
         <div className="pt-card pt-action-card">
           <div className="pt-action-top">
             <span className="pt-action-date">{formatFullDate(selectedDate)}</span>
@@ -410,26 +539,146 @@ export default function StudentPersonalTrackerHub({
               );
             })}
           </div>
+
+          {/* Optional Note Input */}
+          <form onSubmit={handleSaveNote} className="pt-note-row">
+            <input
+              type="text"
+              className="pt-note-input"
+              value={noteInput}
+              onChange={(e) => setNoteInput(e.target.value)}
+              placeholder="Add note (e.g., extra class, medical)..."
+              maxLength={120}
+            />
+            <button type="submit" className="pt-note-save" aria-label="Save note" title="Save note">
+              <Send size={13} />
+            </button>
+          </form>
         </div>
+
+        {/* Interactive What-If Simulator */}
+        <div className="pt-card pt-sim-card">
+          <div className="pt-section-label" style={{ paddingLeft: 0, marginBottom: '8px' }}>
+            WHAT-IF SIMULATOR
+          </div>
+
+          <div className="pt-sim-row">
+            <span className="pt-sim-label">Attend next</span>
+            <div className="pt-stepper">
+              <button type="button" onClick={() => setSimAttend((n) => Math.max(0, n - 1))} aria-label="Decrease attend">
+                <Minus size={12} />
+              </button>
+              <span>{simAttend}</span>
+              <button type="button" onClick={() => setSimAttend((n) => Math.min(30, n + 1))} aria-label="Increase attend">
+                <Plus size={12} />
+              </button>
+            </div>
+            <span className={`pt-sim-result ${projAttendPct >= sTarget ? 'is-safe' : 'is-risk'}`}>
+              {projAttendPct.toFixed(1)}%
+            </span>
+          </div>
+
+          <div className="pt-sim-row" style={{ marginTop: '8px' }}>
+            <span className="pt-sim-label">Miss next</span>
+            <div className="pt-stepper">
+              <button type="button" onClick={() => setSimMiss((n) => Math.max(0, n - 1))} aria-label="Decrease miss">
+                <Minus size={12} />
+              </button>
+              <span>{simMiss}</span>
+              <button type="button" onClick={() => setSimMiss((n) => Math.min(30, n + 1))} aria-label="Increase miss">
+                <Plus size={12} />
+              </button>
+            </div>
+            <span className={`pt-sim-result ${projMissPct >= sTarget ? 'is-safe' : 'is-risk'}`}>
+              {projMissPct.toFixed(1)}%
+            </span>
+          </div>
+        </div>
+
+        {/* Reuse Add/Edit Subject Modal */}
+        {showModal && (
+          <div className="pt-modal-backdrop" onClick={() => setShowModal(false)}>
+            <div className="pt-modal" onClick={(e) => e.stopPropagation()}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                <h3 className="pt-hub-title" style={{ fontSize: '1rem' }}>Edit Subject</h3>
+                <button
+                  type="button"
+                  onClick={() => setShowModal(false)}
+                  aria-label="Close modal"
+                  style={{ border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', padding: '2px' }}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+              <form onSubmit={handleSubmitSubject} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                <div>
+                  <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>Subject Name</label>
+                  <input type="text" className="pt-input" value={newName} onChange={(e) => setNewName(e.target.value)} />
+                </div>
+                <div>
+                  <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>Code (Optional)</label>
+                  <input type="text" className="pt-input" value={newCode} onChange={(e) => setNewCode(e.target.value)} />
+                </div>
+                <div>
+                  <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '6px' }}>Target % ({newTarget}%)</label>
+                  <div className="pt-target-pills">
+                    {TARGET_PRESETS.map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => setNewTarget(pct)}
+                        className={`pt-target-pill ${Number(newTarget) === pct ? 'is-active' : ''}`}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                {formError && (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444', fontSize: '0.75rem', fontWeight: 600 }}>
+                    <AlertCircle size={13} />
+                    <span>{formError}</span>
+                  </div>
+                )}
+                <button type="submit" className="pt-primary-btn" style={{ marginTop: '4px', width: '100%' }}>
+                  Save Changes
+                </button>
+              </form>
+            </div>
+          </div>
+        )}
       </div>
     );
   }
 
-  // ── VIEW 1: APPLE-CLEAN SUBJECTS LIST ──────────────────────────────────────
+  // ── VIEW 1: INTERACTIVE APPLE-CLEAN SUBJECTS HOME ──────────────────────────
   return (
     <div className="pt-hub">
-      {/* Minimal Header */}
+      {/* Minimal Header with Export & Add */}
       <div className="pt-apple-topbar">
         <h2 className="pt-hub-title">Personal Tracker</h2>
-        <button
-          type="button"
-          className="pt-icon-circle is-add"
-          onClick={() => { setFormError(''); setShowAddModal(true); }}
-          aria-label="Add subject"
-          title="Add subject"
-        >
-          <Plus size={19} strokeWidth={2.4} />
-        </button>
+        <div style={{ display: 'flex', gap: '7px', flexShrink: 0 }}>
+          {overall.conducted > 0 && (
+            <button
+              type="button"
+              className="pt-icon-circle"
+              onClick={handleExportCsv}
+              aria-label="Export CSV"
+              title="Export CSV"
+            >
+              <Download size={15} strokeWidth={2.1} />
+            </button>
+          )}
+          <button
+            type="button"
+            className="pt-icon-circle is-add"
+            onClick={openAddModal}
+            aria-label="Add subject"
+            title="Add subject"
+          >
+            <Plus size={19} strokeWidth={2.4} />
+          </button>
+        </div>
       </div>
 
       {toastMsg && (
@@ -439,27 +688,25 @@ export default function StudentPersonalTrackerHub({
         </div>
       )}
 
-      {/* Clean Hero Summary Card with Progress Ring */}
+      {/* Hero Card with Center-% Progress Ring & Smart Chips */}
       <div className="pt-card pt-hero-card">
         <div className="pt-hero-left">
-          <ProgressRing percent={overall.percentage} conducted={overall.conducted} size={58} stroke={5.5} />
-          <div>
-            <div className={`pt-overall-pct ${overall.conducted === 0 ? '' : isSafe ? 'is-safe' : 'is-risk'}`}>
-              {overall.conducted > 0 ? `${overall.percentage.toFixed(1)}%` : '0.0%'}
+          <ProgressRing percent={overall.percentage} conducted={overall.conducted} target={75} size={66} stroke={6} />
+          <div style={{ minWidth: 0 }}>
+            <div className="pt-stat-num" style={{ fontSize: '1.15rem' }}>
+              {overall.attended} / {overall.conducted} <span className="pt-stat-lbl" style={{ fontWeight: 600 }}>Attended</span>
             </div>
-            <div className="pt-stat-lbl">
-              {overall.conducted === 0
-                ? 'Private self-track'
-                : isSafe
-                  ? `Safe • Can miss ${overall.bunk_allowance}`
-                  : `Need ${overall.classes_needed} more`}
+            <div className="pt-hero-chips">
+              <span className={`pt-mini-pill ${overall.conducted === 0 ? 'is-neutral' : isSafe ? 'is-safe' : 'is-risk'}`}>
+                {overall.conducted === 0
+                  ? 'Tap + to start'
+                  : isSafe
+                    ? `Safe: miss ${overall.bunk_allowance}`
+                    : `Need next ${overall.classes_needed}`}
+              </span>
+              <span className="pt-mini-pill is-neutral">Target 75%</span>
             </div>
           </div>
-        </div>
-
-        <div className="pt-hero-right">
-          <div className="pt-stat-num">{overall.attended} / {overall.conducted}</div>
-          <div className="pt-stat-lbl">Attended</div>
         </div>
       </div>
 
@@ -472,7 +719,7 @@ export default function StudentPersonalTrackerHub({
         <div className="pt-empty-box">
           <div className="pt-empty-title">No subjects yet</div>
           <p className="pt-empty-sub">
-            Add a subject, then tap it anytime to mark attendance on its calendar.
+            Add a subject, then tap it anytime to open its interactive calendar &amp; simulator.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {branchSubjects.length > 0 && (
@@ -481,11 +728,7 @@ export default function StudentPersonalTrackerHub({
                 <span>Import Branch</span>
               </button>
             )}
-            <button
-              type="button"
-              className="pt-secondary-btn"
-              onClick={() => { setFormError(''); setShowAddModal(true); }}
-            >
+            <button type="button" className="pt-secondary-btn" onClick={openAddModal}>
               <Plus size={14} />
               <span>Add Subject</span>
             </button>
@@ -493,14 +736,22 @@ export default function StudentPersonalTrackerHub({
         </div>
       ) : (
         <div className="pt-list-section">
-          <div className="pt-section-label">SUBJECTS</div>
+          <div className="pt-section-label">SUBJECTS ({subjects.length})</div>
           <div className="pt-grouped-card">
             {subjects.map((subj, idx) => {
+              const sTarget = Number(subj.target_pct) || 75;
               const pct = subj.conducted > 0 ? subj.percentage : 0;
-              const subjSafe = subj.conducted === 0 || subj.percentage >= (subj.target_pct || 75);
+              const subjSafe = subj.conducted === 0 || subj.percentage >= sTarget;
+              const barColor = subj.conducted === 0 ? 'rgba(148,163,184,0.32)' : subjSafe ? '#10b981' : '#ef4444';
               const displayTitle = subj.code && !subj.name.includes(subj.code)
                 ? `${subj.name} (${subj.code})`
                 : subj.name;
+              const insight = subj.conducted === 0
+                ? 'Tap to open calendar'
+                : subjSafe
+                  ? `Safe: miss ${subj.bunk_allowance}`
+                  : `Need next ${subj.classes_needed}`;
+
               return (
                 <button
                   key={subj.id}
@@ -511,8 +762,22 @@ export default function StudentPersonalTrackerHub({
                   <div className="pt-list-row-left">
                     <span className="pt-subject-name">{displayTitle}</span>
                     <span className="pt-subject-meta">
-                      {subj.attended} / {subj.conducted} classes
+                      {subj.attended}/{subj.conducted} •{' '}
+                      <span style={{ color: subj.conducted === 0 ? undefined : subjSafe ? '#0f8a5f' : '#dc2626', fontWeight: 700 }}>
+                        {insight}
+                      </span>
                     </span>
+                    <div className="pt-track" style={{ marginTop: '6px' }}>
+                      <div
+                        style={{
+                          height: '100%',
+                          width: `${Math.min(100, Math.max(0, pct))}%`,
+                          borderRadius: '999px',
+                          background: barColor,
+                          transition: 'width 0.3s ease',
+                        }}
+                      />
+                    </div>
                   </div>
                   <div className="pt-list-row-right">
                     <span className={`pt-row-pct ${subj.conducted === 0 ? 'is-neutral' : subjSafe ? 'is-safe' : 'is-risk'}`}>
@@ -554,15 +819,17 @@ export default function StudentPersonalTrackerHub({
         </div>
       )}
 
-      {/* Add Subject Modal */}
-      {showAddModal && (
-        <div className="pt-modal-backdrop" onClick={() => setShowAddModal(false)}>
+      {/* Add Subject Modal with Target % Pills */}
+      {showModal && (
+        <div className="pt-modal-backdrop" onClick={() => setShowModal(false)}>
           <div className="pt-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <h3 className="pt-hub-title" style={{ fontSize: '1rem' }}>New Subject</h3>
+              <h3 className="pt-hub-title" style={{ fontSize: '1rem' }}>
+                {editingSubject ? 'Edit Subject' : 'New Subject'}
+              </h3>
               <button
                 type="button"
-                onClick={() => setShowAddModal(false)}
+                onClick={() => setShowModal(false)}
                 aria-label="Close modal"
                 style={{ border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', padding: '2px' }}
               >
@@ -570,11 +837,9 @@ export default function StudentPersonalTrackerHub({
               </button>
             </div>
 
-            <form onSubmit={handleAddSubject} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <form onSubmit={handleSubmitSubject} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
-                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>
-                  Subject Name
-                </label>
+                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>Subject Name</label>
                 <input
                   type="text"
                   className="pt-input"
@@ -585,9 +850,7 @@ export default function StudentPersonalTrackerHub({
               </div>
 
               <div>
-                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>
-                  Code (Optional)
-                </label>
+                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>Code (Optional)</label>
                 <input
                   type="text"
                   className="pt-input"
@@ -595,6 +858,22 @@ export default function StudentPersonalTrackerHub({
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="e.g., 103"
                 />
+              </div>
+
+              <div>
+                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '6px' }}>Target % ({newTarget}%)</label>
+                <div className="pt-target-pills">
+                  {TARGET_PRESETS.map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setNewTarget(pct)}
+                      className={`pt-target-pill ${Number(newTarget) === pct ? 'is-active' : ''}`}
+                    >
+                      {pct}%
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {formError && (
@@ -605,21 +884,21 @@ export default function StudentPersonalTrackerHub({
               )}
 
               <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
-                {branchSubjects.length > 0 && (
+                {!editingSubject && branchSubjects.length > 0 && (
                   <button
                     type="button"
                     className="pt-secondary-btn"
                     style={{ flex: 1 }}
                     onClick={async () => {
                       await handleImportBranch();
-                      setShowAddModal(false);
+                      setShowModal(false);
                     }}
                   >
                     Import Branch
                   </button>
                 )}
                 <button type="submit" className="pt-primary-btn" style={{ flex: 1 }}>
-                  Add Subject
+                  {editingSubject ? 'Save' : 'Add Subject'}
                 </button>
               </div>
             </form>

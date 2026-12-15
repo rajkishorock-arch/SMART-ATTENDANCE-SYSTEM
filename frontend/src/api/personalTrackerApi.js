@@ -209,6 +209,24 @@ export const personalTrackerApi = {
     return { added, total_matched: fallbackSubjects.length, source: 'local' };
   },
 
+  async updateSubject(token, subjectId, { name, code = null, target_pct = 75 }) {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) throw new Error('Subject name is required');
+    const store = readLocalStore(token);
+    const idx = store.subjects.findIndex((s) => String(s.id) === String(subjectId));
+    if (idx >= 0) {
+      store.subjects[idx] = {
+        ...store.subjects[idx],
+        name: cleanName,
+        code: code ? String(code).trim() : null,
+        target_pct: Number(target_pct) || 75,
+      };
+      writeLocalStore(token, store);
+      return store.subjects[idx];
+    }
+    return null;
+  },
+
   async deleteSubject(token, subjectId) {
     if (!remoteTrackerUnavailable && !String(subjectId).startsWith('local_')) {
       try {
@@ -240,13 +258,13 @@ export const personalTrackerApi = {
     return store.logs.filter((l) => String(l.subject_id) === String(subjectId));
   },
 
-  async markAttendance(token, { subject_id, date, status }) {
+  async markAttendance(token, { subject_id, date, status, note = null }) {
     const cleanStatus = String(status || '').toUpperCase();
     if (!remoteTrackerUnavailable && !String(subject_id).startsWith('local_')) {
       try {
         const res = await apiPost(
           '/personal-tracker/mark',
-          { subject_id, date, status: cleanStatus },
+          { subject_id, date, status: cleanStatus, note },
           { token },
         );
         const data = await parseJsonResponse(res);
@@ -258,18 +276,47 @@ export const personalTrackerApi = {
     const idx = store.logs.findIndex(
       (l) => String(l.subject_id) === String(subject_id) && l.date === date,
     );
-    if (cleanStatus === 'CLEAR' || (idx >= 0 && store.logs[idx].status === cleanStatus)) {
+    if (cleanStatus === 'CLEAR') {
       if (idx >= 0) store.logs.splice(idx, 1);
       writeLocalStore(token, store);
-      return { subject_id, date, status: null };
+      return { subject_id, date, status: null, note: null };
     }
     if (idx >= 0) {
-      store.logs[idx] = { ...store.logs[idx], status: cleanStatus };
+      store.logs[idx] = { ...store.logs[idx], status: cleanStatus, note: note !== undefined ? note : store.logs[idx].note };
     } else {
-      store.logs.push({ subject_id, date, status: cleanStatus });
+      store.logs.push({ subject_id, date, status: cleanStatus, note: note || null });
     }
     writeLocalStore(token, store);
-    return { subject_id, date, status: cleanStatus };
+    return { subject_id, date, status: cleanStatus, note: note || null };
+  },
+
+  exportCsv(token) {
+    const store = readLocalStore(token);
+    const subjMap = {};
+    store.subjects.forEach((s) => { subjMap[String(s.id)] = s; });
+    const rows = [['Date', 'Subject', 'Code', 'Status', 'Note']];
+    const sorted = [...store.logs].sort((a, b) => (a.date < b.date ? 1 : -1));
+    sorted.forEach((l) => {
+      const s = subjMap[String(l.subject_id)] || {};
+      const label = l.status === 'P' ? 'Present' : l.status === 'A' ? 'Absent' : l.status === 'C' ? 'Cancelled' : l.status;
+      rows.push([
+        l.date || '',
+        `"${String(s.name || '').replace(/"/g, '""')}"`,
+        `"${String(s.code || '').replace(/"/g, '""')}"`,
+        label,
+        `"${String(l.note || '').replace(/"/g, '""')}"`,
+      ]);
+    });
+    const csv = rows.map((r) => r.join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `personal_attendance_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   },
 };
 
