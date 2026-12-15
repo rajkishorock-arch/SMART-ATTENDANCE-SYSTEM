@@ -41,7 +41,7 @@ const getTodayIso = () => {
 
 /**
  * Student Personal Attendance Tracker (Private / Self-Track)
- * Matches the warm cream & bronze design language of the student dashboard.
+ * Full Light & Dark mode support with 10px balanced side padding.
  */
 export default function StudentPersonalTrackerHub({
   token,
@@ -147,129 +147,61 @@ export default function StudentPersonalTrackerHub({
   const subjects = Array.isArray(summary?.subjects) ? summary.subjects : [];
   const isSafe = overall.percentage >= 75;
   const dateLabel = selectedDate === todayIso ? `Today • ${formatDisplayDate(selectedDate)}` : formatDisplayDate(selectedDate);
+  const pillClass = overall.conducted === 0 ? 'is-empty' : isSafe ? 'is-safe' : 'is-risk';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', paddingBottom: '24px' }}>
+    <div className="pt-hub">
       {/* Header Row */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '2px 2px 0' }}>
+      <div className="pt-hub-header">
         <button
           type="button"
+          className="pt-hub-back"
           onClick={() => { playCyberSound('click'); onNavigateBack(); }}
           aria-label="Back to My Attendance"
-          style={{
-            width: '34px',
-            height: '34px',
-            borderRadius: '10px',
-            border: '1px solid #e7dfd0',
-            background: '#fffdf9',
-            color: '#2d261b',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-          }}
         >
-          <ArrowLeft size={18} strokeWidth={2} />
+          <ArrowLeft size={18} strokeWidth={2.1} />
         </button>
-        <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 750, color: '#241f16', letterSpacing: '-0.02em' }}>
-          My Personal Tracker
-        </h2>
+        <h2 className="pt-hub-title">My Personal Tracker</h2>
       </div>
 
       {/* Private Mode Banner */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '8px',
-          padding: '10px 13px',
-          borderRadius: '12px',
-          background: '#f7ebd5',
-          border: '1px solid #ecd6ad',
-          color: '#7a5418',
-          fontSize: '0.78rem',
-          fontWeight: 600,
-        }}
-      >
+      <div className="pt-private-banner">
         <Lock size={14} strokeWidth={2.2} style={{ flexShrink: 0 }} />
         <span>Private Mode • Does not affect official attendance</span>
       </div>
 
       {/* Toast Feedback */}
       {toastMsg && (
-        <div
-          style={{
-            padding: '9px 12px',
-            borderRadius: '10px',
-            background: '#e6f7f0',
-            border: '1px solid #b8e8d3',
-            color: '#0f764a',
-            fontSize: '0.78rem',
-            fontWeight: 600,
-            display: 'flex',
-            alignItems: 'center',
-            gap: '6px',
-          }}
-        >
+        <div className="pt-toast">
           <CheckCircle2 size={14} />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Overall Summary Card */}
-      <div
-        style={{
-          background: '#ffffff',
-          borderRadius: '18px',
-          border: '1px solid #ece5d8',
-          boxShadow: '0 4px 16px rgba(36, 31, 22, 0.05)',
-          padding: '16px 18px',
-        }}
-      >
+      <div className="pt-card">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div>
-            <div style={{ fontSize: '1.85rem', fontWeight: 800, color: overall.conducted === 0 ? '#6b4f1d' : isSafe ? '#0f8a5f' : '#dc2626', lineHeight: 1.05, letterSpacing: '-0.03em' }}>
+            <div className={`pt-overall-pct ${overall.conducted === 0 ? '' : isSafe ? 'is-safe' : 'is-risk'}`}>
               {overall.conducted > 0 ? `${overall.percentage.toFixed(1)}%` : '0.0%'}
             </div>
-            <div style={{ fontSize: '0.75rem', color: '#7a7060', fontWeight: 600, marginTop: '3px' }}>
-              Personal Overall
-            </div>
+            <div className="pt-stat-lbl" style={{ marginTop: '3px' }}>Personal Overall</div>
           </div>
 
           <div style={{ display: 'flex', gap: '20px', alignItems: 'center' }}>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.22rem', fontWeight: 800, color: '#241f16', lineHeight: 1.1 }}>
-                {overall.attended}
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#7a7060', fontWeight: 600, marginTop: '2px' }}>
-                Attended
-              </div>
+              <div className="pt-stat-num">{overall.attended}</div>
+              <div className="pt-stat-lbl">Attended</div>
             </div>
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '1.22rem', fontWeight: 800, color: '#241f16', lineHeight: 1.1 }}>
-                {overall.conducted}
-              </div>
-              <div style={{ fontSize: '0.72rem', color: '#7a7060', fontWeight: 600, marginTop: '2px' }}>
-                Total
-              </div>
+              <div className="pt-stat-num">{overall.conducted}</div>
+              <div className="pt-stat-lbl">Total</div>
             </div>
           </div>
         </div>
 
         <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px' }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '5px',
-              padding: '4px 10px',
-              borderRadius: '999px',
-              fontSize: '0.73rem',
-              fontWeight: 700,
-              background: overall.conducted === 0 ? '#f5efe4' : isSafe ? '#e6f7f0' : '#fdecec',
-              color: overall.conducted === 0 ? '#785927' : isSafe ? '#0f8a5f' : '#dc2626',
-            }}
-          >
+          <span className={`pt-entry-pill ${pillClass}`}>
             {overall.conducted === 0
               ? 'Add subjects to start tracking'
               : isSafe
@@ -278,9 +210,7 @@ export default function StudentPersonalTrackerHub({
           </span>
 
           {summary?.source === 'local' && (
-            <span style={{ fontSize: '0.68rem', color: '#8f8472', fontWeight: 600 }}>
-              Saved on device
-            </span>
+            <span className="pt-source-note">Saved on device</span>
           )}
         </div>
       </div>
@@ -290,43 +220,19 @@ export default function StudentPersonalTrackerHub({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <button
             type="button"
+            className="pt-date-btn"
             onClick={() => setSelectedDate((d) => shiftIsoDate(d, -1))}
             aria-label="Previous day"
-            style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '8px',
-              border: '1px solid #e4dccd',
-              background: '#fff',
-              color: '#5c5243',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-            }}
           >
             <ChevronLeft size={14} />
           </button>
-          <span style={{ fontSize: '0.88rem', fontWeight: 750, color: '#241f16' }}>
-            {dateLabel}
-          </span>
+          <span className="pt-date-label">{dateLabel}</span>
           <button
             type="button"
+            className="pt-date-btn"
             onClick={() => setSelectedDate((d) => (d < todayIso ? shiftIsoDate(d, 1) : d))}
             disabled={selectedDate >= todayIso}
             aria-label="Next day"
-            style={{
-              width: '26px',
-              height: '26px',
-              borderRadius: '8px',
-              border: '1px solid #e4dccd',
-              background: '#fff',
-              color: selectedDate >= todayIso ? '#cbd5e1' : '#5c5243',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: selectedDate >= todayIso ? 'default' : 'pointer',
-            }}
           >
             <ChevronRight size={14} />
           </button>
@@ -334,20 +240,8 @@ export default function StudentPersonalTrackerHub({
 
         <button
           type="button"
+          className="pt-add-btn"
           onClick={() => { setFormError(''); setShowAddModal(true); }}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '5px',
-            padding: '7px 12px',
-            borderRadius: '999px',
-            border: '1.2px solid #8c6a32',
-            background: '#fffdf8',
-            color: '#6b4f1d',
-            fontSize: '0.78rem',
-            fontWeight: 700,
-            cursor: 'pointer',
-          }}
         >
           <Plus size={14} strokeWidth={2.5} />
           <span>Add Subject</span>
@@ -356,64 +250,26 @@ export default function StudentPersonalTrackerHub({
 
       {/* Subject Cards List */}
       {isLoading && subjects.length === 0 ? (
-        <div style={{ padding: '24px', textAlign: 'center', color: '#7a7060', fontSize: '0.85rem' }}>
+        <div className="pt-source-note" style={{ padding: '24px', textAlign: 'center', fontSize: '0.85rem' }}>
           Loading personal tracker...
         </div>
       ) : subjects.length === 0 ? (
-        <div
-          style={{
-            background: '#fffdf9',
-            border: '1.5px dashed #d8c8a9',
-            borderRadius: '16px',
-            padding: '22px 18px',
-            textAlign: 'center',
-          }}
-        >
-          <div style={{ fontSize: '0.94rem', fontWeight: 750, color: '#2b2419' }}>
-            Start your own attendance log
-          </div>
-          <p style={{ margin: '6px 0 14px', fontSize: '0.78rem', color: '#7a7060', lineHeight: 1.45 }}>
+        <div className="pt-empty-box">
+          <div className="pt-empty-title">Start your own attendance log</div>
+          <p className="pt-empty-sub">
             Import your branch subjects in one tap or add custom classes to mark P / A / C privately.
           </p>
           <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {branchSubjects.length > 0 && (
-              <button
-                type="button"
-                onClick={handleImportBranch}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  padding: '8px 14px',
-                  borderRadius: '999px',
-                  border: 'none',
-                  background: '#6b4f1d',
-                  color: '#ffffff',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
+              <button type="button" className="pt-primary-btn" onClick={handleImportBranch}>
                 <Download size={14} />
                 <span>Import Branch Subjects</span>
               </button>
             )}
             <button
               type="button"
+              className="pt-secondary-btn"
               onClick={() => { setFormError(''); setShowAddModal(true); }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '8px 14px',
-                borderRadius: '999px',
-                border: '1px solid #c9b58e',
-                background: '#ffffff',
-                color: '#6b4f1d',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
             >
               <Plus size={14} />
               <span>Add Manually</span>
@@ -425,38 +281,14 @@ export default function StudentPersonalTrackerHub({
           {subjects.map((subj) => {
             const pct = subj.conducted > 0 ? subj.percentage : 0;
             const subjSafe = subj.conducted === 0 || subj.percentage >= (subj.target_pct || 75);
-            const barColor = subj.conducted === 0 ? '#d8d0c1' : subjSafe ? '#10b981' : '#dc2626';
+            const barColor = subj.conducted === 0 ? 'rgba(148,163,184,0.35)' : subjSafe ? '#10b981' : '#ef4444';
             const displayTitle = subj.code && !subj.name.includes(subj.code) ? `${subj.name} (${subj.code})` : subj.name;
 
             return (
-              <div
-                key={subj.id}
-                style={{
-                  background: '#ffffff',
-                  borderRadius: '16px',
-                  border: '1px solid #ece5d8',
-                  boxShadow: '0 2px 10px rgba(36, 31, 22, 0.04)',
-                  padding: '13px 14px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                }}
-              >
+              <div key={subj.id} className="pt-subject-card">
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <span
-                      style={{
-                        fontSize: '0.92rem',
-                        fontWeight: 750,
-                        color: '#241f16',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {displayTitle}
-                    </span>
+                    <span className="pt-subject-name">{displayTitle}</span>
                     <button
                       type="button"
                       onClick={() => handleDelete(subj)}
@@ -465,7 +297,7 @@ export default function StudentPersonalTrackerHub({
                       style={{
                         border: 'none',
                         background: 'transparent',
-                        color: '#b5aa97',
+                        color: '#9ca3af',
                         padding: '2px',
                         cursor: 'pointer',
                         display: 'inline-flex',
@@ -478,27 +310,17 @@ export default function StudentPersonalTrackerHub({
                   </div>
 
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginTop: '2px' }}>
-                    <span style={{ fontSize: '0.73rem', color: '#7a7060', fontWeight: 600 }}>
+                    <span className="pt-subject-meta">
                       {subj.attended} / {subj.conducted} ({subj.conducted > 0 ? `${pct.toFixed(1)}%` : '0%'})
                     </span>
                     {subj.conducted > 0 && !subjSafe && (
-                      <span style={{ fontSize: '0.7rem', color: '#dc2626', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: '0.7rem', color: '#ef4444', fontWeight: 700, whiteSpace: 'nowrap' }}>
                         Need {subj.classes_needed} more
                       </span>
                     )}
                   </div>
 
-                  {/* Slim progress bar */}
-                  <div
-                    style={{
-                      marginTop: '7px',
-                      width: '100%',
-                      height: '4.5px',
-                      borderRadius: '999px',
-                      background: '#efeae0',
-                      overflow: 'hidden',
-                    }}
-                  >
+                  <div className="pt-track">
                     <div
                       style={{
                         height: '100%',
@@ -514,9 +336,9 @@ export default function StudentPersonalTrackerHub({
                 {/* One-Tap P / A / C buttons */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                   {[
-                    { code: 'P', label: 'Present', activeBg: '#16a34a', activeBorder: '#16a34a', activeColor: '#ffffff' },
-                    { code: 'A', label: 'Absent', activeBg: '#dc2626', activeBorder: '#dc2626', activeColor: '#ffffff' },
-                    { code: 'C', label: 'Cancelled / Off', activeBg: '#d97706', activeBorder: '#d97706', activeColor: '#ffffff' },
+                    { code: 'P', label: 'Present' },
+                    { code: 'A', label: 'Absent' },
+                    { code: 'C', label: 'Cancelled / Off' },
                   ].map((btn) => {
                     const isSelected = subj.today_status === btn.code;
                     return (
@@ -526,21 +348,7 @@ export default function StudentPersonalTrackerHub({
                         onClick={() => handleMark(subj.id, btn.code)}
                         aria-label={`Mark ${btn.label} for ${subj.name}`}
                         title={isSelected ? `Clear ${btn.label}` : `Mark ${btn.label}`}
-                        style={{
-                          width: '32px',
-                          height: '32px',
-                          borderRadius: '999px',
-                          border: `1.2px solid ${isSelected ? btn.activeBorder : '#ded6c7'}`,
-                          background: isSelected ? btn.activeBg : '#fffdf9',
-                          color: isSelected ? btn.activeColor : '#4f4638',
-                          fontSize: '0.78rem',
-                          fontWeight: 750,
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          transition: 'all 0.16s ease',
-                        }}
+                        className={`pt-mark-btn ${isSelected ? `is-${btn.code}` : ''}`}
                       >
                         {btn.code}
                       </button>
@@ -556,58 +364,35 @@ export default function StudentPersonalTrackerHub({
       {/* Compare with Official Attendance Link */}
       <button
         type="button"
+        className="pt-compare-link"
         onClick={() => { playCyberSound('click'); setShowCompare((v) => !v); }}
-        style={{
-          marginTop: '4px',
-          alignSelf: 'center',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '5px',
-          border: 'none',
-          background: 'transparent',
-          color: '#6b4f1d',
-          fontSize: '0.8rem',
-          fontWeight: 700,
-          cursor: 'pointer',
-          padding: '6px 10px',
-        }}
       >
         <span>Compare with Official Attendance</span>
         <ArrowRight size={14} />
       </button>
 
       {showCompare && (
-        <div
-          style={{
-            background: '#fffdf9',
-            border: '1px solid #e7decb',
-            borderRadius: '14px',
-            padding: '13px 14px',
-            display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
-            gap: '10px',
-          }}
-        >
-          <div style={{ padding: '10px', borderRadius: '10px', background: '#f7f3ea' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#7a7060', textTransform: 'uppercase' }}>
+        <div className="pt-compare-grid">
+          <div className="pt-compare-box-official">
+            <div style={{ fontSize: '0.68rem', fontWeight: 700, opacity: 0.72, textTransform: 'uppercase' }}>
               Official (QR/Face)
             </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#241f16', marginTop: '2px' }}>
+            <div style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '2px' }}>
               {Number(officialRate || 0).toFixed(1)}%
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#7a7060', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.72rem', opacity: 0.75, fontWeight: 600 }}>
               {officialAttended} / {officialTotal} classes
             </div>
           </div>
 
-          <div style={{ padding: '10px', borderRadius: '10px', background: '#edf8f3' }}>
-            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#0f764a', textTransform: 'uppercase' }}>
+          <div className="pt-compare-box-personal">
+            <div style={{ fontSize: '0.68rem', fontWeight: 700, textTransform: 'uppercase' }}>
               Personal Tracker
             </div>
-            <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f764a', marginTop: '2px' }}>
+            <div style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '2px' }}>
               {overall.conducted > 0 ? `${overall.percentage.toFixed(1)}%` : '0.0%'}
             </div>
-            <div style={{ fontSize: '0.72rem', color: '#0f764a', fontWeight: 600 }}>
+            <div style={{ fontSize: '0.72rem', fontWeight: 600 }}>
               {overall.attended} / {overall.conducted} classes
             </div>
           </div>
@@ -616,40 +401,15 @@ export default function StudentPersonalTrackerHub({
 
       {/* Add Subject Modal */}
       {showAddModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(20, 17, 12, 0.45)',
-            zIndex: 1200,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-          }}
-          onClick={() => setShowAddModal(false)}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              width: '100%',
-              maxWidth: '360px',
-              background: '#fffdf9',
-              borderRadius: '20px',
-              border: '1px solid #e7dfd0',
-              padding: '18px',
-              boxShadow: '0 20px 44px rgba(0,0,0,0.2)',
-            }}
-          >
+        <div className="pt-modal-backdrop" onClick={() => setShowAddModal(false)}>
+          <div className="pt-modal" onClick={(e) => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 750, color: '#241f16' }}>
-                Add Personal Subject
-              </h3>
+              <h3 className="pt-hub-title" style={{ fontSize: '1rem' }}>Add Personal Subject</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
                 aria-label="Close modal"
-                style={{ border: 'none', background: 'transparent', color: '#7a7060', cursor: 'pointer', padding: '2px' }}
+                style={{ border: 'none', background: 'transparent', color: '#9ca3af', cursor: 'pointer', padding: '2px' }}
               >
                 <X size={18} />
               </button>
@@ -657,51 +417,33 @@ export default function StudentPersonalTrackerHub({
 
             <form onSubmit={handleAddSubject} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#5c5243', marginBottom: '4px' }}>
+                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>
                   Subject Name *
                 </label>
                 <input
                   type="text"
+                  className="pt-input"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   placeholder="e.g., MATH, DSA, Tuition"
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    border: '1px solid #dfd6c5',
-                    background: '#ffffff',
-                    color: '#241f16',
-                    fontSize: '0.88rem',
-                    boxSizing: 'border-box',
-                  }}
                 />
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.74rem', fontWeight: 700, color: '#5c5243', marginBottom: '4px' }}>
+                <label className="pt-stat-lbl" style={{ display: 'block', marginBottom: '4px' }}>
                   Code (Optional)
                 </label>
                 <input
                   type="text"
+                  className="pt-input"
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value)}
                   placeholder="e.g., 103, 201"
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '10px',
-                    border: '1px solid #dfd6c5',
-                    background: '#ffffff',
-                    color: '#241f16',
-                    fontSize: '0.88rem',
-                    boxSizing: 'border-box',
-                  }}
                 />
               </div>
 
               {formError && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#dc2626', fontSize: '0.75rem', fontWeight: 600 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#ef4444', fontSize: '0.75rem', fontWeight: 600 }}>
                   <AlertCircle size={13} />
                   <span>{formError}</span>
                 </div>
@@ -711,39 +453,17 @@ export default function StudentPersonalTrackerHub({
                 {branchSubjects.length > 0 && (
                   <button
                     type="button"
+                    className="pt-secondary-btn"
+                    style={{ flex: 1 }}
                     onClick={async () => {
                       await handleImportBranch();
                       setShowAddModal(false);
-                    }}
-                    style={{
-                      flex: 1,
-                      padding: '10px',
-                      borderRadius: '10px',
-                      border: '1px solid #cbb791',
-                      background: '#f8f2e6',
-                      color: '#6b4f1d',
-                      fontSize: '0.78rem',
-                      fontWeight: 700,
-                      cursor: 'pointer',
                     }}
                   >
                     Import Branch
                   </button>
                 )}
-                <button
-                  type="submit"
-                  style={{
-                    flex: 1,
-                    padding: '10px',
-                    borderRadius: '10px',
-                    border: 'none',
-                    background: '#6b4f1d',
-                    color: '#ffffff',
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
+                <button type="submit" className="pt-primary-btn" style={{ flex: 1 }}>
                   Save Subject
                 </button>
               </div>

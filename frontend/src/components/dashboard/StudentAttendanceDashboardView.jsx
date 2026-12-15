@@ -977,93 +977,45 @@ export default function StudentAttendanceDashboardView({
               const pOverall = personalSummary?.overall || { attended: 0, conducted: 0, percentage: 0 };
               const hasPersonalData = pOverall.conducted > 0;
               const pSafe = pOverall.percentage >= 75;
+              const pillClass = !hasPersonalData ? 'is-empty' : pSafe ? 'is-safe' : 'is-risk';
               return (
-                <div
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => {
-                    if (playCyberSound) playCyberSound('click');
-                    navigateStudentRoute({ section: 'personal-tracker' });
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
+                <div className="student-home-personal-wrap">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => {
                       if (playCyberSound) playCyberSound('click');
                       navigateStudentRoute({ section: 'personal-tracker' });
-                    }
-                  }}
-                  className="hover-elevate active-haptic"
-                  style={{
-                    borderRadius: '18px',
-                    border: '1.5px dashed #cbb58e',
-                    background: 'linear-gradient(155deg, #fffdf9 0%, #faf3e4 100%)',
-                    padding: '14px 15px',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                    boxShadow: '0 4px 14px rgba(89, 64, 25, 0.05)',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#241f16', letterSpacing: '-0.01em' }}>
-                        My Personal Tracker
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        if (playCyberSound) playCyberSound('click');
+                        navigateStudentRoute({ section: 'personal-tracker' });
+                      }
+                    }}
+                    className="pt-entry-card active-haptic"
+                  >
+                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '8px' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div className="pt-entry-title">My Personal Tracker</div>
+                        <div className="pt-entry-sub">Mark &amp; track classes privately</div>
                       </div>
-                      <div style={{ fontSize: '0.76rem', color: '#7a7060', fontWeight: 500, marginTop: '2px' }}>
-                        Mark &amp; track classes privately
-                      </div>
+                      <span className="pt-self-badge">SELF TRACK</span>
                     </div>
-                    <span
-                      style={{
-                        padding: '3px 9px',
-                        borderRadius: '999px',
-                        background: '#f5e6c4',
-                        color: '#7a5418',
-                        fontSize: '0.64rem',
-                        fontWeight: 800,
-                        letterSpacing: '0.4px',
-                        whiteSpace: 'nowrap',
-                        flexShrink: 0,
-                      }}
-                    >
-                      SELF TRACK
-                    </span>
-                  </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: '999px',
-                        background: !hasPersonalData ? '#f2ece1' : pSafe ? '#e6f7f0' : '#fdecec',
-                        color: !hasPersonalData ? '#785927' : pSafe ? '#0f8a5f' : '#dc2626',
-                        fontSize: '0.74rem',
-                        fontWeight: 750,
-                      }}
-                    >
-                      {hasPersonalData
-                        ? `${pOverall.percentage.toFixed(1)}% (${pOverall.attended}/${pOverall.conducted})`
-                        : '0 classes tracked'}
-                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                      <span className={`pt-entry-pill ${pillClass}`}>
+                        {hasPersonalData
+                          ? `${pOverall.percentage.toFixed(1)}% (${pOverall.attended}/${pOverall.conducted})`
+                          : '0 classes tracked'}
+                      </span>
 
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                        padding: '6px 12px',
-                        borderRadius: '999px',
-                        background: '#6b4f1d',
-                        color: '#ffffff',
-                        fontSize: '0.75rem',
-                        fontWeight: 700,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      <span>Open Tracker</span>
-                      <ChevronRight size={14} />
-                    </span>
+                      <span className="pt-entry-btn">
+                        <span>Open Tracker</span>
+                        <ChevronRight size={14} />
+                      </span>
+                    </div>
                   </div>
                 </div>
               );

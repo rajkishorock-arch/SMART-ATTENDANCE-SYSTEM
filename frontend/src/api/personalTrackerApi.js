@@ -93,16 +93,28 @@ export const buildSummaryFromLocal = (token, targetDate) => {
   };
 };
 
+let remoteTrackerUnavailable = false;
+
+const isMissingEndpointError = (err) => {
+  const status = err?.status || err?.response?.status;
+  const msg = String(err?.message || '');
+  return status === 404 || msg.includes('404');
+};
+
 export const personalTrackerApi = {
   getCachedSummary(token, targetDate) {
     return buildSummaryFromLocal(token, targetDate);
   },
 
   async fetchSummary(token, targetDate) {
+    if (remoteTrackerUnavailable) {
+      return buildSummaryFromLocal(token, targetDate);
+    }
     try {
       const res = await apiGet(`/personal-tracker/summary?date=${encodeURIComponent(targetDate)}`, { token });
       return { ...res, source: 'cloud' };
-    } catch {
+    } catch (err) {
+      if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
       return buildSummaryFromLocal(token, targetDate);
     }
   },
@@ -110,57 +122,65 @@ export const personalTrackerApi = {
   async addSubject(token, { name, code = null, target_pct = 75 }) {
     const cleanName = String(name || '').trim();
     if (!cleanName) throw new Error('Subject name is required');
-    try {
-      return await apiPost('/personal-tracker/subjects', { name: cleanName, code, target_pct }, { token });
-    } catch (err) {
-      const status = err?.status || err?.response?.status;
-      if (status === 409) throw err;
-      const store = readLocalStore(token);
-      if (store.subjects.some((s) => s.name.toLowerCase() === cleanName.toLowerCase())) {
-        throw new Error('This subject is already in your personal tracker.');
+    if (!remoteTrackerUnavailable) {
+      try {
+        return await apiPost('/personal-tracker/subjects', { name: cleanName, code, target_pct }, { token });
+      } catch (err) {
+        const status = err?.status || err?.response?.status;
+        if (status === 409) throw err;
+        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
       }
-      const created = {
-        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        name: cleanName,
-        code: code ? String(code).trim() : null,
-        target_pct,
-      };
-      store.subjects.push(created);
-      writeLocalStore(token, store);
-      return created;
     }
+    const store = readLocalStore(token);
+    if (store.subjects.some((s) => s.name.toLowerCase() === cleanName.toLowerCase())) {
+      throw new Error('This subject is already in your personal tracker.');
+    }
+    const created = {
+      id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: cleanName,
+      code: code ? String(code).trim() : null,
+      target_pct,
+    };
+    store.subjects.push(created);
+    writeLocalStore(token, store);
+    return created;
   },
 
   async importBranchSubjects(token, fallbackSubjects = []) {
-    try {
-      return await apiPost('/personal-tracker/subjects/import-branch', {}, { token });
-    } catch {
-      const store = readLocalStore(token);
-      const existingNames = new Set(store.subjects.map((s) => s.name.toLowerCase()));
-      let added = 0;
-      fallbackSubjects.forEach((s) => {
-        const label = String(s.name || s.subject_name || s.code || s.subject_code || '').trim();
-        if (!label || existingNames.has(label.toLowerCase())) return;
-        store.subjects.push({
-          id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${added}`,
-          name: label,
-          code: String(s.code || s.subject_code || '').trim() || null,
-          target_pct: 75,
-        });
-        existingNames.add(label.toLowerCase());
-        added += 1;
-      });
-      writeLocalStore(token, store);
-      return { added, total_matched: fallbackSubjects.length, source: 'local' };
+    if (!remoteTrackerUnavailable) {
+      try {
+        return await apiPost('/personal-tracker/subjects/import-branch', {}, { token });
+      } catch (err) {
+        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
+      }
     }
+    const store = readLocalStore(token);
+    const existingNames = new Set(store.subjects.map((s) => s.name.toLowerCase()));
+    let added = 0;
+    fallbackSubjects.forEach((s) => {
+      const label = String(s.name || s.subject_name || s.code || s.subject_code || '').trim();
+      if (!label || existingNames.has(label.toLowerCase())) return;
+      store.subjects.push({
+        id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${added}`,
+        name: label,
+        code: String(s.code || s.subject_code || '').trim() || null,
+        target_pct: 75,
+      });
+      existingNames.add(label.toLowerCase());
+      added += 1;
+    });
+    writeLocalStore(token, store);
+    return { added, total_matched: fallbackSubjects.length, source: 'local' };
   },
 
   async deleteSubject(token, subjectId) {
-    try {
-      if (!String(subjectId).startsWith('local_')) {
+    if (!remoteTrackerUnavailable && !String(subjectId).startsWith('local_')) {
+      try {
         await apiDelete(`/personal-tracker/subjects/${encodeURIComponent(subjectId)}`, { token });
+      } catch (err) {
+        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
       }
-    } catch { /* fallback to local removal */ }
+    }
     const store = readLocalStore(token);
     store.subjects = store.subjects.filter((s) => String(s.id) !== String(subjectId));
     store.logs = store.logs.filter((l) => String(l.subject_id) !== String(subjectId));
@@ -170,15 +190,17 @@ export const personalTrackerApi = {
 
   async markAttendance(token, { subject_id, date, status }) {
     const cleanStatus = String(status || '').toUpperCase();
-    try {
-      if (!String(subject_id).startsWith('local_')) {
+    if (!remoteTrackerUnavailable && !String(subject_id).startsWith('local_')) {
+      try {
         return await apiPost(
           '/personal-tracker/mark',
           { subject_id, date, status: cleanStatus },
           { token },
         );
+      } catch (err) {
+        if (isMissingEndpointError(err)) remoteTrackerUnavailable = true;
       }
-    } catch { /* fallback to local upsert */ }
+    }
 
     const store = readLocalStore(token);
     const idx = store.logs.findIndex(
