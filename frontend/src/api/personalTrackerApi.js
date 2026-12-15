@@ -1,9 +1,26 @@
 /**
  * Personal Attendance Tracker API Module (Private / Self-Track)
- * Uses backend DB endpoints when available, with automatic local cache + offline fallback.
+ * Uses backend DB endpoints when available (properly checking res.ok & parsing JSON),
+ * with automatic instant localStorage fallback when the remote route returns 404 or is offline.
  */
 import { apiGet, apiPost, apiDelete } from './client.js';
 import { getActiveTenantSlug } from '../utils/tenantConfig';
+
+const REMOTE_DOWN_KEY = 'sg_pt_remote_404_v1';
+let remoteTrackerUnavailable = (() => {
+  try {
+    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(REMOTE_DOWN_KEY) === '1';
+  } catch {
+    return false;
+  }
+})();
+
+const markRemoteUnavailable = () => {
+  remoteTrackerUnavailable = true;
+  try {
+    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(REMOTE_DOWN_KEY, '1');
+  } catch { /* ignore */ }
+};
 
 const getStorageKey = (token) => {
   const slug = getActiveTenantSlug() || 'default';
@@ -93,27 +110,29 @@ export const buildSummaryFromLocal = (token, targetDate) => {
   };
 };
 
-const REMOTE_DOWN_KEY = 'sg_pt_remote_404_v1';
-let remoteTrackerUnavailable = (() => {
-  try {
-    return typeof sessionStorage !== 'undefined' && sessionStorage.getItem(REMOTE_DOWN_KEY) === '1';
-  } catch {
-    return false;
+async function parseJsonResponse(res) {
+  if (!res) return null;
+  if (typeof res.json === 'function') {
+    if (res.status === 404) {
+      markRemoteUnavailable();
+      const err = new Error('NOT_FOUND');
+      err.status = 404;
+      throw err;
+    }
+    if (!res.ok) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        detail = body?.detail || detail;
+      } catch { /* ignore */ }
+      const err = new Error(detail);
+      err.status = res.status;
+      throw err;
+    }
+    return await res.json();
   }
-})();
-
-const markRemoteUnavailable = () => {
-  remoteTrackerUnavailable = true;
-  try {
-    if (typeof sessionStorage !== 'undefined') sessionStorage.setItem(REMOTE_DOWN_KEY, '1');
-  } catch { /* ignore */ }
-};
-
-const isMissingEndpointError = (err) => {
-  const status = err?.status || err?.response?.status || err?.statusCode;
-  const msg = String(err?.message || err?.detail || '').toLowerCase();
-  return status === 404 || msg.includes('404') || msg.includes('not found');
-};
+  return res;
+}
 
 export const personalTrackerApi = {
   getCachedSummary(token, targetDate) {
@@ -126,9 +145,12 @@ export const personalTrackerApi = {
     }
     try {
       const res = await apiGet(`/personal-tracker/summary?date=${encodeURIComponent(targetDate)}`, { token });
-      return { ...res, source: 'cloud' };
-    } catch (err) {
-      if (isMissingEndpointError(err)) markRemoteUnavailable();
+      const data = await parseJsonResponse(res);
+      if (data && Array.isArray(data.subjects) && data.overall) {
+        return { ...data, source: 'cloud' };
+      }
+      return buildSummaryFromLocal(token, targetDate);
+    } catch {
       return buildSummaryFromLocal(token, targetDate);
     }
   },
@@ -138,11 +160,11 @@ export const personalTrackerApi = {
     if (!cleanName) throw new Error('Subject name is required');
     if (!remoteTrackerUnavailable) {
       try {
-        return await apiPost('/personal-tracker/subjects', { name: cleanName, code, target_pct }, { token });
+        const res = await apiPost('/personal-tracker/subjects', { name: cleanName, code, target_pct }, { token });
+        const data = await parseJsonResponse(res);
+        if (data && data.id) return data;
       } catch (err) {
-        const status = err?.status || err?.response?.status;
-        if (status === 409) throw err;
-        if (isMissingEndpointError(err)) markRemoteUnavailable();
+        if (err?.status === 409) throw err;
       }
     }
     const store = readLocalStore(token);
@@ -163,21 +185,21 @@ export const personalTrackerApi = {
   async importBranchSubjects(token, fallbackSubjects = []) {
     if (!remoteTrackerUnavailable) {
       try {
-        return await apiPost('/personal-tracker/subjects/import-branch', {}, { token });
-      } catch (err) {
-        if (isMissingEndpointError(err)) markRemoteUnavailable();
-      }
+        const res = await apiPost('/personal-tracker/subjects/import-branch', {}, { token });
+        const data = await parseJsonResponse(res);
+        if (data && typeof data.added === 'number') return data;
+      } catch { /* fallback to local */ }
     }
     const store = readLocalStore(token);
     const existingNames = new Set(store.subjects.map((s) => s.name.toLowerCase()));
     let added = 0;
     fallbackSubjects.forEach((s) => {
-      const label = String(s.name || s.subject_name || s.code || s.subject_code || '').trim();
+      const label = String(s?.name || s?.subject_name || s?.subject || s?.code || s?.subject_code || '').trim();
       if (!label || existingNames.has(label.toLowerCase())) return;
       store.subjects.push({
         id: `local_${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${added}`,
         name: label,
-        code: String(s.code || s.subject_code || '').trim() || null,
+        code: String(s?.code || s?.subject_code || '').trim() || null,
         target_pct: 75,
       });
       existingNames.add(label.toLowerCase());
@@ -190,10 +212,9 @@ export const personalTrackerApi = {
   async deleteSubject(token, subjectId) {
     if (!remoteTrackerUnavailable && !String(subjectId).startsWith('local_')) {
       try {
-        await apiDelete(`/personal-tracker/subjects/${encodeURIComponent(subjectId)}`, { token });
-      } catch (err) {
-        if (isMissingEndpointError(err)) markRemoteUnavailable();
-      }
+        const res = await apiDelete(`/personal-tracker/subjects/${encodeURIComponent(subjectId)}`, { token });
+        await parseJsonResponse(res);
+      } catch { /* fallback to local removal */ }
     }
     const store = readLocalStore(token);
     store.subjects = store.subjects.filter((s) => String(s.id) !== String(subjectId));
@@ -206,14 +227,14 @@ export const personalTrackerApi = {
     const cleanStatus = String(status || '').toUpperCase();
     if (!remoteTrackerUnavailable && !String(subject_id).startsWith('local_')) {
       try {
-        return await apiPost(
+        const res = await apiPost(
           '/personal-tracker/mark',
           { subject_id, date, status: cleanStatus },
           { token },
         );
-      } catch (err) {
-        if (isMissingEndpointError(err)) markRemoteUnavailable();
-      }
+        const data = await parseJsonResponse(res);
+        if (data) return data;
+      } catch { /* fallback to local upsert */ }
     }
 
     const store = readLocalStore(token);
